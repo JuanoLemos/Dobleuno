@@ -49,6 +49,11 @@ const PROD_OK: Record<string, string | undefined> = {
   CORS_ORIGIN: '',
 };
 
+it('en producción no se puede entrar sin contraseña', async () => {
+  expect(await cargarEnv(PROD_OK)).not.toBeNull();
+  expect(await cargarEnv({ ...PROD_OK, USUARIO_UNICO: 'yo@example.com' })).toBeNull();
+});
+
 describe('env — exigencias de producción', () => {
   afterEach(() => {
     process.env = { ...ORIGINAL };

@@ -51,6 +51,10 @@ Cada versión lista los cambios técnicos. Donde existe, se anida abajo la **bit
 - La búsqueda encuentra en los dos idiomas y sin acentos, también en el oráculo.
 
 ### Changed
+- **Se entra sin contraseña** con la cuenta de `USUARIO_UNICO`. No da permisos de administración ni deja borrar
+  la cuenta, rechaza pedidos de otros sitios web y en producción no se acepta. Vacío, vuelve a pedirla.
+- El oráculo busca las erratas y preguntas oficiales también en inglés, y las pone por encima del texto de la
+  regla.
 - Mesas e información del club salen del menú y de la portada: la app la usa una sola persona. No se borró
   nada; vuelven con `CON_CLUB` en `lib/modules.ts`.
 - **Una sola estética, la del Codex**, también en la portada, el ingreso y las pantallas con cuenta.

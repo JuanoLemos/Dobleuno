@@ -50,6 +50,13 @@ const EnvSchema = z.object({
   ADMIN_EMAILS: z.string().default(''),
 
   /**
+   * El email de la cuenta con la que se entra sin contraseña. Vacío = hay que
+   * ingresar. Cualquiera que llegue al server ve y cambia los datos de esa
+   * cuenta, así que en producción no se acepta. Ver lib/usuario-unico.ts.
+   */
+  USUARIO_UNICO: z.string().trim().default(''),
+
+  /**
    * Ola 7.1 — Donde el sync KB persiste mirror + parse output.
    * Default: `<repo-root>/data/` (resuelto via import.meta.url, no depende de cwd).
    */
@@ -130,6 +137,9 @@ function exigenciasDeProduccion(
   }
   if (esLocal(v.BETTER_AUTH_URL)) {
     falta('BETTER_AUTH_URL', 'apunta a localhost: poné el origen público');
+  }
+  if (v.USUARIO_UNICO) {
+    falta('USUARIO_UNICO', 'deja entrar a cualquiera sin contraseña: en producción va vacía');
   }
   if (!v.DEEPSEEK_API_KEY) {
     falta(

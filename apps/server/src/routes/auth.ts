@@ -5,6 +5,7 @@
  */
 import { Router } from 'express';
 import { auth } from '../lib/auth.js';
+import { usuarioUnico } from '../lib/usuario-unico.js';
 
 export const authRouter: Router = Router();
 
@@ -39,6 +40,13 @@ authRouter.all('/*', async (req, res) => {
     res.status(response.status);
     response.headers.forEach((value, key) => res.setHeader(key, value));
     const text = await response.text();
+    if (req.path === '/get-session' && response.ok && (text === '' || text === 'null')) {
+      const user = await usuarioUnico(req);
+      if (user) {
+        res.json({ user, session: { id: 'sin-ingreso', userId: user.id } });
+        return;
+      }
+    }
     res.send(text);
   } catch (err) {
     res.status(500).json({ error: 'Auth handler error', message: (err as Error).message });

@@ -2,12 +2,13 @@
  * Ola 7.1 — Middleware de autenticación.
  *
  * `requireAuth` lee la sesión de better-auth y la adjunta a req.authUser.
- * Si no hay sesión válida, responde 401.
+ * Sin sesión usa la cuenta de USUARIO_UNICO, si está configurada; si no, 401.
  *
  * `requireAdmin` requiere sesión válida + is_admin=true, si no, 403.
  */
 import type { Request, Response, NextFunction } from 'express';
 import { auth } from '../lib/auth.js';
+import { usuarioUnico } from '../lib/usuario-unico.js';
 import { log } from '../lib/logger.js';
 
 export interface AuthUser {
@@ -15,6 +16,8 @@ export interface AuthUser {
   email: string;
   name: string;
   isAdmin: boolean;
+  /** Entró sin contraseña: ver lib/usuario-unico.ts. */
+  sinIngreso?: boolean;
 }
 
 declare module 'express-serve-static-core' {
@@ -40,16 +43,17 @@ export async function requireAuth(
       else if (Array.isArray(value)) headers.set(key, value.join(','));
     });
     const session = await auth.api.getSession({ headers });
-    if (!session) {
+    const user = (session?.user ?? (await usuarioUnico(req))) as AuthUser | null;
+    if (!user) {
       res.status(401).json({ error: 'Unauthorized' });
       return;
     }
-    const user = session.user as unknown as AuthUser;
     req.authUser = {
       id: user.id,
       email: user.email,
       name: user.name,
       isAdmin: Boolean(user.isAdmin),
+      ...(user.sinIngreso && { sinIngreso: true }),
     };
     next();
   } catch (err) {

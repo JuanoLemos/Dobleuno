@@ -113,7 +113,7 @@ export async function ask(input: AskInput): Promise<AskOutput> {
   });
   const { via } = recuperado;
   const [aclaraciones, citadas] = await Promise.all([
-    buscarAclaraciones(buscada, recuperado.chunks),
+    buscarAclaraciones(buscada, recuperado.chunks, lang),
     buscarCitadas(previas),
   ]);
   const unicos = new Map(
@@ -369,19 +369,30 @@ const MIN_PUNTAJE = 0.3;
  * Van aparte de lo demás para no sacarle lugar a las reglas. Una que se refiere
  * a una ficha ya elegida pesa más que una que sólo comparte palabras.
  */
-export async function buscarAclaraciones(pregunta: string, chunks: KBChunk[]): Promise<KBChunk[]> {
+export async function buscarAclaraciones(
+  pregunta: string,
+  chunks: KBChunk[],
+  lang: Idioma = 'es',
+): Promise<KBChunk[]> {
   if (!(await isDbHealthy())) return [];
   const refs = sql.join(
     ['', ...chunks.map((c) => c.ref)].map((r) => sql`${r}`),
     sql`, `,
   );
+  // `tsv` indexa el español: en inglés el vector se arma acá, sobre unas 600 filas.
+  const config = lang === 'en' ? sql`'english'` : sql`'spanish'`;
+  const documento =
+    lang === 'en'
+      ? sql`to_tsvector('english', c.title || ' ' || coalesce(c.text_en, c.text))`
+      : sql`c.tsv`;
+  const titulo = lang === 'en' ? sql`c.title` : sql`coalesce(c.title_es, c.title)`;
   try {
     const filas = toRows(
       await db.execute(sql`
         WITH palabras AS (
-          SELECT unnest(tsvector_to_array(to_tsvector('spanish', ${pregunta}))) AS palabra
+          SELECT unnest(tsvector_to_array(to_tsvector(${config}, ${pregunta}))) AS palabra
         ), faq AS (
-          SELECT c.id, c.tsv, to_tsvector('spanish', coalesce(c.title_es, c.title)) AS titulo,
+          SELECT c.id, ${documento} AS tsv, to_tsvector(${config}, ${titulo}) AS titulo,
                  r.refs && ARRAY[${refs}]::text[] AS de_ficha_elegida
           FROM kb_chunks c JOIN rulings r ON r.id = c.ref
           WHERE c.source = 'faq'
@@ -663,7 +674,7 @@ Pregunta del usuario: ${question}
 ${eligio}
 Citá con el formato [cita:N], donde N es el número del fragmento, en cualquier idioma. En la línea de la fuente también va el [cita:N] de cada ficha, y sólo podés nombrar fichas del contexto. Si el contexto no alcanza, decilo.
 Que ninguna regla del contexto hable de algo no prueba que esté prohibido ni permitido. Si los fragmentos no resuelven la duda, el veredicto es que el reglamento cargado no la aclara; después podés decir qué es lo más probable, avisando que es una deducción.
-Los fragmentos de fuente "faq" son erratas y respuestas oficiales, posteriores al reglamento: si uno resuelve la duda, manda sobre cualquier deducción; citalo y decí que es una aclaración oficial. Si no viene al caso, no lo menciones.
+Los fragmentos de fuente "faq" son erratas y respuestas oficiales, posteriores al reglamento: si uno resuelve la duda, manda sobre el texto de la regla y sobre cualquier deducción; empezá por lo que dice, citalo y decí que es una aclaración oficial. Si no viene al caso, no lo menciones.
 Si lo que cuenta el jugador encaja en más de una regla del contexto y el resultado cambia, no elijas una: decí en una línea qué distingue cada caso y qué pasa en cada uno.
 
 ${IDIOMA_DE_LA_RESPUESTA[lang]}`;

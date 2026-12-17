@@ -60,7 +60,7 @@ para abrirla a un club están en [`doc/legal/`](doc/legal/ANALISIS-LICENCIAS-COM
 
 ## Próximas olas
 
-Pedidas el 2026-12-17, después de usar la app en el celular (olas 13 a 21 hechas; 22
+Pedidas el 2026-12-17, después de usar la app en el celular (olas 13 a 22 hechas
 pendientes). El orden es una propuesta: primero lo
 que hoy da un dato equivocado, después lo que otras olas necesitan.
 
@@ -151,15 +151,24 @@ hechizos** y se sumaron. 10 aclaraciones no tienen ficha propia y se leen sólo 
 - [x] Ejércitos agrupados también al entrar a esa sección, no sólo al armar una lista.
 - [x] Sección propia de Favoritos en el menú. Hoy es un filtro dentro de Reglas.
 
-### Ola 22 — App para una sola persona ⏳
+### Ola 22 — App para una sola persona ✅
 
-Necesita decisión del usuario. Hoy piden cuenta las listas, batallas, mesas y crónicas; el reglamento y
-el oráculo, no.
-
-- [ ] **Ingreso.** Propuesta: entrar directo con la cuenta existente, sin contraseña. Conserva lo guardado.
-  El riesgo es que cualquiera en el mismo wifi podría ver y cambiar esos datos.
+- [x] **Ingreso.** Se entra directo, sin contraseña, con la cuenta de `USUARIO_UNICO` (`apps/server/.env`).
+  Decisión del usuario, sabiendo que cualquiera en el mismo wifi puede ver y cambiar esos datos. En
+  producción no se acepta. Para volver a pedir la contraseña, se borra esa línea.
 - [x] **Mesas y datos del club.** Fuera del menú y de la portada, sin borrar nada. Vuelven con `CON_CLUB`
   en `apps/web/src/lib/modules.ts`.
+
+### Idea a evaluar — App instalable (.apk) con todo adentro 💡
+
+Pedida el 2026-12-17, para uso propio: la base de datos y el sistema en el teléfono, sin la computadora.
+
+- [ ] Hoy el teléfono es la pantalla: la base (Postgres) y el servidor (Node) corren en la computadora y no
+  entran tal cual en un .apk. Hay que pasar los datos a una base del teléfono (SQLite) y las consultas del
+  servidor a la app. El cliente se puede empaquetar con Capacitor.
+- [ ] El reglamento, las listas y las batallas andarían sin señal. El oráculo seguiría necesitando internet y
+  la clave de DeepSeek.
+- [ ] Definir cómo se respaldan los datos y cómo se actualiza el reglamento.
 
 ### Idea a evaluar — Consultar al oráculo con una foto 💡
 

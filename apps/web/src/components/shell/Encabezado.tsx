@@ -71,7 +71,9 @@ export function Encabezado() {
 }
 
 function MenuPrincipal({ onClose, onClub }: { onClose: () => void; onClub: () => void }) {
-  const usuario = authClient.useSession().data?.user;
+  const usuario = authClient.useSession().data?.user as
+    | { email: string; sinIngreso?: boolean }
+    | undefined;
   const navigate = useNavigate();
 
   async function salir(): Promise<void> {
@@ -107,7 +109,8 @@ function MenuPrincipal({ onClose, onClub }: { onClose: () => void; onClub: () =>
           <h3>{tx('Configuración', 'Settings')}</h3>
           <SelectorDeTema />
           <SelectorDeIdioma enMenu />
-          {usuario ? (
+          {/* Entra sin contraseña: no hay sesión que cerrar. */}
+          {usuario?.sinIngreso ? null : usuario ? (
             <>
               <p className="codex-muted truncate px-1 pt-2 text-sm">{usuario.email}</p>
               <button type="button" onClick={() => void salir()}>

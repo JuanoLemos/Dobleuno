@@ -26,6 +26,13 @@ function origenesDeDesarrollo(): string[] {
   return ['localhost', ...direcciones].map((host) => `http://${host}:5173`);
 }
 
+/** Desde dónde se aceptan pedidos que cambian algo. */
+export const origenesConfiables: string[] = [
+  new URL(env.BETTER_AUTH_URL).origin,
+  ...(env.CORS_ORIGIN ? [new URL(env.CORS_ORIGIN).origin] : []),
+  ...(env.NODE_ENV === 'production' ? [] : origenesDeDesarrollo()),
+];
+
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
     provider: 'pg',
@@ -56,11 +63,7 @@ export const auth = betterAuth({
    * Ahora sale de la config: el origen público (BETTER_AUTH_URL) siempre, más
    * el dev server de Vite sólo fuera de producción.
    */
-  trustedOrigins: [
-    new URL(env.BETTER_AUTH_URL).origin,
-    ...(env.CORS_ORIGIN ? [new URL(env.CORS_ORIGIN).origin] : []),
-    ...(env.NODE_ENV === 'production' ? [] : origenesDeDesarrollo()),
-  ],
+  trustedOrigins: origenesConfiables,
   emailAndPassword: {
     enabled: true,
     autoSignIn: true,

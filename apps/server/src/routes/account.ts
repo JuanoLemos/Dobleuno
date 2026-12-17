@@ -28,6 +28,10 @@ accountRouter.delete('/account', requireAuth, async (req, res) => {
     res.status(401).json({ error: 'Unauthorized' });
     return;
   }
+  if (req.authUser?.sinIngreso) {
+    res.status(403).json({ error: 'Para borrar la cuenta hay que ingresar con la contraseña' });
+    return;
+  }
 
   try {
     // Borrado explícito en orden para que el audit log sea claro,
