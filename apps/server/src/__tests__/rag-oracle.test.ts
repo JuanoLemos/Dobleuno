@@ -36,6 +36,13 @@ vi.mock('../db/client.js', async (original) => ({
   pool: { query: vi.fn() },
 }));
 
+// El selector tiene sus propios tests. Acá va apagado —como si el LLM no hubiera
+// elegido nada— para que estos cuenten sólo la llamada que escribe la respuesta.
+vi.mock('../lib/selector-reglas.js', () => ({
+  MAX_REGLAS: 5,
+  seleccionarReglas: vi.fn().mockResolvedValue([]),
+}));
+
 const { ask } = await import('../lib/rag.js');
 const { DEEPSEEK_DEFAULT_MODEL } = await import('../prompts/llm-client.js');
 const { resetLLMClient } = await import('../lib/llm-helper.js');

@@ -10,7 +10,7 @@ export interface AskResponse {
   citations: Citation[];
   chunksUsed: number;
   provider: string;
-  fallback: 'pgvector' | 'none';
+  fallback: 'seleccion' | 'lexico' | 'pgvector' | 'none';
 }
 
 export const askApi = {

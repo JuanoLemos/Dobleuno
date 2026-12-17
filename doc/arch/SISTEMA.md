@@ -84,21 +84,25 @@ Un deploy = un club (single-tenant). Multi-club queda para Fase 2.
 - **SPA fallback** (semilla de Ola 11): si existe el build del cliente, el server lo sirve y
   cualquier ruta fuera de `/api` devuelve `index.html`. Permite un solo origen en producción.
 
-## Pipeline del oráculo (Ola 5, corregido en v1.0.2)
+## Pipeline del oráculo (Ola 5, selector de reglas post-v2.1.0)
 
 ```
-pregunta → embed (provider swappable) → retrieval pgvector (cosine, top-K)
-         → prompt con chunks numerados → DeepSeek → extracción y validación de citas
+pregunta ─┬→ selector: DeepSeek elige hasta 5 reglas de la lista de nombres ─┐
+          └→ búsqueda full-text (columna tsv + índice GIN) ──────────────────┤
+                                                                             ↓
+   8 chunks: nombrados → elegidos → resto de lo léxico → DeepSeek → validación de citas
 ```
 
-- **pgvector es requisito duro.** El fallback a búsqueda textual se eliminó en v1.0.2: armaba
-  términos ILIKE a partir de los números del vector, así que devolvía filas arbitrarias. Sin la
-  extensión instalada el retrieval devuelve vacío y el oráculo contesta que no tiene información
-  suficiente, en vez de citar contexto casual.
+- **El selector nunca tira** (`selector-reglas.ts`): sin key, con timeout (8 s) o con una respuesta
+  rota devuelve vacío y queda la búsqueda full-text sola. Los nombres que no están en el corpus se
+  descartan. `fallback` en `/api/ask` dice qué camino corrió.
+- **El vector sólo se consulta con un provider semántico**, si no hubo resultados. El
+  determinístico no lo es, así que hoy no corre.
+- **Se mide** con `apps/server/src/eval-retrieval.ts`.
 - **Citas validadas contra los chunks reales**: `[cita:N]` fuera de rango se descarta, las
   repetidas se deduplican. El modelo no puede inventar una fuente.
-- Embeddings: OpenAI `text-embedding-3-small` en producción; provider determinístico de 384
-  dims en dev/test (no requiere API key ni red).
+- Embeddings: provider determinístico de 384 dims, también en producción. El de OpenAI da 1536 y la
+  columna es `vector(384)`: el server no arranca en producción con `OPENAI_API_KEY` seteada.
 
 ## Capas del cliente
 

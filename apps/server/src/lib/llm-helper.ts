@@ -27,6 +27,16 @@ export interface CallLLMInput {
    * `'rag'`, para no cambiar lo que ya existía.
    */
   mockKind?: 'rag' | 'cronica';
+  /** Pide una respuesta en JSON. El prompt igual tiene que describir la forma. */
+  json?: boolean;
+  /**
+   * `false` apaga el razonamiento del modelo: contesta en ~1 s en vez de ~3 y
+   * no gasta `maxTokens` pensando. Para tareas de elegir, no de explicar.
+   */
+  razonar?: boolean;
+  /** Pisan los del cliente, para pasos previos que no pueden demorar. */
+  timeoutMs?: number;
+  maxRetries?: number;
 }
 
 /**
@@ -89,7 +99,7 @@ export async function callLLM(input: CallLLMInput): Promise<string> {
   }
   try {
     const cfg = getDeepSeekConfig();
-    const res = await client.chat.completions.create({
+    const params: OpenAI.Chat.ChatCompletionCreateParamsNonStreaming = {
       model: input.model ?? cfg.model,
       messages: [
         { role: 'system', content: input.system },
@@ -97,6 +107,13 @@ export async function callLLM(input: CallLLMInput): Promise<string> {
       ],
       temperature: input.temperature ?? 0.3,
       max_tokens: input.maxTokens ?? MAX_TOKENS_DEFAULT,
+      ...(input.json ? { response_format: { type: 'json_object' } } : {}),
+      // Extensión de DeepSeek: el SDK de OpenAI no la tipa, pero la manda.
+      ...(input.razonar === false ? { thinking: { type: 'disabled' } } : {}),
+    };
+    const res = await client.chat.completions.create(params, {
+      ...(input.timeoutMs !== undefined ? { timeout: input.timeoutMs } : {}),
+      ...(input.maxRetries !== undefined ? { maxRetries: input.maxRetries } : {}),
     });
 
     const choice = res.choices[0];

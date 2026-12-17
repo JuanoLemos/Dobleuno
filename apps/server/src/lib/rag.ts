@@ -3,7 +3,8 @@
  *
  * Flujo:
  *   1. Embed la pregunta del usuario (embeddings provider swappable).
- *   2. Buscar top-K chunks similares en pgvector (cosine distance).
+ *   2. Juntar el contexto: las reglas que el LLM elige de la lista de nombres
+ *      (selector-reglas.ts) y lo que encuentra la búsqueda full-text.
  *   3. Construir prompt con esos chunks como "contexto citado".
  *   4. Mandar a DeepSeek con system prompt v0.1.
  *   5. Validar que las citas en la respuesta correspondan a chunks reales.
@@ -18,6 +19,7 @@ import { db, isDbHealthy, toRows } from '../db/client.js';
 import { type KBChunk } from '../db/schema/kb.js';
 import { getEmbeddingProvider, cosineSimilarity, EMBEDDING_DIMS } from './embeddings.js';
 import { callLLM } from './llm-helper.js';
+import { MAX_REGLAS, seleccionarReglas } from './selector-reglas.js';
 import { DOBLEUNO_SYSTEM_PROMPT } from '../prompts/system.js';
 import { log } from './logger.js';
 import type { Citation } from '@dobleuno/shared';
@@ -25,7 +27,7 @@ import type { Citation } from '@dobleuno/shared';
 export interface AskInput {
   question: string;
   faction?: 'empire' | 'bretonnia';
-  limit?: number; // default 5
+  limit?: number; // default LIMITE_CONTEXTO
 }
 
 export interface AskOutput {
@@ -37,7 +39,14 @@ export interface AskOutput {
   fallback: OrigenDelContexto;
 }
 
-const DEFAULT_LIMIT = 5;
+/**
+ * Cuántos chunks lee el LLM.
+ *
+ * Eran 5. Con el selector pasan a 8 para que entren sus 5 reglas y queden 3
+ * lugares para lo léxico: el selector sólo conoce reglas, así que sin esa
+ * reserva una pregunta por un item o una unidad perdería su propia ficha.
+ */
+export const LIMITE_CONTEXTO = 8;
 
 /**
  * De dónde salieron los chunks que el LLM terminó leyendo.
@@ -48,7 +57,7 @@ const DEFAULT_LIMIT = 5;
  * informativo — pero es exactamente el tipo de dato que después se usa para
  * diagnosticar, y mentía.
  */
-export type OrigenDelContexto = 'lexico' | 'pgvector' | 'none';
+export type OrigenDelContexto = 'seleccion' | 'lexico' | 'pgvector' | 'none';
 
 /**
  * ¿Este provider produce vectores con significado, o es el stub de dev?
@@ -71,7 +80,7 @@ function esSemantico(provider: { name: string }): boolean {
  * Devuelve respuesta + citations validadas.
  */
 export async function ask(input: AskInput): Promise<AskOutput> {
-  const limit = input.limit ?? DEFAULT_LIMIT;
+  const limit = input.limit ?? LIMITE_CONTEXTO;
   const provider = getEmbeddingProvider();
 
   // 1. Embed la pregunta
@@ -85,6 +94,7 @@ export async function ask(input: AskInput): Promise<AskOutput> {
     limit,
     expectedDims: provider.dims,
     providerSemantico: esSemantico(provider),
+    seleccionar: true,
   });
 
   if (chunks.length === 0) {
@@ -139,6 +149,8 @@ export interface RetrieveInput {
    * comentario de `retrieveChunks`.
    */
   providerSemantico?: boolean;
+  /** Pedirle al LLM que elija reglas por nombre. Cuesta ~1 s y una llamada. */
+  seleccionar?: boolean;
 }
 
 /**
@@ -157,26 +169,78 @@ export interface RetrieveInput {
  * Los lexemas salen de pasar la pregunta por el MISMO `to_tsvector('spanish')`
  * que generó la columna. Así no hay que construir la tsquery a mano —comillas,
  * acentos, signos de pregunta— y consulta y documento quedan stemmeados igual.
+ *
+ * ── `nombrado` ───────────────────────────────────────────────────────────
+ *
+ * Si la pregunta escribe el título completo de una ficha, esa ficha va primero,
+ * y los títulos largos antes que los cortos. `ts_rank_cd` solo no alcanza:
+ * "¿qué hace el Talisman of Protection?" traía batallas que repiten las mismas
+ * palabras sueltas. Del título se usa lo anterior a " — ", porque las unidades
+ * son "Grail Knights — Perfil".
  */
-async function buscarLexico(pregunta: string, input: RetrieveInput): Promise<KBChunk[]> {
+async function buscarLexico(
+  pregunta: string,
+  input: RetrieveInput,
+): Promise<Array<{ chunk: KBChunk; nombrado: boolean }>> {
   const factionFilter = input.faction ? sql`AND faction = ${input.faction}` : sql``;
   const rows = toRows(
     await db.execute(sql`
       WITH q AS (
         SELECT array_to_string(
                  tsvector_to_array(to_tsvector('spanish', ${pregunta})), ' | '
-               )::tsquery AS tsq
+               )::tsquery AS tsq,
+               ' ' || regexp_replace(lower(${pregunta}::text), '[^a-z0-9]+', ' ', 'g') || ' ' AS texto
       )
       SELECT id, source, ref, title, text, faction, embedding, created_at,
-             ts_rank_cd(tsv, q.tsq) AS score
-      FROM kb_chunks, q
+             ts_rank_cd(tsv, q.tsq) AS score,
+             CASE WHEN position(' ' || n.nombre || ' ' in q.texto) > 0
+                  THEN length(n.nombre) ELSE 0 END AS nombrado
+      FROM kb_chunks, q, LATERAL (
+        SELECT trim(regexp_replace(lower(split_part(title, ' — ', 1)), '[^a-z0-9]+', ' ', 'g')) AS nombre
+      ) n
       WHERE tsv @@ q.tsq
       ${factionFilter}
-      ORDER BY score DESC
+      ORDER BY nombrado DESC, score DESC
       LIMIT ${input.limit}
     `),
   );
-  return rows.map(rowToChunk);
+  return rows.map((r) => ({ chunk: rowToChunk(r), nombrado: Number(r.nombrado ?? 0) > 0 }));
+}
+
+/** Trae chunks por id, en el orden pedido: es el orden de relevancia. */
+async function buscarPorId(ids: string[]): Promise<KBChunk[]> {
+  if (ids.length === 0) return [];
+  const lista = sql.join(
+    ids.map((id) => sql`${id}`),
+    sql`, `,
+  );
+  const rows = toRows(
+    await db.execute(sql`
+      SELECT id, source, ref, title, text, faction, embedding, created_at
+      FROM kb_chunks
+      WHERE id IN (${lista})
+    `),
+  );
+  const porId = new Map(rows.map((r) => [String(r.id), rowToChunk(r)]));
+  return ids.map((id) => porId.get(id)).filter((c): c is KBChunk => c !== undefined);
+}
+
+/**
+ * Los chunks de las reglas que eligió el LLM. [] si falla.
+ *
+ * No aplica el filtro de facción: las reglas especiales no tienen, y valen para
+ * todos los ejércitos.
+ */
+async function buscarSeleccion(pregunta: string, limit: number): Promise<KBChunk[]> {
+  const ids = await seleccionarReglas(pregunta);
+  // Deja al menos un tercio del contexto para lo léxico.
+  const lugares = Math.min(MAX_REGLAS, limit - Math.floor(limit / 3));
+  try {
+    return await buscarPorId(ids.slice(0, lugares));
+  } catch (err) {
+    log.error('no se pudieron traer las reglas elegidas', { error: (err as Error).message });
+    return [];
+  }
 }
 
 async function buscarPorVector(input: RetrieveInput): Promise<KBChunk[]> {
@@ -217,10 +281,12 @@ async function buscarPorVector(input: RetrieveInput): Promise<KBChunk[]> {
  * resultado bueno lo empeora, y el `deterministic` es un stub de desarrollo
  * que nunca debió manejar el retrieval de producción.
  *
- * Cuando haya un provider real esto pasa a ser fusión de las dos listas: lo
- * léxico gana los nombres exactos, y lo semántico tiene que ganar las
- * preguntas que describen el efecto sin nombrar la regla — hoy 0/4, y es el
- * techo conocido de este enfoque.
+ * ── Y por qué lo léxico ya no va solo ────────────────────────────────────
+ *
+ * Las preguntas que describen el efecto sin nombrar la regla daban 0/4, y era
+ * el techo de buscar palabras. Se probaron embeddings locales de 384 dims y no
+ * alcanzaron (1/4). Lo que sí: que el LLM elija las reglas por nombre. Van
+ * primero, y lo léxico completa. Si el LLM falla, queda lo léxico solo.
  */
 export interface Recuperacion {
   chunks: KBChunk[];
@@ -232,12 +298,29 @@ export async function retrieveChunks(input: RetrieveInput): Promise<Recuperacion
   if (!(await isDbHealthy())) return { chunks: [], via: 'none' };
 
   if (input.pregunta) {
-    try {
-      const lexicos = await buscarLexico(input.pregunta, input);
-      if (lexicos.length > 0) return { chunks: lexicos, via: 'lexico' };
-    } catch (err) {
-      log.error('búsqueda léxica falló', { error: (err as Error).message });
+    // En paralelo: la selección tarda ~1 s y lo léxico, milisegundos.
+    const [encontrados, elegidos] = await Promise.all([
+      buscarLexico(input.pregunta, input).catch((err: unknown) => {
+        log.error('búsqueda léxica falló', { error: (err as Error).message });
+        return [];
+      }),
+      input.seleccionar ? buscarSeleccion(input.pregunta, input.limit) : [],
+    ]);
+
+    const lexicos = encontrados.map((e) => e.chunk);
+
+    if (elegidos.length > 0) {
+      // Lo que la pregunta nombra, después lo que el LLM dedujo, después el resto.
+      const nombrados = encontrados
+        .filter((e) => e.nombrado)
+        .slice(0, Math.max(1, Math.floor(input.limit / 3)))
+        .map((e) => e.chunk);
+      const porId = new Map(
+        [...nombrados, ...elegidos, ...lexicos].map((c) => [c.id, c] as const),
+      );
+      return { chunks: [...porId.values()].slice(0, input.limit), via: 'seleccion' };
     }
+    if (lexicos.length > 0) return { chunks: lexicos, via: 'lexico' };
   }
 
   // Sin provider semántico no hay segunda chance. Devolver ruido es peor que

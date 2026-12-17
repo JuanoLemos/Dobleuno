@@ -7,7 +7,24 @@ Cada versión lista los cambios técnicos. Donde existe, se anida abajo la **bit
 
 ## [Unreleased]
 
-_Nada sin versionar todavía._
+### Added
+- **El oráculo entiende preguntas que no nombran la regla.** Antes de buscar, DeepSeek recibe la
+  pregunta con la lista de nombres del reglamento y elige hasta 5 (`selector-reglas.ts`). En 24
+  preguntas que describen un efecto, la regla correcta entra en los 5 primeros en 19-20; antes, en 1.
+  Suma ~1 s y una llamada corta por pregunta. Elige sobre una lista cerrada, así que no puede
+  inventar una fuente, y si falla queda la búsqueda por palabras.
+- El medidor pasa de 15 a 41 preguntas, con items y unidades, y mide el respaldo con `--sin-llm`.
+
+### Changed
+- El título completo de una ficha escrito en la pregunta la pone primera. Sin esto, las reglas
+  elegidas desplazaban a los items y las unidades.
+- El oráculo lee 8 fichas en vez de 5, y el aviso de búsqueda limitada sale sólo cuando el selector
+  no eligió ninguna regla.
+
+### Descartado
+- **Embeddings locales de 384 dims.** `multilingual-e5-small` encontró 5 de las 24 preguntas por
+  efecto combinado con lo léxico, y `paraphrase-multilingual-MiniLM-L12-v2` empeoró las que ya
+  andaban.
 
 ---
 

@@ -58,7 +58,7 @@ para abrirla a un club están en [`doc/legal/`](doc/legal/ANALISIS-LICENCIAS-COM
 
 | Métrica | Valor |
 |---|---|
-| Tests | 262 (183 server + 33 web + 46 `scripts/`) + 11 live skip |
+| Tests | 275 (196 server + 33 web + 46 `scripts/`) + 11 live skip |
 | CI | 2 jobs: `test` (lint → typecheck → migraciones → tests → builds → bundle) y `docker` (imagen → compose → smoke → SQL) |
 | Lint errors | 0 |
 | Typecheck errors | 0 |
@@ -70,7 +70,7 @@ para abrirla a un club están en [`doc/legal/`](doc/legal/ANALISIS-LICENCIAS-COM
 | Traducción | Reglas e items al español rioplatense: 1795/1796 y 751/751. Las unidades quedan en inglés **por diseño** (statlines y nombres propios), y `/sobre` lo declara con esos números |
 | Glosario del corpus | Cada regla tiene UN nombre en todas las fichas que la citan (antes tenía hasta cinco). "Flaming Attacks": 89 de 93 citas coherentes, contra 4 de 31 antes del normalizador. 362 perfiles de arma y 7 de hechizo con una sola forma de etiqueta |
 | Chunks en KB seed | 3700 (1 por regla, 1 por item, 1-2 por unidad), los 3700 con `embedding_vec`. Verificado contra Postgres real (WSL), no sólo contra el exit code del seed |
-| Retrieval del oráculo | recall@5 **9/15**, recall@1 7/15, MRR 0.522 — medido por `apps/server/src/eval-retrieval.ts`. Por forma de pregunta: nombre exacto 6/6, pregunta en prosa 3/5, efecto sin nombrar la regla **0/4**. Antes de la búsqueda léxica era 0/15 |
+| Retrieval del oráculo | recall@5 **35-36/41**, recall@8 36-37/41 — tres corridas del 2026-12-16 con `apps/server/src/eval-retrieval.ts`. Por forma de pregunta: nombre exacto 6/6, pregunta en prosa 5/5, efecto sin nombrar la regla **19-20/24**, items y unidades 5/6. Sin el LLM, 18/41 |
 | Endpoints API | `/api/health` (+ `/ready`), `/api/auth`, `/api/lists`, `/api/battles`, `/api/ask`, `/api/admin/kb/{sync,status,logs}`, `/api/club`, `/api/mesas`, `/api/sesiones`, `/api/mis-reservas`, `/api/cronicas` (+ `/fotos`, `/generar`), `/api/media/cronicas`, `/api/rules` (+ `/sections`, `/:slug`), `/api/items` (+ `/types`, `/:slug`), `/api/units` (+ `/:id`), `/api/kb/{search,stats}`, `/api` (account) |
 | DB tables | `user`, `session`, `account`, `verification`, `lists`, `battles`, `units`, `special_rules`, `magic_items`, `scenarios`, `ingest_log`, `kb_chunks` (+ columna `users.is_admin` en v0.8.0, + `club_info` en v0.9.0, + `mesas`, `sesiones`, `reservas` en v1.0.0, + `cronicas`, `cronica_fotos` en v1.1.0; `units`/`special_rules`/`magic_items` recreadas con taxonomía en texto libre + `name_es`/`description_es` en v1.2.0; `kb_chunks.tsv` generada + índice GIN post-v2.0.0, fuera del journal de Drizzle) |
 | Mirror KB | Volumen `dobleuno-kbdata`. El sync por endpoint no funciona en la imagen de producción (v2.0.0): el corpus se copia al volumen, ver deploy.md |

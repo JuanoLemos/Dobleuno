@@ -195,7 +195,7 @@ Las preguntas y los datos de las partidas van a DeepSeek, en China. Según el an
 | Función | Qué viaja | ¿Datos personales? |
 |---|---|---|
 | Traducción del corpus | Texto de reglas e ítems | No (pero ver §3) |
-| Oráculo | La pregunta, tal cual, y fragmentos de reglas | Sólo si el usuario los escribe |
+| Oráculo | La pregunta, tal cual, la lista de nombres de reglas y fragmentos de reglas | Sólo si el usuario los escribe |
 | Crónicas | Nombre de la partida, unidades, hitos y preferencia de estilo | Posible: son campos de texto libre |
 
 El servidor no agrega email, nombre ni ID del usuario a los pedidos. Las fotos tampoco se envían.
