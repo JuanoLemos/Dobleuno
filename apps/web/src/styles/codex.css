@@ -262,8 +262,11 @@ a.codex-block:hover {
 .codex-nav a[aria-current='page'] {
   color: var(--codex-accent);
 }
-.codex-nav a:last-child {
-  margin-right: -0.625rem;
+/* A 360 px entran las cuatro secciones y el idioma sólo con menos aire. */
+@media (max-width: 26rem) {
+  .codex-nav a {
+    padding: 0 0.375rem;
+  }
 }
 
 /* ===== Filtros — buscador arriba, selectores abajo; en fila si hay lugar ===== */

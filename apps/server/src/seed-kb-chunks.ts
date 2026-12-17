@@ -29,7 +29,9 @@ import { db, isDbHealthy, toRows } from './db/client.js';
 import { kbChunks, specialRules, magicItems, units } from './db/schema/kb.js';
 import { getEmbeddingProvider } from './lib/embeddings.js';
 import { log } from './lib/logger.js';
-import type { NewKBChunk } from './db/schema/kb.js';
+import { sinAcentos } from './lib/texto.js';
+import { separarReglas } from './lib/unidades.js';
+import type { NewKBChunk, UnidadEnEspanol } from './db/schema/kb.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DATA_RAIZ = resolve(__dirname, '../../../data');
@@ -94,6 +96,7 @@ interface CorpusUnit {
   specialRules: string;
   options: string;
   source: Fuente;
+  es?: UnidadEnEspanol;
 }
 
 /**
@@ -135,6 +138,11 @@ function es(traducido: string | undefined, original: string): string | null {
   return v && v !== original.trim() ? v : null;
 }
 
+/** Lo que mira el buscador del Codex: los dos idiomas, sin acentos. */
+function paraBuscar(...partes: Array<string | undefined>): string {
+  return sinAcentos(partes.filter(Boolean).join(' '));
+}
+
 /** Inserta en tandas: un INSERT de miles de filas revienta el statement. */
 async function insertarEnTandas<T>(
   tabla: Parameters<typeof db.insert>[0],
@@ -145,14 +153,27 @@ async function insertarEnTandas<T>(
   }
 }
 
+/** Las siglas de atributos tal como las imprime la edición en español. */
+const ABREVIATURAS_ES: Record<string, string> = {
+  WS: 'HA',
+  BS: 'HP',
+  S: 'F',
+  T: 'R',
+  W: 'H',
+  Ld: 'L',
+};
+
 /** Texto de un perfil para búsqueda: "M4 WS3 BS3 S3 …". */
-function perfilATexto(profile: Array<Record<string, string>>): string {
+function perfilATexto(
+  profile: Array<Record<string, string>>,
+  siglas: Record<string, string> = {},
+): string {
   return profile
     .map((p) => {
       const nombre = p.Name ? `${p.Name}: ` : '';
       const stats = Object.entries(p)
         .filter(([k]) => k !== 'Name')
-        .map(([k, v]) => `${k}${v}`)
+        .map(([k, v]) => `${siglas[k] ?? k}${v}`)
         .join(' ');
       return `${nombre}${stats}`;
     })
@@ -207,7 +228,7 @@ async function main(): Promise<void> {
       related: r.related,
       sourcePage: r.source.page,
       sourceUrl: r.source.url,
-      searchText: `${r.name} ${r.text}`.toLowerCase(),
+      searchText: paraBuscar(r.name, r.nameEs, r.text, r.textEs),
     })),
   );
   log.info(`✓ special_rules: ${reglas.length}`);
@@ -227,7 +248,7 @@ async function main(): Promise<void> {
       associations: i.associations,
       sourcePage: i.source.page,
       sourceUrl: i.source.url,
-      searchText: `${i.name} ${i.text}`.toLowerCase(),
+      searchText: paraBuscar(i.name, i.nameEs, i.text, i.textEs),
     })),
   );
   log.info(`✓ magic_items: ${items.length}`);
@@ -252,9 +273,17 @@ async function main(): Promise<void> {
       equipment: u.equipment,
       specialRules: u.specialRules,
       options: u.options,
+      es: u.es ?? null,
       sourcePage: u.source.page,
       sourceUrl: u.source.url,
-      searchText: `${u.name} ${u.army} ${perfilATexto(u.profile)} ${u.specialRules}`.toLowerCase(),
+      searchText: paraBuscar(
+        u.name,
+        u.es?.name,
+        u.army,
+        perfilATexto(u.profile),
+        u.specialRules,
+        u.es && Object.values(u.es.rules).join(', '),
+      ),
     })),
   );
   log.info(`✓ units: ${unidades.length}`);
@@ -264,51 +293,67 @@ async function main(): Promise<void> {
 
   const chunks: NewKBChunk[] = [];
   const agregar = async (
-    id: string,
-    source: NewKBChunk['source'],
-    ref: string,
-    title: string,
-    text: string,
-    faction: string | null,
+    chunk: Omit<NewKBChunk, 'embedding'>,
   ): Promise<void> => {
-    if (!text.trim()) return;
-    chunks.push({ id, source, ref, title, text, faction, embedding: JSON.stringify(await provider.embed(text)) });
+    if (!chunk.text.trim()) return;
+    chunks.push({ ...chunk, embedding: JSON.stringify(await provider.embed(chunk.text)) });
   };
 
-  // El oráculo responde en español y las preguntas vienen en español, así que
-  // el chunk indexa la traducción cuando existe. El nombre va siempre en
-  // inglés además: es como figura en el reglamento y en las listas de ejército.
-  for (const r of reglas) {
-    const cuerpo = r.textEs?.trim() || r.text;
-    await agregar(`chunk-${r.id}`, 'rule', r.id, r.name, `${r.name}. ${cuerpo}`, null);
-  }
+  // El cuerpo indexado es el español, con el nombre en los dos idiomas: en la
+  // mesa se pregunta tanto por "Golpe Letal" como por "Killing Blow". El inglés
+  // va aparte, para contestarle a quien usa la app en inglés.
+  const entrada = (
+    e: { id: string; name: string; nameEs?: string; text: string; textEs?: string },
+    costo: number,
+  ): Pick<NewKBChunk, 'id' | 'ref' | 'title' | 'titleEs' | 'text' | 'textEn'> => {
+    const nameEs = es(e.nameEs, e.name);
+    const textEs = es(e.textEs, e.text);
+    const nombres = nameEs ? `${nameEs} (${e.name})` : e.name;
+    const ingles = `${e.name}.${costo > 0 ? ` Cost: ${costo} points.` : ''} ${e.text}`;
+    return {
+      id: `chunk-${e.id}`,
+      ref: e.id,
+      title: e.name,
+      titleEs: nameEs,
+      text: e.text.trim()
+        ? `${nombres}.${costo > 0 ? ` Costo: ${costo} puntos.` : ''} ${textEs ?? e.text}`
+        : '',
+      textEn: ingles,
+    };
+  };
 
-  for (const i of items) {
-    const costo = i.cost > 0 ? ` Costo: ${i.cost} puntos.` : '';
-    const cuerpo = i.textEs?.trim() || i.text;
-    await agregar(`chunk-${i.id}`, 'item', i.id, i.name, `${i.name}.${costo} ${cuerpo}`, null);
-  }
+  for (const r of reglas) await agregar({ ...entrada(r, 0), source: 'rule' });
+  for (const i of items) await agregar({ ...entrada(i, i.cost), source: 'item' });
 
   for (const u of unidades) {
-    const perfil = perfilATexto(u.profile);
-    const costo = u.cost !== null ? ` Costo: ${u.cost} puntos.` : '';
-    await agregar(
-      `chunk-${u.id}-perfil`,
-      'unit',
-      u.id,
-      `${u.name} — Perfil`,
-      `${u.name} (${u.army}, ${u.unitCategory}). ${perfil}.${costo}`,
-      u.army || null,
+    const nombres = u.es && u.es.name !== u.name ? `${u.es.name} (${u.name})` : u.name;
+    const perfilEs = perfilATexto(
+      u.profile.map((p, n) => ({ ...p, Name: u.es?.profileNames[n] ?? p.Name ?? '' })),
+      ABREVIATURAS_ES,
     );
+    const comun = { source: 'unit' as const, ref: u.id, faction: u.army || null };
+    await agregar({
+      ...comun,
+      id: `chunk-${u.id}-perfil`,
+      title: `${u.name} — Profile`,
+      titleEs: `${u.es?.name ?? u.name} — Perfil`,
+      text: `${nombres}. ${perfilEs}.${u.cost !== null ? ` Costo: ${u.cost} puntos.` : ''}`,
+      textEn: `${u.name}. ${perfilATexto(u.profile)}.${u.cost !== null ? ` Cost: ${u.cost} points.` : ''}`,
+    });
     if (u.specialRules.trim() || u.equipment.trim()) {
-      await agregar(
-        `chunk-${u.id}-reglas`,
-        'unit',
-        u.id,
-        `${u.name} — Equipo y reglas`,
-        `${u.name}. Equipo: ${u.equipment}. Reglas especiales: ${u.specialRules}`,
-        u.army || null,
-      );
+      const reglasEs = u.es
+        ? separarReglas(u.specialRules)
+            .map((r) => u.es?.rules[r] ?? r)
+            .join(', ')
+        : u.specialRules;
+      await agregar({
+        ...comun,
+        id: `chunk-${u.id}-reglas`,
+        title: `${u.name} — Equipment and rules`,
+        titleEs: `${u.es?.name ?? u.name} — Equipo y reglas`,
+        text: `${nombres}. Equipo: ${u.es?.equipment ?? u.equipment}. Reglas especiales: ${reglasEs}`,
+        textEn: `${u.name}. Equipment: ${u.equipment}. Special rules: ${u.specialRules}`,
+      });
     }
   }
 

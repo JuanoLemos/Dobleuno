@@ -13,6 +13,7 @@
  */
 import { api, ApiError } from './api.js';
 import { apiBase } from './env.js';
+import { lang } from './idioma.js';
 import type { Cronica, CronicaFoto, TonoCronica, VisibilidadCronica } from '@dobleuno/shared';
 
 export interface GenerarInput {
@@ -59,7 +60,10 @@ export const cronicasApi = {
   },
 
   generar(id: string, input: GenerarInput = {}): Promise<Cronica> {
-    return api<Cronica>(`/api/cronicas/${id}/generar`, { method: 'POST', body: input });
+    return api<Cronica>(`/api/cronicas/${id}/generar`, {
+      method: 'POST',
+      body: { ...input, lang: lang() },
+    });
   },
 
   /**

@@ -4,6 +4,8 @@
  */
 import { Minus, Plus, Trash2, Swords } from 'lucide-react';
 import type { ListUnit } from '@dobleuno/shared';
+import { etiqueta } from '../../lib/etiquetas.js';
+import { tx } from '../../lib/idioma.js';
 
 interface UnitRowProps {
   unit: ListUnit;
@@ -28,14 +30,14 @@ export function UnitRow({ unit, onUpdate, onRemove }: UnitRowProps) {
             <p className="font-serif text-base text-parchment-50">{unit.name}</p>
           </div>
           <p className="ml-5 text-xs text-parchment-300">
-            {unit.category}
+            {etiqueta(unit.category)}
             {unit.models ? ` × ${unit.models}` : ''} · {unit.points} pts
           </p>
         </div>
         <button
           onClick={onRemove}
           className="touch-target flex items-center justify-center rounded-full p-2 text-blood-400 hover:bg-forge-2"
-          aria-label="Eliminar unidad"
+          aria-label={tx('Eliminar unidad', 'Remove unit')}
         >
           <Trash2 size={16} />
         </button>
@@ -43,7 +45,7 @@ export function UnitRow({ unit, onUpdate, onRemove }: UnitRowProps) {
 
       {unit.models !== undefined && (
         <div className="mt-3 flex items-center justify-between rounded-lg bg-forge-2 p-2">
-          <span className="text-xs text-parchment-300">Modelos</span>
+          <span className="text-xs text-parchment-300">{tx('Miniaturas', 'Models')}</span>
           <div className="flex items-center gap-2">
             <button
               onClick={() => changeModels(-1)}

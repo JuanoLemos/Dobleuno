@@ -6,6 +6,7 @@
  * buscador y las secciones.
  */
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { tx } from '../../lib/idioma.js';
 
 interface PaginadorProps {
   page: number;
@@ -36,11 +37,11 @@ export function Paginador({ page, limit, total, onChange }: PaginadorProps) {
         onClick={() => ir(page - 1)}
       >
         <ChevronLeft size={14} className="mr-1 inline" />
-        Anterior
+        {tx('Anterior', 'Previous')}
       </button>
 
       <p className="font-mono text-xs codex-muted">
-        {desde}–{hasta} de {total}
+        {desde}–{hasta} {tx('de', 'of')} {total}
       </p>
 
       <button
@@ -49,7 +50,7 @@ export function Paginador({ page, limit, total, onChange }: PaginadorProps) {
         disabled={page >= ultima}
         onClick={() => ir(page + 1)}
       >
-        Siguiente
+        {tx('Siguiente', 'Next')}
         <ChevronRight size={14} className="ml-1 inline" />
       </button>
     </div>

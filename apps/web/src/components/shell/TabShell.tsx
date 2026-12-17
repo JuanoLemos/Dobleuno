@@ -11,6 +11,9 @@ import { useUIStore } from '../../lib/store.js';
 import { authClient } from '../../lib/auth-client.js';
 import { cn } from '../../lib/cn.js';
 import { clubApi, type ClubInfo } from '../../lib/club-api.js';
+import { mensajeDeError } from '../../lib/errores.js';
+import { SelectorDeIdioma } from '../SelectorDeIdioma.js';
+import { tx } from '../../lib/idioma.js';
 
 /**
  * TabShell — layout raíz para todas las rutas autenticadas y públicas.
@@ -81,6 +84,7 @@ export function TabShell() {
                 <FormattedMessage id="common.offline" defaultMessage="Sin conexión" />
               </>
             )}
+            <SelectorDeIdioma />
             {isLoggedIn ? (
               <button
                 type="button"
@@ -169,7 +173,7 @@ function EditClubModalStub({
       });
       onSaved(updated);
     } catch (err) {
-      setError((err as Error).message);
+      setError(mensajeDeError(err));
     } finally {
       setSaving(false);
     }
@@ -189,11 +193,11 @@ function EditClubModalStub({
         )}
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 className="mb-4 font-serif text-2xl">Editar info del club</h2>
+        <h2 className="mb-4 font-serif text-2xl">{tx('Editar la información del club', 'Edit club information')}</h2>
         {error && <p className="mb-3 text-sm text-blood-400">{error}</p>}
         <div className="space-y-3">
           <label className="block text-sm">
-            <span className="text-parchment-300">Nombre</span>
+            <span className="text-parchment-300">{tx('Nombre', 'Name')}</span>
             <input
               type="text"
               value={nombre}
@@ -203,7 +207,7 @@ function EditClubModalStub({
             />
           </label>
           <label className="block text-sm">
-            <span className="text-parchment-300">Descripción</span>
+            <span className="text-parchment-300">{tx('Descripción', 'Description')}</span>
             <textarea
               value={descripcion ?? ''}
               onChange={(e) => setDescripcion(e.target.value)}
@@ -213,7 +217,7 @@ function EditClubModalStub({
             />
           </label>
           <label className="block text-sm">
-            <span className="text-parchment-300">Dirección</span>
+            <span className="text-parchment-300">{tx('Dirección', 'Address')}</span>
             <input
               type="text"
               value={direccion ?? ''}
@@ -223,14 +227,14 @@ function EditClubModalStub({
             />
           </label>
           <label className="block text-sm">
-            <span className="text-parchment-300">Horarios</span>
+            <span className="text-parchment-300">{tx('Horarios', 'Opening hours')}</span>
             <input
               type="text"
               value={horarios ?? ''}
               onChange={(e) => setHorarios(e.target.value)}
               className="mt-1 w-full rounded border border-forge-3 bg-forge-2 px-3 py-2 text-parchment-50"
               maxLength={300}
-              placeholder="Sábados 14–22hs"
+              placeholder={tx('Sábados de 14 a 22', 'Saturdays, 2pm to 10pm')}
             />
           </label>
           <label className="block text-sm">
@@ -262,7 +266,7 @@ function EditClubModalStub({
             className="flex-1 rounded-lg border border-forge-3 px-4 py-2.5 text-sm text-parchment-200 hover:bg-forge-2"
             disabled={saving}
           >
-            Cancelar
+            {tx('Cancelar', 'Cancel')}
           </button>
           <button
             type="button"
@@ -270,7 +274,7 @@ function EditClubModalStub({
             className="flex-1 rounded-lg bg-blood-500 px-4 py-2.5 text-sm font-medium text-parchment-50 hover:bg-blood-400 disabled:opacity-50"
             disabled={saving || !nombre.trim()}
           >
-            {saving ? 'Guardando…' : 'Guardar'}
+            {saving ? tx('Guardando…', 'Saving…') : tx('Guardar', 'Save')}
           </button>
         </div>
       </div>

@@ -72,23 +72,23 @@ export interface UpdateSesion {
 export const mesasApi = {
   /** Lista de mesas activas. Público. */
   async list(): Promise<Mesa[]> {
-    const data = await api<{ count: number; mesas: Mesa[] }>('/mesas');
+    const data = await api<{ count: number; mesas: Mesa[] }>('/api/mesas');
     return data.mesas;
   },
 
   /** Crear mesa (admin). */
   async create(payload: NewMesa): Promise<Mesa> {
-    return api<Mesa>('/mesas', { method: 'POST', body: payload });
+    return api<Mesa>('/api/mesas', { method: 'POST', body: payload });
   },
 
   /** Editar mesa (admin). */
   async update(id: string, payload: UpdateMesa): Promise<Mesa> {
-    return api<Mesa>(`/mesas/${id}`, { method: 'PUT', body: payload });
+    return api<Mesa>(`/api/mesas/${id}`, { method: 'PUT', body: payload });
   },
 
   /** Soft delete mesa (admin). */
   async remove(id: string): Promise<{ ok: true; mesa: Mesa }> {
-    return api<{ ok: true; mesa: Mesa }>(`/mesas/${id}`, { method: 'DELETE' });
+    return api<{ ok: true; mesa: Mesa }>(`/api/mesas/${id}`, { method: 'DELETE' });
   },
 };
 
@@ -102,7 +102,7 @@ export interface ListSesionesParams {
 export const sesionesApi = {
   /** Lista de sesiones (default: solo futuras). Público. */
   async list(params: ListSesionesParams = {}): Promise<Sesion[]> {
-    const data = await api<{ count: number; sesiones: Sesion[] }>('/sesiones', {
+    const data = await api<{ count: number; sesiones: Sesion[] }>('/api/sesiones', {
       query: {
         mesaId: params.mesaId,
         includePast: params.includePast ? 'true' : undefined,
@@ -113,21 +113,21 @@ export const sesionesApi = {
 
   /** Traer una sesión específica. Público. */
   async get(id: string): Promise<Sesion> {
-    return api<Sesion>(`/sesiones/${id}`);
+    return api<Sesion>(`/api/sesiones/${id}`);
   },
 
   /** Crear sesión (admin). */
   async create(payload: NewSesion): Promise<Sesion> {
-    return api<Sesion>('/sesiones', { method: 'POST', body: payload });
+    return api<Sesion>('/api/sesiones', { method: 'POST', body: payload });
   },
 
   /** Editar sesión (admin). */
   async update(id: string, payload: UpdateSesion): Promise<Sesion> {
-    return api<Sesion>(`/sesiones/${id}`, { method: 'PUT', body: payload });
+    return api<Sesion>(`/api/sesiones/${id}`, { method: 'PUT', body: payload });
   },
 
   /** Borrar sesión (admin). Cascade a reservas. */
   async remove(id: string): Promise<void> {
-    await api<void>(`/sesiones/${id}`, { method: 'DELETE' });
+    await api<void>(`/api/sesiones/${id}`, { method: 'DELETE' });
   },
 };

@@ -5,6 +5,7 @@ import { cn } from '../../lib/cn.js';
 import { MODULES } from '../../lib/modules.js';
 import { useUIStore } from '../../lib/store.js';
 import { authClient } from '../../lib/auth-client.js';
+import { tx } from '../../lib/idioma.js';
 
 /**
  * NavTabs — header horizontal sticky con tabs de módulos.
@@ -25,7 +26,7 @@ export function NavTabs() {
 
   return (
     <nav
-      aria-label="Módulos"
+      aria-label={tx('Módulos', 'Modules')}
       className="sticky top-12 z-10 border-b border-forge-3 bg-forge-0/95 backdrop-blur"
     >
       <ul className="flex items-stretch overflow-x-auto">
@@ -47,9 +48,9 @@ export function NavTabs() {
                 }
               >
                 <Icon size={16} />
-                <span>{label}</span>
+                <span>{label()}</span>
                 {locked && <Lock size={12} className="ml-0.5 opacity-70" />}
-                {!online && !locked && <span className="ml-1 text-[10px] text-parchment-500">offline</span>}
+                {!online && !locked && <span className="ml-1 text-[10px] text-parchment-500">{tx('sin conexión', 'offline')}</span>}
               </NavLink>
             </li>
           );

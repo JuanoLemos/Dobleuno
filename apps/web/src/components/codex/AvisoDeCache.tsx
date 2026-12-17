@@ -9,6 +9,7 @@
 import { Database, ServerOff, WifiOff } from 'lucide-react';
 
 import type { MotivoDeCache } from '../../lib/codex-api.js';
+import { tx } from '../../lib/idioma.js';
 
 interface AvisoDeCacheProps {
   motivo?: MotivoDeCache;
@@ -26,13 +27,19 @@ export function AvisoDeCache({ motivo, enCache }: AvisoDeCacheProps) {
   if (!motivo) return null;
 
   const Icono = ICONO[motivo];
-  const guardado = enCache > 0 ? ' — mostrando lo que tenés guardado' : '';
+  const guardado =
+    enCache > 0 ? tx(': mostrando lo que tenés guardado', ': showing what you have saved') : '';
   const texto =
     motivo === 'sin-red'
-      ? `Sin conexión${guardado || ', y todavía no hay nada guardado en este dispositivo'}`
+      ? tx('Sin conexión', 'Offline') +
+        (guardado ||
+          tx(
+            ', y todavía no hay nada guardado en este dispositivo',
+            ', and nothing is saved on this device yet',
+          ))
       : motivo === 'server-caido'
-        ? `No se pudo contactar al servidor${guardado}`
-        : `El servidor no tiene el corpus cargado${guardado}`;
+        ? tx('No se pudo contactar al servidor', 'Could not reach the server') + guardado
+        : tx('El servidor no tiene el reglamento cargado', 'The server has no rulebook loaded') + guardado;
 
   return (
     <p className="codex-no-print mb-4 flex items-center gap-2 text-xs codex-muted">

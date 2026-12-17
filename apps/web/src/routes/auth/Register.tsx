@@ -6,6 +6,8 @@ import { Button } from '../../components/ui/Button.js';
 import { Input } from '../../components/ui/Input.js';
 import { authClient } from '../../lib/auth-client.js';
 import { useUIStore } from '../../lib/store.js';
+import { mensajeDeAcceso, mensajeDeError } from '../../lib/errores.js';
+import { tx } from '../../lib/idioma.js';
 
 export function Register() {
   const [name, setName] = useState('');
@@ -32,13 +34,13 @@ export function Register() {
     try {
       const res = await authClient.signUp.email({ email, password, name });
       if (res.error) {
-        setError(res.error.message ?? formatMessage({ id: 'auth.signup.error.exists' }));
+        setError(mensajeDeAcceso(res.error));
       } else {
         showToast(formatMessage({ id: 'auth.signup.success' }), 'success');
         navigate('/listas');
       }
     } catch (err) {
-      setError((err as Error).message);
+      setError(mensajeDeError(err));
     } finally {
       setLoading(false);
     }
@@ -66,7 +68,7 @@ export function Register() {
         value={password}
         onChange={(e) => setPassword(e.target.value)}
         autoComplete="new-password"
-        hint="Mínimo 8 caracteres"
+        hint={tx('Mínimo 8 caracteres', 'At least 8 characters')}
         minLength={8}
         required
       />

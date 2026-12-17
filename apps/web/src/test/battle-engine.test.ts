@@ -5,9 +5,9 @@
 import { describe, it, expect } from 'vitest';
 import {
   PHASES,
-  PHASE_LABELS,
-  PHASE_DESCRIPTIONS,
-  STATUS_LABELS,
+  nombreDeFase,
+  descripcionDeFase,
+  nombreDeEstado,
   nextPhase,
   isLastPhaseOfTurn,
   isFirstPhaseOfTurn,
@@ -19,15 +19,15 @@ describe('battle-engine — phases', () => {
     expect(PHASES).toEqual(['start', 'movement', 'magic', 'shooting', 'combat', 'end']);
   });
 
-  it('PHASE_LABELS tiene label para cada fase', () => {
+  it('nombreDeFase tiene label para cada fase', () => {
     for (const p of PHASES) {
-      expect(PHASE_LABELS[p]).toBeTruthy();
+      expect(nombreDeFase(p)).toBeTruthy();
     }
   });
 
-  it('PHASE_DESCRIPTIONS tiene descripción para cada fase', () => {
+  it('descripcionDeFase tiene descripción para cada fase', () => {
     for (const p of PHASES) {
-      expect(PHASE_DESCRIPTIONS[p]).toBeTruthy();
+      expect(descripcionDeFase(p)).toBeTruthy();
     }
   });
 
@@ -52,7 +52,7 @@ describe('battle-engine — phases', () => {
 });
 
 describe('battle-engine — statuses', () => {
-  it('STATUS_LABELS tiene label para cada status', () => {
+  it('nombreDeEstado tiene label para cada status', () => {
     const statuses = [
       'idle',
       'moving',
@@ -65,7 +65,7 @@ describe('battle-engine — statuses', () => {
       'destroyed',
     ] as const;
     for (const s of statuses) {
-      expect(STATUS_LABELS[s]).toBeTruthy();
+      expect(nombreDeEstado(s)).toBeTruthy();
     }
   });
 });

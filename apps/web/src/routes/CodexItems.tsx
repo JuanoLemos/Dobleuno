@@ -13,7 +13,6 @@ import { CodexItemCard } from '../components/codex/CodexItemCard.js';
 import { Paginador } from '../components/codex/Paginador.js';
 import { SelectorFaceta } from '../components/codex/SelectorFaceta.js';
 import { AvisoDeCache } from '../components/codex/AvisoDeCache.js';
-import { tituloDeLista } from '../lib/codex-titulos.js';
 import { useDebounce } from '../lib/use-debounce.js';
 import {
   listarItems,
@@ -23,6 +22,9 @@ import {
   type CodexItem,
   type Faceta,
 } from '../lib/codex-api.js';
+import { mensajeDeError } from '../lib/errores.js';
+import { etiqueta } from '../lib/etiquetas.js';
+import { tx } from '../lib/idioma.js';
 
 export function CodexItems() {
   const [params, setParams] = useSearchParams();
@@ -60,8 +62,8 @@ export function CodexItems() {
         setTotal(pagina.total);
         setMotivoCache(pagina.motivo);
       })
-      .catch((err: Error) => {
-        if (!cancelado) setError(err.message);
+      .catch((err: unknown) => {
+        if (!cancelado) setError(mensajeDeError(err));
       })
       .finally(() => {
         if (!cancelado) setCargando(false);
@@ -85,23 +87,25 @@ export function CodexItems() {
 
   return (
     <CodexLayout
-      titulo="Items mágicos"
-      descripcion="Los items mágicos de Warhammer: The Old World, con su costo en puntos."
+      titulo={tx('Objetos mágicos', 'Magic items')}
+      descripcion={tx('Los objetos mágicos de Warhammer: The Old World, con su costo en puntos.', 'The magic items of Warhammer: The Old World, with their points cost.')}
     >
       <section className="codex-wide pt-6 md:pt-12">
         <h1 className="mb-4 font-serif text-3xl leading-tight md:text-5xl">
-          {totalTipos > 0 ? `${totalTipos} items mágicos` : 'Items mágicos'}
+          {totalTipos > 0
+            ? `${totalTipos} ${tx('objetos mágicos', 'magic items')}`
+            : tx('Objetos mágicos', 'Magic items')}
         </h1>
         <div className="codex-filtros codex-no-print">
           <CodexSearchBox
             value={q}
             onChange={(v) => actualizar({ q: v })}
-            placeholder="Buscar item (espada, talismán…)"
-            label="Buscar items mágicos"
+            placeholder={tx('Buscar objeto (espada, talismán…)', 'Search items (sword, talisman…)')}
+            label={tx('Buscar objetos mágicos', 'Search magic items')}
           />
           <SelectorFaceta
-            label="Tipo de item"
-            todos="Todos los tipos"
+            label={tx('Tipo de objeto', 'Item type')}
+            todos={tx('Todos los tipos', 'All types')}
             facetas={tipos}
             value={cat ?? ''}
             onChange={(v) => actualizar({ cat: v })}
@@ -111,13 +115,13 @@ export function CodexItems() {
             verse que está puesto y poder sacarse. */}
         {fam && (
           <p className="mt-2 flex items-center justify-between gap-3 text-sm">
-            <span>Lista de {tituloDeLista(fam)}</span>
+            <span>{etiqueta(fam)}</span>
             <button
               type="button"
               className="min-h-11 shrink-0 codex-accent"
               onClick={() => actualizar({ fam: null })}
             >
-              Quitar filtro
+              {tx('Quitar filtro', 'Clear filter')}
             </button>
           </p>
         )}
@@ -127,32 +131,32 @@ export function CodexItems() {
 
         {error && (
           <div className="codex-block">
-            <p className="font-serif text-xl codex-accent">No se pudieron traer los items.</p>
+            <p className="font-serif text-xl codex-accent">{tx('No se pudieron traer los objetos.', 'Could not load the items.')}</p>
             <p className="mt-1 text-sm codex-muted">{error}</p>
           </div>
         )}
 
-        {!error && cargando && items.length === 0 && <p className="text-sm codex-muted">Cargando…</p>}
+        {!error && cargando && items.length === 0 && <p className="text-sm codex-muted">{tx('Cargando…', 'Loading…')}</p>}
 
         {!error && !cargando && items.length === 0 && (
           <div className="codex-block">
             <p className="font-serif text-xl codex-accent">
               {q || cat || fam
-                ? 'Nada coincide con esa búsqueda.'
+                ? tx('Nada coincide con esa búsqueda.', 'Nothing matches that search.')
                 : motivoCache
-                  ? 'Todavía no hay items en este dispositivo.'
-                  : 'No hay items cargados todavía.'}
+                  ? tx('Todavía no hay objetos en este dispositivo.', 'There are no items on this device yet.')
+                  : tx('No hay objetos cargados todavía.', 'No items have been loaded yet.')}
             </p>
             <p className="mt-1 text-sm codex-muted">
               {q || cat || fam ? (
-                'Probá con otro término o sacá el filtro.'
+                tx('Probá con otro término o sacá el filtro.', 'Try another term or clear the filter.')
               ) : motivoCache === 'sin-red' ? (
-                'Volvé a entrar con conexión una vez y el Codex queda disponible sin señal.'
+                tx('Volvé a entrar con conexión una vez y el Codex queda disponible sin señal.', 'Come back once with a connection and the Codex stays available offline.')
               ) : motivoCache === 'server-caido' ? (
-                'El servidor no responde. Probá de nuevo en un rato.'
+                tx('El servidor no responde. Probá de nuevo en un rato.', 'The server is not responding. Try again in a while.')
               ) : (
                 <>
-                  Corré <code className="font-mono">npm run rules:sync</code> y después{' '}
+                  {tx('Corré', 'Run')} <code className="font-mono">npm run rules:sync</code> {tx('y después', 'and then')}{' '}
                   <code className="font-mono">npm run kb:seed -w @dobleuno/server</code>.
                 </>
               )}
@@ -163,7 +167,7 @@ export function CodexItems() {
         {items.length > 0 && (
           <>
             <p className="mb-3 text-sm codex-muted" aria-live="polite">
-              {total} {total === 1 ? 'item' : 'items'}
+              {total} {total === 1 ? tx('objeto', 'item') : tx('objetos', 'items')}
             </p>
             <div className="grid gap-x-8 gap-y-4 md:grid-cols-2">
               {items.map((i) => (

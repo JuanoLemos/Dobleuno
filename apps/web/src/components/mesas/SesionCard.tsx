@@ -6,6 +6,8 @@ import { Button } from '../ui/Button.js';
 import type { Mesa, Sesion } from '../../lib/mesas-api.js';
 import type { MiReserva } from '../../lib/reservas-api.js';
 import { reservasApi } from '../../lib/reservas-api.js';
+import { localeActual } from '../../lib/idioma.js';
+import { tx } from '../../lib/idioma.js';
 
 interface SesionCardProps {
   sesion: Sesion;
@@ -63,7 +65,7 @@ export function SesionCard({
     void loadCount();
   });
 
-  const fechaAR = new Date(sesion.fecha).toLocaleString('es-AR', {
+  const fechaAR = new Date(sesion.fecha).toLocaleString(localeActual(), {
     timeZone: 'America/Buenos_Aires',
     weekday: 'short',
     day: 'numeric',
@@ -78,7 +80,7 @@ export function SesionCard({
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
             <p className="font-serif text-lg text-parchment-50">
-              {mesa?.nombre ?? 'Mesa'}
+              {mesa?.nombre ?? tx('Mesa', 'Table')}
             </p>
             <p className="mt-0.5 flex items-center gap-1 text-xs text-bronze-400">
               <Calendar size={12} />
@@ -86,7 +88,7 @@ export function SesionCard({
             </p>
             <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-parchment-300">
               <span className="rounded-full bg-forge-2 px-2 py-0.5">
-                {sesion.formato === 'open' ? 'Open' : `${sesion.formato} pts`}
+                {sesion.formato === 'open' ? tx('Libre', 'Open') : `${sesion.formato} pts`}
               </span>
               <span className="flex items-center gap-1">
                 <Users size={12} />
@@ -111,7 +113,7 @@ export function SesionCard({
                 size="sm"
                 onClick={() => onCancelar(miReserva.reserva.id)}
               >
-                Cancelar reserva
+                {tx('Cancelar reserva', 'Cancel booking')}
               </Button>
             ) : isLoggedIn ? (
               <Button
@@ -119,14 +121,14 @@ export function SesionCard({
                 size="sm"
                 onClick={onReservar}
                 disabled={llenos}
-                title={llenos ? 'Sesión completa' : undefined}
+                title={llenos ? tx('Sesión completa', 'Session full') : undefined}
               >
-                {llenos ? 'Completa' : 'Reservar'}
+                {llenos ? tx('Completa', 'Full') : tx('Reservar', 'Book')}
               </Button>
             ) : (
               <Button variant="ghost" size="sm" disabled>
                 <MapPin size={12} />
-                Ingresá para reservar
+                {tx('Ingresá para reservar', 'Sign in to book')}
               </Button>
             )}
           </div>

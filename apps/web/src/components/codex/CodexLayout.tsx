@@ -12,6 +12,8 @@ import { Link, NavLink } from 'react-router-dom';
 import { Sigil } from '../Sigil.js';
 import { MetaCodex } from './MetaCodex.js';
 import '../../styles/codex.css';
+import { SelectorDeIdioma } from '../SelectorDeIdioma.js';
+import { tx } from '../../lib/idioma.js';
 
 interface CodexLayoutProps {
   titulo: string;
@@ -19,12 +21,14 @@ interface CodexLayoutProps {
   children: ReactNode;
 }
 
-const SECCIONES = [
-  { to: '/unidades', label: 'Unidades' },
-  { to: '/reglas', label: 'Reglas' },
-  { to: '/items', label: 'Items' },
-  { to: '/sobre', label: 'Sobre' },
-];
+function secciones(): Array<{ to: string; label: string }> {
+  return [
+    { to: '/unidades', label: tx('Unidades', 'Units') },
+    { to: '/reglas', label: tx('Reglas', 'Rules') },
+    { to: '/items', label: tx('Objetos', 'Items') },
+    { to: '/sobre', label: tx('Sobre', 'About') },
+  ];
+}
 
 export function CodexLayout({ titulo, descripcion, children }: CodexLayoutProps) {
   useEffect(() => {
@@ -41,12 +45,12 @@ export function CodexLayout({ titulo, descripcion, children }: CodexLayoutProps)
       <MetaCodex titulo={titulo} descripcion={descripcion} />
       <header className="codex-no-print border-b" style={{ borderColor: 'var(--codex-line)' }}>
         <div className="codex-wide flex items-center justify-between gap-3">
-          <Link to="/" className="flex items-center gap-2" aria-label="Dobleuno — inicio">
+          <Link to="/" className="flex items-center gap-2" aria-label={tx('Dobleuno, inicio', 'Dobleuno, home')}>
             <Sigil size="mini" />
             <span className="hidden font-serif text-lg sm:inline">Dobleuno</span>
           </Link>
           <nav className="codex-nav">
-            {SECCIONES.map((s) => (
+            {secciones().map((s) => (
               <NavLink
                 key={s.to}
                 to={s.to}
@@ -55,6 +59,7 @@ export function CodexLayout({ titulo, descripcion, children }: CodexLayoutProps)
                 {s.label}
               </NavLink>
             ))}
+            <SelectorDeIdioma className="codex-muted ml-1.5" />
           </nav>
         </div>
       </header>
@@ -67,12 +72,11 @@ export function CodexLayout({ titulo, descripcion, children }: CodexLayoutProps)
       >
         <div className="codex-wide text-xs codex-muted">
           <p>
-            Contenido derivado de{' '}
+            {tx('Contenido derivado de', 'Content from')}{' '}
             <a href="https://tow.whfb.app" rel="noopener noreferrer" target="_blank">
               tow.whfb.app
             </a>
-            . Dobleuno no está afiliado ni respaldado por Games Workshop. Warhammer: The Old World
-            es marca registrada de Games Workshop Limited.
+            {tx('. Dobleuno no está afiliado ni respaldado por Games Workshop. Warhammer: The Old World es marca registrada de Games Workshop Limited.', '. Dobleuno is not affiliated with or endorsed by Games Workshop. Warhammer: The Old World is a registered trademark of Games Workshop Limited.')}
           </p>
         </div>
       </footer>

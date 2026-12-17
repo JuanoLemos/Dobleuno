@@ -15,6 +15,9 @@ import { validateList, computeListTotal } from '../../lib/list-validation.js';
 import { downloadList } from '../../lib/list-export.js';
 import { listsApi } from '../../lib/lists-api.js';
 import { useUIStore } from '../../lib/store.js';
+import { mensajeDeError } from '../../lib/errores.js';
+import { tx } from '../../lib/idioma.js';
+import { etiqueta } from '../../lib/etiquetas.js';
 
 interface ArmyEditorProps {
   initialList: List;
@@ -73,20 +76,25 @@ export function ArmyEditor({ initialList, onSaved }: ArmyEditorProps) {
       if (list.id && list.id !== 'new') {
         res = await listsApi.update(list.id, list);
       } else {
-        const created = await listsApi.create(list);
+        // El id lo pone el server: con el provisorio se pisarían todas las nuevas.
+        const { id: _provisorio, ...nueva } = list;
+        const created = await listsApi.create(nueva);
         res = created;
         if (onSaved && 'list' in created && (created as { list: { id: string } }).list?.id) {
           onSaved((created as { list: { id: string } }).list.id);
         }
       }
       if ('validation' in res && !res.validation.valid) {
-        showToast(`Guardado con ${res.validation.errors.length} error(es) de validación`, 'error');
+        showToast(tx(
+            `Guardada, con ${res.validation.errors.length} errores de composición`,
+            `Saved, with ${res.validation.errors.length} composition errors`,
+          ), 'error');
       } else {
-        showToast('Lista guardada', 'success');
+        showToast(tx('Lista guardada', 'List saved'), 'success');
         setDirty(false);
       }
     } catch (err) {
-      showToast('Error al guardar: ' + (err as Error).message, 'error');
+      showToast(mensajeDeError(err), 'error');
     } finally {
       setSaving(false);
     }
@@ -118,7 +126,7 @@ export function ArmyEditor({ initialList, onSaved }: ArmyEditorProps) {
         <section key={cat} className="space-y-2">
           <header className="flex items-center justify-between">
             <h2 className="text-xs uppercase tracking-widest text-parchment-300">
-              {cat} ({byCategory[cat].length})
+              {etiqueta(cat)} ({byCategory[cat].length})
             </h2>
           </header>
           {byCategory[cat].map((u) => (
@@ -128,11 +136,11 @@ export function ArmyEditor({ initialList, onSaved }: ArmyEditorProps) {
       ))}
 
       <Button variant="primary" size="lg" fullWidth onClick={() => setPickerOpen(true)}>
-        <Plus size={18} /> Añadir unidad
+        <Plus size={18} /> {tx('Agregar unidad', 'Add unit')}
       </Button>
 
       <div className="rounded-xl border border-forge-3 bg-forge-1 p-3">
-        <h3 className="mb-2 text-xs uppercase tracking-widest text-parchment-300">Composición</h3>
+        <h3 className="mb-2 text-xs uppercase tracking-widest text-parchment-300">{tx('Composición', 'Composition')}</h3>
         <CompositionValidator validation={validation} totalPoints={list.totalPoints} />
       </div>
 

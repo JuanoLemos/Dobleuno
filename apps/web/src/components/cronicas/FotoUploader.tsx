@@ -12,6 +12,8 @@ import { cronicasApi, fotoUrl } from '../../lib/cronicas-api.js';
 import { prepararFoto } from '../../lib/image-resize.js';
 import { useUIStore } from '../../lib/store.js';
 import type { CronicaFoto } from '@dobleuno/shared';
+import { mensajeDeError } from '../../lib/errores.js';
+import { tx } from '../../lib/idioma.js';
 
 /** Tiene que coincidir con MAX_FOTOS_POR_CRONICA del server. */
 const MAX_FOTOS = 12;
@@ -36,7 +38,7 @@ export function FotoUploader({ cronicaId, fotos, onChange, editable }: FotoUploa
     const disponibles = MAX_FOTOS - fotos.length;
     const aSubir = Array.from(files).slice(0, disponibles);
     if (aSubir.length < files.length) {
-      showToast(`Máximo ${MAX_FOTOS} fotos por crónica`, 'error');
+      showToast(tx(`Máximo ${MAX_FOTOS} fotos por crónica`, `Maximum ${MAX_FOTOS} photos per chronicle`), 'error');
     }
 
     setSubiendo(true);
@@ -49,12 +51,12 @@ export function FotoUploader({ cronicaId, fotos, onChange, editable }: FotoUploa
       }
       if (nuevas.length > 0) {
         onChange([...fotos, ...nuevas]);
-        showToast(nuevas.length === 1 ? 'Foto subida' : `${nuevas.length} fotos subidas`, 'success');
+        showToast(nuevas.length === 1 ? tx('Foto subida', 'Photo uploaded') : tx(`${nuevas.length} fotos subidas`, `${nuevas.length} photos uploaded`), 'success');
       }
     } catch (err) {
       // Las que ya entraron se conservan: no perdemos el trabajo por una que falló.
       if (nuevas.length > 0) onChange([...fotos, ...nuevas]);
-      showToast('Error: ' + (err as Error).message, 'error');
+      showToast(mensajeDeError(err), 'error');
     } finally {
       setSubiendo(false);
       if (inputRef.current) inputRef.current.value = '';
@@ -62,13 +64,13 @@ export function FotoUploader({ cronicaId, fotos, onChange, editable }: FotoUploa
   }
 
   async function borrar(foto: CronicaFoto): Promise<void> {
-    if (!window.confirm('¿Borrar esta foto?')) return;
+    if (!window.confirm(tx('¿Borrar esta foto?', 'Delete this photo?'))) return;
     try {
       await cronicasApi.removeFoto(cronicaId, foto.id);
       onChange(fotos.filter((f) => f.id !== foto.id));
-      showToast('Foto borrada', 'success');
+      showToast(tx('Foto borrada', 'Photo deleted'), 'success');
     } catch (err) {
-      showToast('Error: ' + (err as Error).message, 'error');
+      showToast(mensajeDeError(err), 'error');
     }
   }
 
@@ -88,7 +90,7 @@ export function FotoUploader({ cronicaId, fotos, onChange, editable }: FotoUploa
                 <button
                   onClick={() => void borrar(f)}
                   className="touch-target absolute right-1 top-1 rounded-full bg-black/60 p-1.5 text-parchment-100 hover:bg-blood-500"
-                  aria-label="Borrar foto"
+                  aria-label={tx('Borrar foto', 'Delete photo')}
                 >
                   <Trash2 size={14} />
                 </button>
@@ -116,7 +118,7 @@ export function FotoUploader({ cronicaId, fotos, onChange, editable }: FotoUploa
             loading={subiendo}
             disabled={lleno}
           >
-            <Camera size={14} /> {lleno ? `Máximo ${MAX_FOTOS}` : 'Agregar fotos'}
+            <Camera size={14} /> {lleno ? tx(`Máximo ${MAX_FOTOS}`, `Maximum ${MAX_FOTOS}`) : tx('Agregar fotos', 'Add photos')}
           </Button>
         </>
       ) : null}

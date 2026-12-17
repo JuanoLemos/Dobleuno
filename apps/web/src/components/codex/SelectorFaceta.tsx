@@ -7,6 +7,7 @@
  * el pulgar.
  */
 import type { Faceta } from '../../lib/codex-api.js';
+import { etiqueta, ordenarPorEtiqueta } from '../../lib/etiquetas.js';
 
 interface SelectorFacetaProps {
   /** Etiqueta accesible: qué se está filtrando. */
@@ -16,8 +17,6 @@ interface SelectorFacetaProps {
   facetas: Faceta[];
   value: string;
   onChange: (valor: string) => void;
-  /** Cómo mostrar el valor, si no es legible tal cual viene. */
-  formato?: (valor: string) => string;
 }
 
 export function SelectorFaceta({
@@ -26,7 +25,6 @@ export function SelectorFaceta({
   facetas,
   value,
   onChange,
-  formato = (v) => v,
 }: SelectorFacetaProps) {
   return (
     <select
@@ -39,11 +37,11 @@ export function SelectorFaceta({
       {/* Con un filtro en la URL y las facetas sin cargar, el select mostraría
           "Todas" mientras la lista está filtrada. */}
       {value && !facetas.some((f) => f.valor === value) && (
-        <option value={value}>{formato(value)}</option>
+        <option value={value}>{etiqueta(value)}</option>
       )}
-      {facetas.map((f) => (
+      {ordenarPorEtiqueta(facetas).map((f) => (
         <option key={f.valor} value={f.valor}>
-          {formato(f.valor)} ({f.count})
+          {etiqueta(f.valor)} ({f.count})
         </option>
       ))}
     </select>

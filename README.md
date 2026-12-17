@@ -254,8 +254,8 @@ corpus salió degenerado — existe porque el pipeline terminó en verde durante
 ### Costo de la traducción
 
 El corpus son 1796 reglas y 751 items. En batches de 8 con cache por hash, la corrida completa es
-del orden de unos pocos dólares de DeepSeek; los re-syncs incrementales, centavos. Las unidades no
-se traducen: son statlines y nombres propios.
+del orden de unos pocos dólares de DeepSeek; los re-syncs incrementales, centavos. De las
+unidades se traducen los textos (nombre, equipo, opciones); los números del perfil no se tocan.
 
 ### Disclaimer de marca
 

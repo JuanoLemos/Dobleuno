@@ -7,6 +7,8 @@
  * Usa fetch estándar, sin dependencias. Manejo de errores tipado.
  */
 
+import { ApiError } from './api.js';
+
 export interface ClubInfo {
   id: number;
   nombre: string;
@@ -39,7 +41,7 @@ export const clubApi = {
   async get(): Promise<ClubInfo> {
     const res = await fetch(BASE, { credentials: 'include' });
     if (!res.ok) {
-      throw new Error(`Failed to fetch club info: ${res.status}`);
+      throw new ApiError(res.status, null, `HTTP ${res.status}`);
     }
     return res.json() as Promise<ClubInfo>;
   },
@@ -52,8 +54,7 @@ export const clubApi = {
       body: JSON.stringify(payload),
     });
     if (!res.ok) {
-      const text = await res.text();
-      throw new Error(text || `Failed to update club info: ${res.status}`);
+      throw new ApiError(res.status, null, `HTTP ${res.status}`);
     }
     return res.json() as Promise<ClubInfo>;
   },

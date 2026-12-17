@@ -12,7 +12,6 @@ import { AvisoDeCache } from '../components/codex/AvisoDeCache.js';
 import { CodexLayout } from '../components/codex/CodexLayout.js';
 import { CodexSearchBox } from '../components/codex/CodexSearchBox.js';
 import { CodexUnitCard } from '../components/codex/CodexUnitCard.js';
-import { titulo } from '../lib/codex-titulos.js';
 import { Paginador } from '../components/codex/Paginador.js';
 import { SelectorFaceta } from '../components/codex/SelectorFaceta.js';
 import { LIMITE_POR_PAGINA, type MotivoDeCache } from '../lib/codex-api.js';
@@ -23,6 +22,8 @@ import {
   type FacetasDeUnidades,
 } from '../lib/codex-units.js';
 import { useDebounce } from '../lib/use-debounce.js';
+import { mensajeDeError } from '../lib/errores.js';
+import { tx } from '../lib/idioma.js';
 
 export function CodexUnidades() {
   const [params, setParams] = useSearchParams();
@@ -61,8 +62,8 @@ export function CodexUnidades() {
         setTotal(pagina.total);
         setMotivoCache(pagina.motivo);
       })
-      .catch((err: Error) => {
-        if (!cancelado) setError(err.message);
+      .catch((err: unknown) => {
+        if (!cancelado) setError(mensajeDeError(err));
       })
       .finally(() => {
         if (!cancelado) setCargando(false);
@@ -84,30 +85,29 @@ export function CodexUnidades() {
 
   return (
     <CodexLayout
-      titulo="Unidades"
-      descripcion="Las unidades de Warhammer: The Old World, con su perfil, equipo y reglas."
+      titulo={tx('Unidades', 'Units')}
+      descripcion={tx('Las unidades de Warhammer: The Old World, con su perfil, equipo y reglas.', 'The units of Warhammer: The Old World, with their profile, equipment and rules.')}
     >
       <section className="codex-wide pt-6 md:pt-12">
-        <h1 className="mb-4 font-serif text-3xl leading-tight md:text-5xl">Unidades</h1>
+        <h1 className="mb-4 font-serif text-3xl leading-tight md:text-5xl">{tx('Unidades', 'Units')}</h1>
 
         <div className="codex-filtros">
           <CodexSearchBox
             value={q}
             onChange={(v) => actualizar({ q: v })}
-            placeholder="Buscar por nombre o regla"
-            label="Buscar unidades"
+            placeholder={tx('Buscar por nombre o regla', 'Search by name or rule')}
+            label={tx('Buscar unidades', 'Search units')}
           />
           <SelectorFaceta
-            label="Ejército"
-            todos="Todos los ejércitos"
+            label={tx('Ejército', 'Army')}
+            todos={tx('Todos los ejércitos', 'All armies')}
             facetas={facetas.ejercitos}
             value={ejercito}
             onChange={(v) => actualizar({ ejercito: v })}
-            formato={titulo}
           />
           <SelectorFaceta
-            label="Tipo de tropa"
-            todos="Todos los tipos"
+            label={tx('Tipo de tropa', 'Troop type')}
+            todos={tx('Todos los tipos', 'All types')}
             facetas={facetas.tipos}
             value={tipo}
             onChange={(v) => actualizar({ tipo: v })}
@@ -119,19 +119,19 @@ export function CodexUnidades() {
 
         {error && (
           <div className="codex-block">
-            <p className="font-serif text-xl codex-accent">No se pudieron traer las unidades.</p>
+            <p className="font-serif text-xl codex-accent">{tx('No se pudieron traer las unidades.', 'Could not load the units.')}</p>
             <p className="mt-1 text-sm codex-muted">{error}</p>
           </div>
         )}
 
         {!error && cargando && unidades.length === 0 && (
-          <p className="text-sm codex-muted">Cargando…</p>
+          <p className="text-sm codex-muted">{tx('Cargando…', 'Loading…')}</p>
         )}
 
         {!error && !cargando && unidades.length === 0 && (
           <div className="codex-block">
             <p className="font-serif text-xl codex-accent">
-              {hayFiltro ? 'Ninguna unidad coincide.' : 'Todavía no hay unidades para mostrar.'}
+              {hayFiltro ? tx('Ninguna unidad coincide.', 'No unit matches.') : tx('Todavía no hay unidades para mostrar.', 'There are no units to show yet.')}
             </p>
             {hayFiltro ? (
               <button
@@ -139,11 +139,11 @@ export function CodexUnidades() {
                 className="codex-cta-ghost mt-3"
                 onClick={() => actualizar({ q: '', ejercito: '', tipo: '' })}
               >
-                Quitar filtros
+                {tx('Quitar filtros', 'Clear filters')}
               </button>
             ) : (
               <p className="mt-1 text-sm codex-muted">
-                Entrá una vez con conexión: lo que abras queda guardado para leerlo sin señal.
+                {tx('Entrá una vez con conexión: lo que abras queda guardado para leerlo sin señal.', 'Visit once with a connection: whatever you open is saved to read offline.')}
               </p>
             )}
           </div>
@@ -152,7 +152,7 @@ export function CodexUnidades() {
         {!error && unidades.length > 0 && (
           <>
             <p className="mb-3 text-sm codex-muted" aria-live="polite">
-              {total} {total === 1 ? 'unidad' : 'unidades'}
+              {total} {total === 1 ? tx('unidad', 'unit') : tx('unidades', 'units')}
             </p>
             <div className="grid gap-x-8 gap-y-2 md:grid-cols-2">
               {unidades.map((u) => (

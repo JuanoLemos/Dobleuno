@@ -3,6 +3,8 @@
  */
 import { AlertCircle, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import type { ListValidation } from '@dobleuno/shared';
+import { tx } from '../../lib/idioma.js';
+import { etiqueta } from '../../lib/etiquetas.js';
 
 interface CompositionValidatorProps {
   validation: ListValidation;
@@ -20,21 +22,24 @@ export function CompositionValidator({ validation, totalPoints }: CompositionVal
       }`}>
         {valid ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
         <span className="font-medium">
-          {valid ? 'Lista válida' : `${errors.length} error${errors.length === 1 ? '' : 'es'}`}
+          {valid
+            ? tx('Lista válida', 'Valid list')
+            : `${errors.length} ${errors.length === 1 ? 'error' : tx('errores', 'errors')}`}
         </span>
         {warnings.length > 0 && (
           <span className="ml-auto text-xs text-bronze-400">
-            {warnings.length} advertencia{warnings.length === 1 ? '' : 's'}
+            {warnings.length}{' '}
+            {warnings.length === 1 ? tx('advertencia', 'warning') : tx('advertencias', 'warnings')}
           </span>
         )}
       </div>
 
       <div className="space-y-1.5 text-xs">
-        <Row label="Lords" pts={breakdown.lords.points} pct={pct(breakdown.lords.points)} max={breakdown.lords.max} units={breakdown.lords.units} color="blood" />
-        <Row label="Heroes" pts={breakdown.heroes.points} pct={pct(breakdown.heroes.points)} max={breakdown.heroes.max} units={breakdown.heroes.units} color="blood" />
-        <Row label="Core" pts={breakdown.core.points} pct={pct(breakdown.core.points)} min={breakdown.core.min} units={breakdown.core.units} color="bronze" />
-        <Row label="Special" pts={breakdown.special.points} pct={pct(breakdown.special.points)} max={breakdown.special.max} units={breakdown.special.units} color="bronze" />
-        <Row label="Rare" pts={breakdown.rare.points} pct={pct(breakdown.rare.points)} max={breakdown.rare.max} units={breakdown.rare.units} color="blood" />
+        <Row label={etiqueta('lord')} pts={breakdown.lords.points} pct={pct(breakdown.lords.points)} max={breakdown.lords.max} units={breakdown.lords.units} color="blood" />
+        <Row label={etiqueta('hero')} pts={breakdown.heroes.points} pct={pct(breakdown.heroes.points)} max={breakdown.heroes.max} units={breakdown.heroes.units} color="blood" />
+        <Row label={etiqueta('core')} pts={breakdown.core.points} pct={pct(breakdown.core.points)} min={breakdown.core.min} units={breakdown.core.units} color="bronze" />
+        <Row label={etiqueta('special')} pts={breakdown.special.points} pct={pct(breakdown.special.points)} max={breakdown.special.max} units={breakdown.special.units} color="bronze" />
+        <Row label={etiqueta('rare')} pts={breakdown.rare.points} pct={pct(breakdown.rare.points)} max={breakdown.rare.max} units={breakdown.rare.units} color="blood" />
       </div>
 
       {errors.length > 0 && (
@@ -91,7 +96,7 @@ function Row({
         {pct}%
         {min !== undefined ? ` (≥${min})` : max !== undefined ? ` (≤${max})` : ''}
       </span>
-      <span className="text-parchment-300">· {units} un</span>
+      <span className="text-parchment-300">· {units} {tx('u.', 'units')}</span>
     </div>
   );
 }

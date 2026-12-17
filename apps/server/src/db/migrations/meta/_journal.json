@@ -57,6 +57,13 @@
       "when": 1789397395049,
       "tag": "0007_codex_traduccion",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797480472980,
+      "tag": "0008_codex_unidades_es",
+      "breakpoints": true
     }
   ]
 }

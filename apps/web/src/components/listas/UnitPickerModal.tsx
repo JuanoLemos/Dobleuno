@@ -7,6 +7,9 @@ import { X, Search } from 'lucide-react';
 import type { KBUnit, FactionId } from '@dobleuno/shared';
 
 import { unitsApi } from '../../lib/units-api.js';
+import { mensajeDeError } from '../../lib/errores.js';
+import { tx } from '../../lib/idioma.js';
+import { coincide } from '../../lib/codex-api.js';
 
 /**
  * Las categorías que el catálogo puede distinguir de verdad.
@@ -17,11 +20,12 @@ import { unitsApi } from '../../lib/units-api.js';
  */
 type Categoria = 'all' | 'hero' | 'core';
 
-const ETIQUETA_CATEGORIA: Record<Categoria, string> = {
-  all: 'Todas',
-  hero: 'Personajes',
-  core: 'Tropas',
-};
+const CATEGORIAS: Categoria[] = ['all', 'hero', 'core'];
+
+function etiquetaDeCategoria(c: KBUnit['category'] | 'all'): string {
+  if (c === 'all') return tx('Todas', 'All');
+  return c === 'hero' ? tx('Personajes', 'Characters') : tx('Tropas', 'Troops');
+}
 
 interface UnitPickerModalProps {
   faction: FactionId;
@@ -47,7 +51,7 @@ export function UnitPickerModal({ faction, onSelect, onClose }: UnitPickerModalP
       } catch (err) {
         // Sin base, /api/units responde 503. Antes esto quedaba como una
         // promesa rechazada y el modal se quedaba en "Cargando…" para siempre.
-        if (!cancelled) setError((err as Error).message);
+        if (!cancelled) setError(mensajeDeError(err));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -60,13 +64,13 @@ export function UnitPickerModal({ faction, onSelect, onClose }: UnitPickerModalP
   const filtered = units.filter(
     (u) =>
       (category === 'all' || u.category === category) &&
-      (!filter || u.name.toLowerCase().includes(filter.toLowerCase())),
+      (!filter || coincide([u.name], filter)),
   );
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-forge-0 animate-fade-in">
       <header className="flex items-center justify-between border-b border-forge-3 p-4">
-        <h2 className="font-serif text-xl">Elegir unidad</h2>
+        <h2 className="font-serif text-xl">{tx('Elegir unidad', 'Choose a unit')}</h2>
         <button
           onClick={onClose}
           className="touch-target flex items-center justify-center rounded-full p-2 hover:bg-forge-2"
@@ -85,12 +89,12 @@ export function UnitPickerModal({ faction, onSelect, onClose }: UnitPickerModalP
             type="text"
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
-            placeholder="Buscar unidad…"
+            placeholder={tx('Buscar unidad…', 'Search units…')}
             className="h-11 w-full rounded-xl border border-forge-3 bg-forge-1 pl-10 pr-4 text-parchment-50 focus:border-blood-500 focus:outline-none"
           />
         </div>
         <div className="mt-3 flex gap-1 overflow-x-auto text-xs">
-          {(Object.keys(ETIQUETA_CATEGORIA) as Categoria[]).map((c) => (
+          {CATEGORIAS.map((c) => (
             <button
               key={c}
               onClick={() => setCategory(c)}
@@ -98,7 +102,7 @@ export function UnitPickerModal({ faction, onSelect, onClose }: UnitPickerModalP
                 category === c ? 'bg-blood-500 text-parchment-50' : 'bg-forge-2 text-parchment-300'
               }`}
             >
-              {ETIQUETA_CATEGORIA[c]}
+              {etiquetaDeCategoria(c)}
             </button>
           ))}
         </div>
@@ -106,13 +110,13 @@ export function UnitPickerModal({ faction, onSelect, onClose }: UnitPickerModalP
 
       <div className="flex-1 overflow-y-auto p-4">
         {loading ? (
-          <p className="text-center text-sm text-parchment-300">Cargando…</p>
+          <p className="text-center text-sm text-parchment-300">{tx('Cargando…', 'Loading…')}</p>
         ) : error ? (
           <p className="text-center text-sm text-blood-200">
-            No se pudo traer el catálogo: {error}
+            {tx('No se pudo traer el catálogo', 'Could not load the catalogue')}: {error}
           </p>
         ) : filtered.length === 0 ? (
-          <p className="text-center text-sm text-parchment-300">Sin resultados</p>
+          <p className="text-center text-sm text-parchment-300">{tx('Sin resultados', 'No results')}</p>
         ) : (
           <ul className="space-y-2">
             {filtered.map((u) => (
@@ -125,14 +129,14 @@ export function UnitPickerModal({ faction, onSelect, onClose }: UnitPickerModalP
                     <div>
                       <p className="font-serif text-base text-parchment-50">{u.name}</p>
                       <p className="text-xs text-parchment-300">
-                        {u.category}
-                        {u.pointsPerModel ? ` · ${u.pointsPerModel} pts/model` : u.pointsFixed ? ` · ${u.pointsFixed} pts` : ''}
+                        {etiquetaDeCategoria(u.category)}
+                        {u.pointsPerModel ? ` · ${u.pointsPerModel} ${tx('pts por miniatura', 'pts per model')}` : u.pointsFixed ? ` · ${u.pointsFixed} pts` : ''}
                       </p>
                     </div>
                     <div className="text-right text-xs text-bronze-400">
                       {u.stats.M}/{u.stats.WS}/{u.stats.BS}/{u.stats.S}/{u.stats.T}/{u.stats.W}/{u.stats.I}/{u.stats.A}/{u.stats.Ld}
                       <br />
-                      Sv {u.stats.Sv}
+                      {tx('Sal.', 'Sv')} {u.stats.Sv}
                     </div>
                   </div>
                 </button>

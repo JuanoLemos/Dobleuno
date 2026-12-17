@@ -9,8 +9,15 @@
  * que son justo lo que una ficha muestra.
  */
 import { api, ApiError } from './api.js';
-import { LIMITE_POR_PAGINA, motivoDeFallback, type Faceta, type Pagina } from './codex-api.js';
+import {
+  coincide,
+  LIMITE_POR_PAGINA,
+  motivoDeFallback,
+  type Faceta,
+  type Pagina,
+} from './codex-api.js';
 import { db, estaFresco, type CachedUnit } from './dexie-kb.js';
+import { lang, localeActual } from './idioma.js';
 import { log } from './logger-client.js';
 
 export type CodexUnit = Omit<CachedUnit, 'cachedAt'>;
@@ -46,10 +53,34 @@ export function costoDeUnidad(
   u: Pick<CodexUnit, 'cost' | 'costOverride' | 'unitSize'>,
 ): { valor: string; porModelo: boolean } | null {
   if (u.costOverride) {
-    return { valor: u.costOverride.replace(/\bpoints?\b/i, 'pts'), porModelo: false };
+    return { valor: u.costOverride.replace(/\b(?:points?|puntos?)\b/i, 'pts'), porModelo: false };
   }
   if (u.cost === null) return null;
   return { valor: `${u.cost} pts`, porModelo: Number.parseInt(u.unitSize, 10) > 1 };
+}
+
+/**
+ * La unidad como se muestra en el idioma elegido.
+ *
+ * El español viene aparte (`es`) porque el inglés es la clave de todo lo demás:
+ * los slugs de las reglas, los filtros y el list builder. Las opciones y el
+ * equipo se reemplazan enteros; los perfiles y las reglas, sólo el nombre.
+ */
+export function unidadVisible<T extends CodexUnit>(u: T): T {
+  const es = lang() === 'es' ? u.es : null;
+  if (!es) return u;
+  return {
+    ...u,
+    name: es.name,
+    nameSingular: es.nameSingular,
+    profile: u.profile.map((p, i) => ({ ...p, Name: es.profileNames[i] ?? p.Name ?? '' })),
+    rules: u.rules?.map((r) => ({ ...r, nombre: es.rules[r.nombre] ?? r.nombre })),
+    equipment: es.equipment,
+    options: es.options,
+    baseSize: es.baseSize,
+    unitSize: es.unitSize,
+    costOverride: es.costOverride,
+  };
 }
 
 interface RespuestaUnidades {
@@ -70,6 +101,7 @@ export async function listarUnidades(consulta: ConsultaUnidades = {}): Promise<P
         category: consulta.tipo,
         page,
         limit,
+        lang: lang(),
       },
     });
     void guardar(res.units);
@@ -78,12 +110,18 @@ export async function listarUnidades(consulta: ConsultaUnidades = {}): Promise<P
     const motivo = motivoDeFallback(err);
     if (!motivo) throw err;
     log.warn('Codex: unidades desde cache', { motivo, error: (err as Error).message });
-    const q = consulta.q?.trim().toLowerCase();
+    const q = consulta.q?.trim();
     const filtradas = (await locales())
       .filter((u) => !consulta.ejercito || u.associations.includes(consulta.ejercito))
       .filter((u) => !consulta.tipo || u.unitCategory === consulta.tipo)
-      .filter((u) => !q || `${u.name} ${u.specialRules}`.toLowerCase().includes(q))
-      .sort((a, b) => a.name.localeCompare(b.name));
+      .filter(
+        (u) =>
+          !q ||
+          coincide([u.name, u.es?.name, u.specialRules, ...Object.values(u.es?.rules ?? {})], q),
+      )
+      .sort((a, b) =>
+        unidadVisible(a).name.localeCompare(unidadVisible(b).name, localeActual()),
+      );
     return {
       total: filtradas.length,
       page,

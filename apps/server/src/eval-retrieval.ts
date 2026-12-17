@@ -70,6 +70,16 @@ const CASOS: Caso[] = [
   { pregunta: 'Swiftstride', esperado: 'chunk-rule-swiftstride', forma: 'exacta' },
   { pregunta: 'Frenzy', esperado: 'chunk-rule-frenzy', forma: 'exacta' },
 
+  // ── El nombre en español, que es el que muestra la app ──
+  { pregunta: 'Golpe Letal', esperado: 'chunk-rule-killing-blow', forma: 'exacta' },
+  { pregunta: 'Impactos por Carga', esperado: 'chunk-rule-impact-hits', forma: 'exacta' },
+  { pregunta: 'Furia', esperado: 'chunk-rule-frenzy', forma: 'exacta' },
+  {
+    pregunta: '¿qué reglas tienen los Caballeros de la Búsqueda?',
+    esperado: 'chunk-unit-questing-knights-reglas',
+    forma: 'objeto',
+  },
+
   // ── El nombre adentro de una pregunta ──
   {
     pregunta: '¿cómo funciona Killing Blow?',

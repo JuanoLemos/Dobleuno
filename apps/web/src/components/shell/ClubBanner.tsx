@@ -4,6 +4,7 @@ import { X } from 'lucide-react';
 
 import { cn } from '../../lib/cn.js';
 import { Sigil } from '../Sigil.js';
+import { tx } from '../../lib/idioma.js';
 
 /**
  * ClubBanner — banner compacto sticky debajo del header.
@@ -98,7 +99,7 @@ function ClubInfoModal({ info, isAdmin, onEdit, onClose }: ClubInfoModalProps) {
             type="button"
             onClick={onClose}
             className="touch-target -m-2 p-2 text-parchment-300 hover:text-parchment-50"
-            aria-label={/* @intl */ 'Cerrar'}
+            aria-label={/* @intl */ tx('Cerrar', 'Close')}
           >
             <X size={20} />
           </button>
@@ -111,13 +112,13 @@ function ClubInfoModal({ info, isAdmin, onEdit, onClose }: ClubInfoModalProps) {
         <dl className="space-y-2 text-sm">
           {info?.direccion && (
             <div>
-              <dt className="text-xs uppercase tracking-wider text-parchment-400">Dirección</dt>
+              <dt className="text-xs uppercase tracking-wider text-parchment-400">{tx('Dirección', 'Address')}</dt>
               <dd className="text-parchment-100">{info.direccion}</dd>
             </div>
           )}
           {info?.horarios && (
             <div>
-              <dt className="text-xs uppercase tracking-wider text-parchment-400">Horarios</dt>
+              <dt className="text-xs uppercase tracking-wider text-parchment-400">{tx('Horarios', 'Opening hours')}</dt>
               <dd className="text-parchment-100">{info.horarios}</dd>
             </div>
           )}
@@ -166,7 +167,7 @@ function ClubInfoModal({ info, isAdmin, onEdit, onClose }: ClubInfoModalProps) {
           )}
           {info?.redes && Object.keys(info.redes).length > 0 && (
             <div>
-              <dt className="text-xs uppercase tracking-wider text-parchment-400">Redes</dt>
+              <dt className="text-xs uppercase tracking-wider text-parchment-400">{tx('Redes', 'Social media')}</dt>
               <dd className="flex flex-wrap gap-2">
                 {Object.entries(info.redes).map(([k, v]) => (
                   <a

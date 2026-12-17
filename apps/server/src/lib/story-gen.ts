@@ -16,6 +16,7 @@ import { callLLM } from './llm-helper.js';
 import { CRONICA_SYSTEM_PROMPT, CRONICA_PROMPT_VERSION, buildCronicaPrompt } from '../prompts/cronica.js';
 import { getModel } from '../prompts/llm-client.js';
 import { log } from './logger.js';
+import type { Idioma } from './texto.js';
 import type { CronicaPromptContext } from '../prompts/cronica.js';
 import type { Ancla, TonoCronica, BattleState, BattleLogEntry } from '@dobleuno/shared';
 
@@ -46,6 +47,7 @@ export interface GenerarCronicaInput {
   battle: BattleState;
   tono: TonoCronica;
   promptUsuario?: string | null;
+  lang?: Idioma;
 }
 
 export interface CronicaGenerada {
@@ -79,6 +81,7 @@ export function buildCronicaContext(
   battle: BattleState,
   tono: TonoCronica,
   promptUsuario?: string | null,
+  lang: Idioma = 'es',
 ): CronicaPromptContext {
   const unidades = battle.units.map((u) => ({
     id: u.id,
@@ -94,7 +97,7 @@ export function buildCronicaContext(
   // categoría no sea de combate.
   const turnosConBajas = new Set(
     battle.log
-      .filter((e) => /destruid|aniquilad|huye|rompe/i.test(e.text))
+      .filter((e) => /destruid|aniquilad|huye|rompe|destroyed|flees|breaks/i.test(e.text))
       .map((e) => e.turn),
   );
 
@@ -136,6 +139,7 @@ export function buildCronicaContext(
     hitos,
     promptUsuario: promptUsuario?.slice(0, 500) ?? null,
     tono,
+    lang,
   };
 }
 
@@ -208,45 +212,79 @@ export function nombresInventados(texto: string, ctx: CronicaPromptContext): str
   return [...inventados];
 }
 
+/** Los avisos quedan guardados con la crónica, en el idioma en que se generó. */
+const AVISOS: Record<
+  Idioma,
+  {
+    descartadas: (n: number) => string;
+    sinAnclas: string;
+    inventados: (nombres: string) => string;
+    corto: string;
+    largo: string;
+    cierreDerrota: string;
+    cierreVictoria: string;
+  }
+> = {
+  es: {
+    descartadas: (n) => `Se descartaron ${n} referencias que no coincidían con la partida.`,
+    sinAnclas: 'El relato no ancló ninguna afirmación a la partida.',
+    inventados: (nombres) => `Nombres que no aparecen en la partida: ${nombres}.`,
+    corto: 'El relato quedó más corto de lo esperado.',
+    largo: 'El relato quedó más largo de lo esperado y se recortó.',
+    cierreDerrota: 'El cierre suena a derrota pero la partida la ganó el jugador.',
+    cierreVictoria: 'El cierre suena a victoria pero la partida la perdió el jugador.',
+  },
+  en: {
+    descartadas: (n) => `${n} references that did not match the game were discarded.`,
+    sinAnclas: 'The chronicle did not tie any statement to the game.',
+    inventados: (nombres) => `Names that do not appear in the game: ${nombres}.`,
+    corto: 'The chronicle came out shorter than expected.',
+    largo: 'The chronicle came out longer than expected and was trimmed.',
+    cierreDerrota: 'The ending sounds like a defeat but the player won the game.',
+    cierreVictoria: 'The ending sounds like a victory but the player lost the game.',
+  },
+};
+
 /** Valida el relato contra la partida. No tira: devuelve texto limpio + warnings. */
 export function validarCronica(
   texto: string,
   ctx: CronicaPromptContext,
 ): { texto: string; anclas: Ancla[]; warnings: string[] } {
   const warnings: string[] = [];
+  const avisos = AVISOS[ctx.lang ?? 'es'];
   const { texto: limpio, anclas, descartadas } = extractAnclas(texto.trim(), ctx);
 
   if (descartadas > 0) {
-    warnings.push(`Se descartaron ${descartadas} referencias que no coincidían con la partida.`);
+    warnings.push(avisos.descartadas(descartadas));
   }
   if (anclas.length === 0) {
-    warnings.push('El relato no ancló ninguna afirmación a la partida.');
+    warnings.push(avisos.sinAnclas);
   }
 
   const inventados = nombresInventados(limpio, ctx);
   if (inventados.length > 0) {
-    warnings.push(`Nombres que no aparecen en la partida: ${inventados.join(', ')}.`);
+    warnings.push(avisos.inventados(inventados.join(', ')));
   }
 
   if (limpio.length < MIN_CHARS) {
-    warnings.push('El relato quedó más corto de lo esperado.');
+    warnings.push(avisos.corto);
   }
   if (limpio.length > MAX_CHARS) {
-    warnings.push('El relato quedó más largo de lo esperado y se recortó.');
+    warnings.push(avisos.largo);
   }
 
   // Coherencia del desenlace: heurística barata sobre el cierre.
   if (ctx.resultado === 'player' || ctx.resultado === 'opponent') {
     const cierre = limpio.slice(-400).toLowerCase();
     const dice = {
-      derrota: /derrot|caíd|aniquilad|no pudo|retirad/.test(cierre),
-      victoria: /victoria|triunf|venci|impuso|ganó/.test(cierre),
+      derrota: /derrot|caíd|aniquilad|no pudo|retirad|defeat|lost|fled|retreat/.test(cierre),
+      victoria: /victoria|triunf|venci|impuso|ganó|victor|triumph|prevailed|won\b/.test(cierre),
     };
     if (ctx.resultado === 'player' && dice.derrota && !dice.victoria) {
-      warnings.push('El cierre suena a derrota pero la partida la ganó el jugador.');
+      warnings.push(avisos.cierreDerrota);
     }
     if (ctx.resultado === 'opponent' && dice.victoria && !dice.derrota) {
-      warnings.push('El cierre suena a victoria pero la partida la perdió el jugador.');
+      warnings.push(avisos.cierreVictoria);
     }
   }
 
@@ -259,7 +297,12 @@ export function validarCronica(
  * puestos — el autor ya esperó y los tokens ya se gastaron.
  */
 export async function generarCronica(input: GenerarCronicaInput): Promise<CronicaGenerada> {
-  const ctx = buildCronicaContext(input.battle, input.tono, input.promptUsuario);
+  const ctx = buildCronicaContext(
+    input.battle,
+    input.tono,
+    input.promptUsuario,
+    input.lang,
+  );
   const modelo = process.env.DEEPSEEK_API_KEY ? getModel() : 'mock';
 
   const crudo = await callLLM({

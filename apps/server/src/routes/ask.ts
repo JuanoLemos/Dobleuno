@@ -3,13 +3,14 @@
  * Ola 5.
  *
  * POST /api/ask
- * Body: { question: string, faction?: 'empire'|'bretonnia', limit?: number }
+ * Body: { question: string, faction?: 'empire'|'bretonnia', limit?: number, lang?: 'es'|'en' }
  * Respuesta: { answer: string, citations: Citation[], chunksUsed, provider, fallback }
  */
 import { Router } from 'express';
 import { z } from 'zod';
 import { ask, type AskInput } from '../lib/rag.js';
 import { log } from '../lib/logger.js';
+import { IdiomaSchema } from '../lib/texto.js';
 
 export const askRouter: Router = Router();
 
@@ -17,6 +18,7 @@ const AskSchema = z.object({
   question: z.string().min(3).max(500),
   faction: z.enum(['empire', 'bretonnia']).optional(),
   limit: z.number().int().min(1).max(10).optional(),
+  lang: IdiomaSchema,
 });
 
 /**

@@ -7,6 +7,7 @@
  * server-side eso no alcanza, porque lo buscado casi nunca está en la página.
  */
 import { Search, X } from 'lucide-react';
+import { tx } from '../../lib/idioma.js';
 
 interface CodexSearchBoxProps {
   value: string;
@@ -31,7 +32,7 @@ export function CodexSearchBox({ value, onChange, placeholder, label }: CodexSea
         <button
           type="button"
           onClick={() => onChange('')}
-          aria-label="Limpiar búsqueda"
+          aria-label={tx('Limpiar búsqueda', 'Clear search')}
           className="shrink-0"
           style={{ color: 'var(--codex-muted)' }}
         >

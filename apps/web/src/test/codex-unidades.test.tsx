@@ -161,7 +161,7 @@ describe('Lista de unidades', () => {
     abrir('/unidades?ejercito=kingdom-of-bretonnia');
 
     expect(await screen.findByText('1 unidad')).toBeInTheDocument();
-    expect(screen.getByText('3+ modelos')).toBeInTheDocument();
+    expect(screen.getByText('3+ miniaturas')).toBeInTheDocument();
     const consulta = api.mock.calls.find(([ruta]) => ruta === '/api/units')?.[1] as {
       query: Record<string, unknown>;
     };

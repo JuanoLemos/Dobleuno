@@ -19,6 +19,8 @@ import { Sigil } from '../components/Sigil.js';
 import { authClient } from '../lib/auth-client.js';
 import { cn } from '../lib/cn.js';
 import '../styles/portal.css';
+import { SelectorDeIdioma } from '../components/SelectorDeIdioma.js';
+import { tx } from '../lib/idioma.js';
 
 export function Home() {
   const session = authClient.useSession();
@@ -31,15 +33,16 @@ export function Home() {
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5 md:px-8">
           <Link to="/" className="flex items-center gap-3">
             <Sigil size="mini" />
-            <span className="font-serif text-2xl tracking-tight">
+            <span className="hidden font-serif text-2xl tracking-tight sm:inline">
               <FormattedMessage id="app.name" />
             </span>
           </Link>
           <div className="flex items-center gap-3">
+            <SelectorDeIdioma className="text-ink-soft" />
             {isLoggedIn ? (
               <Link
                 to="/listas"
-                className="cta-primary text-parchment-50 px-4 py-2 rounded-full text-sm font-medium"
+                className="cta-primary text-parchment-50 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium"
               >
                 <FormattedMessage id="home.cta.bottom" defaultMessage="Entrar al app" />
               </Link>
@@ -53,7 +56,7 @@ export function Home() {
                 </Link>
                 <Link
                   to="/register"
-                  className="cta-primary text-parchment-50 px-4 py-2 rounded-full text-sm font-medium"
+                  className="cta-primary text-parchment-50 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium"
                 >
                   <FormattedMessage id="home.cta.signup" defaultMessage="Crear cuenta" />
                 </Link>
@@ -110,7 +113,7 @@ export function Home() {
               </Link>
             </div>
             <p className="mt-6 text-xs text-ink-muted">
-              v1.2.0 · MVP en construcción. Hecho en la mesa, no en un sprint.
+              {tx('Hecho en la mesa, para la mesa.', 'Made at the table, for the table.')}
             </p>
           </div>
           <div className="flex justify-center md:col-span-5 md:justify-end">
@@ -203,7 +206,7 @@ export function Home() {
               <div className="mb-4 flex justify-end">
                 <div className="bubble-ask max-w-md rounded-2xl px-4 py-3">
                   <p className="mb-1 text-[10px] uppercase tracking-widest text-bronze-700">
-                    Vos
+                    {tx('Vos', 'You')}
                   </p>
                   <p className="text-sm text-ink">
                     <FormattedMessage id="home.oracle.ask" />
@@ -249,16 +252,15 @@ export function Home() {
 
         <ol className="space-y-4">
           {[
-            { wave: 'Ola 0', text: 'Decisiones de stack, alcance, facciones.', done: true },
-            { wave: 'Ola 1–5', text: 'Foundation, KB local, list builder, battle tracker, oráculo.', done: true },
-            { wave: 'Ola 6–8', text: 'Auth multi-user, server propio, shell con tabs, club.', done: true },
-            { wave: 'Ola 9', text: 'Mesas y reservas del club.', done: true },
-            { wave: 'Ola 10', text: 'Crónicas: relato de la partida con IA + galería de fotos.', done: true },
-            { wave: 'Ola 11', text: 'Codex en React: el reglamento completo, buscable y sin señal.', current: true },
-            { wave: 'Ola 12+', text: 'Deploy consolidado, stats, coaching.' },
+            { texto: tx('Listas de ejército, seguimiento de batalla y oráculo de reglas.', 'Army lists, battle tracking and the rules oracle.'), done: true },
+            { texto: tx('Cuentas e información del club.', 'Accounts and club information.'), done: true },
+            { texto: tx('Mesas y reservas del club.', 'Club tables and bookings.'), done: true },
+            { texto: tx('Crónicas: el relato de la partida, con fotos.', 'Chronicles: the story of the game, with photos.'), done: true },
+            { texto: tx('Codex: reglas, objetos y unidades, también sin señal.', 'Codex: rules, items and units, offline too.'), current: true },
+            { texto: tx('Estadísticas y consejos de juego.', 'Stats and game advice.') },
           ].map((item) => (
             <li
-              key={item.wave}
+              key={item.texto}
               className={cn(
                 'flex items-center justify-between gap-4 rounded-2xl border bg-parchment-50 px-5 py-4 shadow-cream-soft',
                 item.current
@@ -277,15 +279,10 @@ export function Home() {
                         : 'bg-parchment-200 text-ink-soft',
                   )}
                 >
-                  {item.wave}
+                  {item.done ? tx('Listo', 'Done') : item.current ? tx('En curso', 'In progress') : tx('Después', 'Later')}
                 </span>
-                <span className="text-sm text-ink">{item.text}</span>
+                <span className="text-sm text-ink">{item.texto}</span>
               </div>
-              {item.current && (
-                <span className="text-xs uppercase tracking-widest text-blood-500">
-                  en curso
-                </span>
-              )}
             </li>
           ))}
         </ol>
@@ -344,16 +341,16 @@ export function Home() {
       {/* Footer */}
       <footer className="border-t border-parchment-200/60">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-8 text-xs text-ink-muted md:px-8">
-          <p>© 2026 Dobleuno · Hecho en la mesa, no en un sprint.</p>
+          <p>© 2026 Dobleuno</p>
           <p>
-            Fuente de reglas:{' '}
+            {tx('Fuente de reglas:', 'Rules source:')}{' '}
             <a
               className="underline underline-offset-2 hover:text-blood-500"
               href="https://tow.whfb.app"
             >
               tow.whfb.app
             </a>{' '}
-            · Reglamento oficial de Games Workshop
+            · {tx('Reglamento oficial de Games Workshop', 'Official Games Workshop rules')}
           </p>
         </div>
       </footer>

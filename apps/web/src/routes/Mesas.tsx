@@ -11,6 +11,8 @@ import { Link } from 'react-router-dom';
 import { Button } from '../components/ui/Button.js';
 import { useUIStore } from '../lib/store.js';
 import { Plus } from 'lucide-react';
+import { mensajeDeError } from '../lib/errores.js';
+import { localeActual, tx } from '../lib/idioma.js';
 
 /**
  * Mesas — Vista principal del calendar (Ola 9, Día 3).
@@ -41,10 +43,11 @@ function formatWeekLabel(weekStart: Date, now: Date): string {
   const thisWeek = startOfWeek(now);
   const nextWeek = new Date(thisWeek);
   nextWeek.setDate(nextWeek.getDate() + 7);
-  if (weekStart.getTime() === thisWeek.getTime()) return 'Esta semana';
-  if (weekStart.getTime() === nextWeek.getTime()) return 'Próxima semana';
+  if (weekStart.getTime() === thisWeek.getTime()) return tx('Esta semana', 'This week');
+  if (weekStart.getTime() === nextWeek.getTime()) return tx('Próxima semana', 'Next week');
   // ej: "Semana del 22 jul"
-  return `Semana del ${weekStart.toLocaleDateString('es-AR', { day: 'numeric', month: 'short' })}`;
+  const dia = weekStart.toLocaleDateString(localeActual(), { day: 'numeric', month: 'short' });
+  return tx(`Semana del ${dia}`, `Week of ${dia}`);
 }
 
 function agruparPorSemana(sesiones: Sesion[]): GrupoSemana[] {
@@ -90,7 +93,7 @@ export function Mesas() {
       setMesas(mesasData);
       setSesiones(sesionesData);
     } catch (err) {
-      showToast('Error: ' + (err as Error).message, 'error');
+      showToast(mensajeDeError(err), 'error');
     } finally {
       setLoading(false);
     }
@@ -133,29 +136,29 @@ export function Mesas() {
   async function handleReservar(sesionId: string): Promise<void> {
     try {
       await reservasApi.create(sesionId, {});
-      showToast('Reserva confirmada', 'success');
+      showToast(tx('Reserva confirmada', 'Booking confirmed'), 'success');
       await loadMisReservas();
       // El componente SesionCard recarga por su cuenta vía prop.
     } catch (err) {
-      showToast('Error: ' + (err as Error).message, 'error');
+      showToast(mensajeDeError(err), 'error');
     }
   }
 
   async function handleCancelar(sesionId: string, reservaId: string): Promise<void> {
-    if (!window.confirm('¿Cancelar tu reserva?')) return;
+    if (!window.confirm(tx('¿Cancelar tu reserva?', 'Cancel your booking?'))) return;
     try {
       await reservasApi.cancel(sesionId, reservaId);
-      showToast('Reserva cancelada', 'success');
+      showToast(tx('Reserva cancelada', 'Booking cancelled'), 'success');
       await loadMisReservas();
     } catch (err) {
-      showToast('Error: ' + (err as Error).message, 'error');
+      showToast(mensajeDeError(err), 'error');
     }
   }
 
   if (loading) {
     return (
       <div className="flex min-h-[40vh] items-center justify-center">
-        <p className="text-parchment-300">Cargando sesiones…</p>
+        <p className="text-parchment-300">{tx('Cargando sesiones…', 'Loading sessions…')}</p>
       </div>
     );
   }
@@ -172,7 +175,7 @@ export function Mesas() {
         {isAdmin && (
           <Button size="sm" variant="primary" onClick={() => setShowAdmin(true)}>
             <Plus size={16} />
-            Admin
+            {tx('Administrar', 'Manage')}
           </Button>
         )}
       </header>
@@ -181,9 +184,9 @@ export function Mesas() {
         <Card>
           <p className="text-sm text-parchment-200">
             <Link to="/login" className="text-bronze-400 underline-offset-4 hover:underline">
-              Ingresá
+              {tx('Ingresá', 'Sign in')}
             </Link>{' '}
-            para reservar una plaza.
+            {tx('para reservar una plaza.', 'to book a spot.')}
           </p>
         </Card>
       )}

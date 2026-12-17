@@ -71,7 +71,7 @@ para abrirla a un club están en [`doc/legal/`](doc/legal/ANALISIS-LICENCIAS-COM
 | Bundle codex-api (gzipped) | 34.54KB (incluye Dexie y el OraclePanel) |
 | PWA precache | 565KB, 33 entries (offline-first funcional) |
 | Corpus | 1796 reglas · 751 items · 577 unidades (3124 páginas bajadas, 0 fallidas) |
-| Traducción | Reglas e items al español rioplatense: 1795/1796 y 751/751. Las unidades quedan en inglés **por diseño** (statlines y nombres propios), y `/sobre` lo declara con esos números |
+| Traducción | 1796 reglas, 751 items y 577 unidades en español rioplatense. La app se usa en español o en inglés, y `/sobre` declara los números |
 | Glosario del corpus | Cada regla tiene UN nombre en todas las fichas que la citan (antes tenía hasta cinco). "Flaming Attacks": 89 de 93 citas coherentes, contra 4 de 31 antes del normalizador. 362 perfiles de arma y 7 de hechizo con una sola forma de etiqueta |
 | Chunks en KB seed | 3700 (1 por regla, 1 por item, 1-2 por unidad), los 3700 con `embedding_vec`. Verificado contra Postgres real (WSL), no sólo contra el exit code del seed |
 | Retrieval del oráculo | recall@5 **35-36/41**, recall@8 36-37/41 — tres corridas del 2026-12-16 con `apps/server/src/eval-retrieval.ts`. Por forma de pregunta: nombre exacto 6/6, pregunta en prosa 5/5, efecto sin nombrar la regla **19-20/24**, items y unidades 5/6. Sin el LLM, 18/41 |

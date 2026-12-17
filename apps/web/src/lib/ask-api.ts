@@ -3,6 +3,7 @@
  * Ola 5.
  */
 import { api } from './api.js';
+import { lang } from './idioma.js';
 import type { Citation } from '@dobleuno/shared';
 
 export interface AskResponse {
@@ -19,6 +20,6 @@ export const askApi = {
     faction?: 'empire' | 'bretonnia';
     limit?: number;
   }): Promise<AskResponse> {
-    return api('/api/ask', { method: 'POST', body: input });
+    return api('/api/ask', { method: 'POST', body: { ...input, lang: lang() } });
   },
 };

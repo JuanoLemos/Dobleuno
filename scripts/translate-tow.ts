@@ -15,10 +15,11 @@
  * Reglas e items comparten la forma que importa acá — id, name, text — así que
  * el traductor los trata igual y solo cambia el prompt.
  *
- * Las unidades NO se traducen: su contenido es statline y bloques de equipo,
- * donde el valor está en los números y en los nombres propios, que la guía de
- * traducción manda dejar en inglés. `units.json` se copia tal cual para que el
- * corpus traducido esté completo.
+ * Se traduce en tres pasadas. Primero los nombres, todos juntos y una sola vez
+ * cada uno; después los textos, con esos nombres como glosario; y al final las
+ * líneas de las unidades, que van en un campo `es` aparte. Sin ese orden cada
+ * lote bautizaba a la misma regla por su cuenta, y más de la mitad de las
+ * fichas terminaba mezclando castellano con inglés.
  *
  * Características:
  *   - Cache por hash del source (no retraduce lo que no cambió)
@@ -35,6 +36,7 @@
  *   tsx scripts/translate-tow.ts --type=rule
  *   tsx scripts/translate-tow.ts --force            # ignora cache
  *   tsx scripts/translate-tow.ts --dry-run          # no gasta API
+ *   tsx scripts/translate-tow.ts --sin-llm          # arma el corpus con lo ya pagado
  */
 
 import {
@@ -42,7 +44,6 @@ import {
   writeFileSync,
   existsSync,
   mkdirSync,
-  copyFileSync,
   renameSync,
   rmSync,
 } from 'node:fs';
@@ -51,6 +52,17 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 
 import { cargarEnvLocal } from './env-local.js';
+import {
+  TERMINOS,
+  conservaNumeros,
+  pasarAlGlosario,
+  quedoEnIngles,
+  sinParametro,
+  terminoFijo,
+  terminosEn,
+} from './glosario.js';
+import { traducirCadenas } from './traducir-cadenas.js';
+import { separarReglas } from '../apps/server/src/lib/unidades.js';
 
 // Antes de leer nada del entorno: el .env vive en apps/server/ y este script
 // está fuera de los workspaces, así que nadie se lo carga.
@@ -61,6 +73,7 @@ const ROOT = resolve(__dirname, '..');
 const DATA_PROCESSED = join(ROOT, 'data', 'processed');
 const DATA_TRANSLATED = join(ROOT, 'data', 'translated');
 const CACHE_FILE = join(DATA_TRANSLATED, '.cache.json');
+const CACHE_CADENAS = join(DATA_TRANSLATED, '.cache-cadenas.json');
 
 /** Staging: acá se escribe la traducción antes de validarla. Ver `promover()`. */
 export const DATA_STAGING = join(ROOT, 'data', 'translated.tmp');
@@ -84,6 +97,8 @@ export interface CliArgs {
   concurrency: number;
   dryRun: boolean;
   batchSize: number;
+  /** No llama al LLM: usa el cache y, si falta, la traducción anterior. */
+  sinLlm?: boolean;
 }
 
 function parseArgs(argv: string[]): CliArgs {
@@ -99,6 +114,7 @@ function parseArgs(argv: string[]): CliArgs {
   for (const arg of argv) {
     if (arg === '--force') args.force = true;
     else if (arg === '--dry-run') args.dryRun = true;
+    else if (arg === '--sin-llm') args.sinLlm = true;
     else if (arg.startsWith('--type=')) {
       const v = arg.slice('--type='.length);
       args.type = v === 'rule' || v === 'item' ? v : 'all';
@@ -120,10 +136,10 @@ interface Traduccion {
 
 type Cache = Record<string, Traduccion>;
 
-function loadCache(): Cache {
-  if (!existsSync(CACHE_FILE)) return {};
+function loadCache<T>(archivo: string): Record<string, T> {
+  if (!existsSync(archivo)) return {};
   try {
-    return JSON.parse(readFileSync(CACHE_FILE, 'utf-8')) as Cache;
+    return JSON.parse(readFileSync(archivo, 'utf-8')) as Record<string, T>;
   } catch {
     return {};
   }
@@ -135,20 +151,23 @@ function loadCache(): Cache {
  * Se escribe a un temporal y se renombra: si el proceso muere a mitad de la
  * escritura, el cache anterior queda intacto en vez de truncado.
  */
-function saveCache(cache: Cache): void {
+function saveCache(cache: Record<string, unknown>, archivo = CACHE_FILE): void {
   mkdirSync(DATA_TRANSLATED, { recursive: true });
-  const tmp = `${CACHE_FILE}.tmp`;
+  const tmp = `${archivo}.tmp`;
   writeFileSync(tmp, JSON.stringify(cache, null, 2), 'utf-8');
-  renameSync(tmp, CACHE_FILE);
+  renameSync(tmp, archivo);
 }
 
 function hashKey(s: string): string {
   return createHash('sha256').update(s).digest('hex').slice(0, 16);
 }
 
-/** La clave incluye el hash del original: si el sitio corrige, se retraduce. */
+/**
+ * La clave incluye el hash del original: si el sitio corrige, se retraduce.
+ * `v2` es la versión del prompt: subirla invalida lo traducido con el anterior.
+ */
 function claveDe(tipo: Tipo, e: Traducible): string {
-  return `${tipo}:${e.id}:${hashKey(`${e.name}|${e.text}`)}`;
+  return `v2:${tipo}:${e.id}:${hashKey(`${e.name}|${e.text}`)}`;
 }
 
 // ─── LLM ──────────────────────────────────────────────────────────────────
@@ -202,17 +221,29 @@ export class ErrorDeTruncado extends Error {
   }
 }
 
+/** No se reintenta: hace falta cargar saldo. */
+class ErrorSinSaldo extends Error {
+  constructor() {
+    super('DeepSeek sin saldo (HTTP 402). Lo traducido quedó en el cache.');
+    this.name = 'ErrorSinSaldo';
+  }
+}
+
 const SYSTEM_PROMPT = `Sos un traductor profesional de manuales de Warhammer: The Old World del inglés al español rioplatense argentino. Tu trabajo es producir una traducción precisa, natural y técnica, que un jugador pueda usar en la mesa.
 
 Reglas:
-- Mantené la terminología de juego estándar (carga, combate cuerpo a cuerpo, fase de movimiento, salvación de armadura, etc.).
-- NO traduzcas nombres propios de armas, hechizos, unidades o personajes (ej. "Greatsword" queda "Greatsword"). Sí podés agregar una glosa corta entre paréntesis si ayuda.
-- Números, stats y reglas técnicas: NO los modifiques. "WS4" queda "WS4", no "WS 4" ni "4 de WS".
-- Los términos "wizard", "spell", "ward save", "dispel" se dejan en inglés o como anglicismos aceptados en el hobby. Evitá traducciones literales torpes.
+- Traducí todo, también los nombres de armas, reglas, hechizos, objetos y unidades. No dejes palabras en inglés ni las repitas entre paréntesis. La única excepción son los nombres propios inventados de personajes, lugares y dioses (Galrauch, Nuln, Khorne, Waaagh!).
+- El glosario que acompaña cada pedido es obligatorio: usá esos términos, adaptando género, número y mayúsculas.
+- Abreviaturas de atributos: WS=HA, BS=HP, S=F, T=R, W=H, Ld=L, AP=PA. M, I y A no cambian. En los perfiles de armas, "Range Combat" es "Alcance Combate" y "Strength S" es "Fuerza F".
+- No cambies ningún número, signo ni dado (D6, 2D3). Las pulgadas siguen con comillas (8").
 - Conservá los saltos de línea del original: separan el perfil del arma de su texto.
 - Devolvés únicamente el JSON estructurado, sin comentarios ni markdown.`;
 
+/** Con la cuenta en cero, cada pedido que sigue es una espera inútil. */
+let sinSaldo = false;
+
 async function callLlm(messages: ChatMessage[]): Promise<string> {
+  if (sinSaldo) throw new Error('DeepSeek sin saldo (HTTP 402)');
   if (!DEEPSEEK_API_KEY) {
     throw new Error(
       'DEEPSEEK_API_KEY no configurada. Exportá la variable o copiá .env.example a .env.',
@@ -244,6 +275,10 @@ async function callLlm(messages: ChatMessage[]): Promise<string> {
       });
       if (!res.ok) {
         const txt = await res.text();
+        if (res.status === 402) {
+          sinSaldo = true;
+          throw new ErrorSinSaldo();
+        }
         throw new Error(`HTTP ${res.status}: ${txt.slice(0, 200)}`);
       }
       const data = (await res.json()) as ChatResponse;
@@ -264,7 +299,7 @@ async function callLlm(messages: ChatMessage[]): Promise<string> {
       // Reintentar un truncado es pagar tres veces por la misma falla
       // determinística. La corrida del 2026-09-14 perdió 40 lotes así: 120
       // requests, 320 reglas sin traducir, y el pipeline abortó al validar.
-      if (err instanceof ErrorDeTruncado) throw err;
+      if (err instanceof ErrorDeTruncado || err instanceof ErrorSinSaldo) throw err;
       lastErr = err as Error;
       attempt++;
       if (attempt < 3) await new Promise((r) => setTimeout(r, 500 * 2 ** attempt));
@@ -276,6 +311,9 @@ async function callLlm(messages: ChatMessage[]): Promise<string> {
 // ─── Traducción ───────────────────────────────────────────────────────────
 
 type Tipo = 'rule' | 'item';
+
+/** Entradas cuyos números no coinciden con los del original. */
+const avisosDeNumeros = new Set<string>();
 
 /** Lo único que el traductor necesita de una entrada del corpus. */
 interface Traducible {
@@ -302,6 +340,7 @@ export async function traducirLote(
   lote: Traducible[],
   cache: Cache,
   force: boolean,
+  glosario: ReadonlyMap<string, string> = new Map(),
 ): Promise<Map<string, Traduccion>> {
   const resultado = new Map<string, Traduccion>();
   const faltantes: Traducible[] = [];
@@ -315,12 +354,16 @@ export async function traducirLote(
   if (faltantes.length === 0) return resultado;
 
   const payload = faltantes.map((e) => ({ id: e.id, name: e.name, text: e.text }));
+  const terminos = terminosEn(faltantes.map((e) => `${e.name}\n${e.text}`).join('\n'), glosario);
   const userPrompt = `Traducí al español rioplatense estas ${ETIQUETA[tipo]} de Warhammer: The Old World.
 
 Devolvé un objeto JSON con la clave "entradas": un array con la MISMA cantidad de elementos y los MISMOS id, cada uno con:
   - "id": el id original, sin cambios
-  - "nameEs": el nombre traducido (o el original si es un nombre propio)
+  - "nameEs": el nombre traducido (según el glosario, si figura)
   - "textEs": el texto traducido
+
+Glosario:
+${terminos.map(([en, es]) => `${en} = ${es}`).join('\n')}
 
 Entradas:
 ${JSON.stringify(payload, null, 2)}`;
@@ -356,7 +399,7 @@ ${JSON.stringify(payload, null, 2)}`;
       // caracteres — o sea daño colateral, no entradas problemáticas.
       for (const parte of [faltantes.slice(0, mitad), faltantes.slice(mitad)]) {
         try {
-          for (const [id, t] of await traducirLote(tipo, parte, cache, force)) {
+          for (const [id, t] of await traducirLote(tipo, parte, cache, force, glosario)) {
             resultado.set(id, t);
           }
         } catch (sub) {
@@ -404,6 +447,8 @@ ${JSON.stringify(payload, null, 2)}`;
   for (const e of faltantes) {
     const t = porId.get(e.id);
     if (!t?.textEs) continue;
+    // Un número cambiado es una regla distinta: se avisa, con el id para revisarla.
+    if (!conservaNumeros(e.text, t.textEs)) avisosDeNumeros.add(e.id);
     const traduccion: Traduccion = { nameEs: t.nameEs?.trim() || e.name, textEs: t.textEs };
     resultado.set(e.id, traduccion);
     cache[claveDe(tipo, e)] = traduccion;
@@ -457,12 +502,26 @@ function leer(archivo: string): Traducible[] | null {
   return JSON.parse(readFileSync(ruta, 'utf-8')) as Traducible[];
 }
 
+/** Lo que ya está en `data/translated`, por id. */
+function traduccionesPrevias(archivo: string): Map<string, { text: string; textEs: string }> {
+  const ruta = join(DATA_TRANSLATED, archivo);
+  if (!existsSync(ruta)) return new Map();
+  const previas = JSON.parse(readFileSync(ruta, 'utf-8')) as Array<{
+    id: string;
+    text: string;
+    textEs?: string;
+  }>;
+  return new Map(previas.map((p) => [p.id, { text: p.text, textEs: p.textEs ?? p.text }]));
+}
+
 async function traducirArchivo(
   tipo: Tipo,
   archivo: string,
   args: CliArgs,
   cache: Cache,
   stats: TranslateStats,
+  nombres: ReadonlyMap<string, string>,
+  glosario: ReadonlyMap<string, string>,
 ): Promise<void> {
   const entradas = leer(archivo);
   if (!entradas) {
@@ -484,7 +543,13 @@ async function traducirArchivo(
   }
 
   const traducciones = new Map<string, Traduccion>();
-  const lotes = chunk(entradas, args.batchSize);
+  if (args.sinLlm) {
+    for (const e of entradas) {
+      const t = cache[claveDe(tipo, e)];
+      if (t) traducciones.set(e.id, t);
+    }
+  }
+  const lotes = args.sinLlm ? [] : chunk(entradas, args.batchSize);
   let desdeElUltimoGuardado = 0;
 
   await processWithConcurrency(
@@ -492,7 +557,7 @@ async function traducirArchivo(
     args.concurrency,
     async (lote) => {
       try {
-        for (const [id, t] of await traducirLote(tipo, lote, cache, args.force)) {
+        for (const [id, t] of await traducirLote(tipo, lote, cache, args.force, glosario)) {
           traducciones.set(id, t);
         }
       } catch (e) {
@@ -520,12 +585,24 @@ async function traducirArchivo(
   saveCache(cache);
   process.stdout.write('\n');
 
-  // Lo que no se pudo traducir se escribe en inglés. El validador de
-  // rules-sync corta si eso pasa en más del 10% del archivo.
+  // Lo que no salió en esta corrida usa la traducción anterior del mismo texto,
+  // con los términos que habían quedado en inglés pasados al glosario. Recién
+  // si no hay ninguna se escribe en inglés; el validador de rules-sync corta
+  // si eso pasa en más del 10% del archivo.
+  const previas = traduccionesPrevias(archivo);
+  let rescatadas = 0;
   const salida = entradas.map((e) => {
     const t = traducciones.get(e.id);
-    return { ...e, nameEs: t?.nameEs ?? e.name, textEs: t?.textEs ?? e.text };
+    const previa = t ? undefined : previas.get(e.id);
+    const sirve = previa?.text === e.text && previa.textEs !== e.text && !quedoEnIngles(previa.textEs);
+    if (sirve) rescatadas++;
+    return {
+      ...e,
+      nameEs: nombres.get(e.name) ?? t?.nameEs ?? e.name,
+      textEs: t?.textEs ?? (sirve ? pasarAlGlosario(previa.textEs, e.text, glosario) : e.text),
+    };
   });
+  if (rescatadas > 0) console.log(`[translate] ${tipo}: ${rescatadas} con la traducción anterior`);
 
   // Se escribe al staging, no al destino final: `rules-sync.ts` valida y recién
   // entonces promueve.
@@ -542,10 +619,54 @@ async function traducirArchivo(
   stats.translated += traducciones.size;
 }
 
+interface UnidadDelCorpus {
+  name: string;
+  nameSingular: string;
+  profile: Array<Record<string, string>>;
+  baseSize: string;
+  unitSize: string;
+  costOverride: string;
+  equipment: string;
+  specialRules: string;
+  options: string;
+}
+
+/** Los campos de una unidad que son texto libre, de una línea o varias. */
+const CAMPOS_DE_LINEAS = ['equipment', 'options', 'baseSize', 'unitSize', 'costOverride'] as const;
+
+/** Traduce un bloque línea por línea, conservando la sangría de las opciones. */
+export function porLineas(bloque: string, traducir: (linea: string) => string): string {
+  return bloque
+    .split('\n')
+    .map((l) => {
+      const texto = l.trim();
+      return texto ? (/^\s*/.exec(l)?.[0] ?? '') + traducir(texto) : l;
+    })
+    .join('\n');
+}
+
+/** La versión en castellano de una unidad. Lo que no salió queda en inglés. */
+export function unidadEnEspanol(
+  u: UnidadDelCorpus,
+  nombre: (t: string) => string,
+  linea: (t: string) => string,
+) {
+  return {
+    name: nombre(u.name),
+    nameSingular: nombre(u.nameSingular),
+    profileNames: u.profile.map((p) => nombre(p.Name ?? '')),
+    rules: Object.fromEntries(separarReglas(u.specialRules).map((r) => [r, nombre(r)])),
+    ...(Object.fromEntries(
+      CAMPOS_DE_LINEAS.map((c) => [c, porLineas(u[c], linea)]),
+    ) as Record<(typeof CAMPOS_DE_LINEAS)[number], string>),
+  };
+}
+
 export async function translateAll(args: CliArgs): Promise<TranslateStats> {
   mkdirSync(DATA_TRANSLATED, { recursive: true });
 
-  const cache = loadCache();
+  const cache = loadCache<Traduccion>(CACHE_FILE);
+  const cadenas = loadCache<string>(CACHE_CADENAS);
   const stats: TranslateStats = {
     attempted: 0,
     fromCache: 0,
@@ -556,19 +677,77 @@ export async function translateAll(args: CliArgs): Promise<TranslateStats> {
 
   if (args.dryRun) console.log('[translate] DRY RUN — no se gastan créditos LLM');
 
-  if (args.type === 'rule' || args.type === 'all') {
-    await traducirArchivo('rule', 'rules.json', args, cache, stats);
+  const unidades = (leer('units.json') ?? []) as unknown as UnidadDelCorpus[];
+  const entradas = [...(leer('rules.json') ?? []), ...(leer('magic-items.json') ?? [])];
+  const llamar = (system: string, user: string): Promise<string> =>
+    callLlm([
+      { role: 'system', content: system },
+      { role: 'user', content: user },
+    ]);
+  const pasada = async (
+    clase: 'nombre' | 'unidad',
+    textos: string[],
+    glosario: ReadonlyMap<string, string>,
+  ): Promise<void> => {
+    if (args.dryRun || args.sinLlm) return;
+    const faltan = await traducirCadenas(clase, textos, glosario, cadenas, llamar, {
+      paralelo: args.concurrency,
+      alAvanzar: () => saveCache(cadenas, CACHE_CADENAS),
+    });
+    console.log(`[translate] ${clase}: ${new Set(textos).size} cadenas, ${faltan.length} sin traducir`);
+    for (const f of faltan.slice(0, 10)) console.warn(`  ${f}`);
+  };
+
+  // 1. Nombres: primero los de reglas e items, que después mandan en el resto.
+  const terminos = new Map(Object.entries(TERMINOS));
+  await pasada('nombre', entradas.map((e) => e.name), terminos);
+  const nombre = (t: string): string => terminoFijo(t) ?? cadenas[`nombre:${t}`] ?? t;
+  const nombres = new Map(entradas.map((e) => [e.name, nombre(e.name)]));
+  const glosario = new Map<string, string>();
+  for (const [en, es] of nombres) {
+    // Sin el parámetro, para que "Hatred (X)" sirva a "Hatred (Orcs)". Los de
+    // una sola palabra en minúscula o muy cortos no son términos, son ruido.
+    const base = sinParametro(en);
+    if (base.length > 3) glosario.set(base, sinParametro(es));
   }
-  if (args.type === 'item' || args.type === 'all') {
-    await traducirArchivo('item', 'magic-items.json', args, cache, stats);
+  for (const [en, es] of terminos) glosario.set(en, es);
+  await pasada(
+    'nombre',
+    unidades.flatMap((u) => [
+      u.name,
+      u.nameSingular,
+      ...u.profile.map((p) => p.Name ?? ''),
+      ...separarReglas(u.specialRules),
+    ]),
+    glosario,
+  );
+  for (const u of unidades) {
+    for (const n of [u.name, u.nameSingular]) if (n && !glosario.has(n)) glosario.set(n, nombre(n));
   }
 
-  // Las unidades pasan sin traducir: son statlines y nombres propios.
-  const unidades = join(DATA_PROCESSED, 'units.json');
-  if (existsSync(unidades) && !args.dryRun) {
+  // 2. Textos de reglas e items, con los nombres ya decididos.
+  if (args.type === 'rule' || args.type === 'all') {
+    await traducirArchivo('rule', 'rules.json', args, cache, stats, nombres, glosario);
+  }
+  if (args.type === 'item' || args.type === 'all') {
+    await traducirArchivo('item', 'magic-items.json', args, cache, stats, nombres, glosario);
+  }
+
+  // 3. Unidades, línea por línea.
+  const lineas = unidades.flatMap((u) =>
+    CAMPOS_DE_LINEAS.flatMap((c) => u[c].split('\n').map((l) => l.trim())),
+  );
+  await pasada('unidad', lineas.filter(Boolean), glosario);
+  if (unidades.length > 0 && !args.dryRun) {
+    const linea = (t: string): string => cadenas[`unidad:${t}`] ?? t;
+    const salida = unidades.map((u) => ({ ...u, es: unidadEnEspanol(u, nombre, linea) }));
     mkdirSync(DATA_STAGING, { recursive: true });
-    copyFileSync(unidades, join(DATA_STAGING, 'units.json'));
-    console.log('[translate] units.json copiado sin traducir (statlines y nombres propios)');
+    writeFileSync(join(DATA_STAGING, 'units.json'), JSON.stringify(salida, null, 2), 'utf-8');
+  }
+
+  if (avisosDeNumeros.size > 0) {
+    console.warn(`[translate] ${avisosDeNumeros.size} textos con números distintos al original:`);
+    console.warn(`  ${[...avisosDeNumeros].slice(0, 40).join(', ')}`);
   }
 
   saveCache(cache);

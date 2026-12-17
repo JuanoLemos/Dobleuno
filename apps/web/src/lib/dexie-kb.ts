@@ -75,6 +75,18 @@ export interface CachedUnit extends Cacheado {
   /** Slug de la regla con la composición del ejército. */
   armyList: string | null;
   options: string;
+  /** La unidad en castellano. null si no se tradujo. */
+  es?: {
+    name: string;
+    nameSingular: string;
+    profileNames: string[];
+    rules: Record<string, string>;
+    equipment: string;
+    options: string;
+    baseSize: string;
+    unitSize: string;
+    costOverride: string;
+  } | null;
   sourcePage: string;
   sourceUrl: string;
 }
@@ -119,6 +131,16 @@ db.version(3)
       tx.table('items').clear(),
     ]);
   });
+
+// Lo cacheado antes de la v4 no trae el castellano de las unidades, y reglas e
+// items tienen la traducción anterior. Se vacía y se vuelve a llenar al navegar.
+db.version(4).upgrade(async (tx) => {
+  await Promise.all([
+    tx.table('units').clear(),
+    tx.table('rules').clear(),
+    tx.table('items').clear(),
+  ]);
+});
 
 /**
  * TTL de la cache: 7 días.

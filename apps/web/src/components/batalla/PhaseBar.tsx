@@ -1,7 +1,7 @@
 /**
  * Cliente: PhaseBar — muestra la fase actual y permite navegar.
  */
-import { PHASES, PHASE_LABELS } from '../../lib/battle-engine.js';
+import { PHASES, nombreDeFase } from '../../lib/battle-engine.js';
 import type { GamePhase } from '@dobleuno/shared';
 import { cn } from '../../lib/cn.js';
 
@@ -32,7 +32,7 @@ export function PhaseBar({ current, turn, onChange }: PhaseBarProps) {
             <span className="text-base">
               {idx === 0 ? '▶' : done ? '✓' : '○'}
             </span>
-            <span>{PHASE_LABELS[p]}</span>
+            <span>{nombreDeFase(p)}</span>
           </button>
         );
       })}

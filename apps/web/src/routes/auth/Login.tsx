@@ -6,6 +6,7 @@ import { Button } from '../../components/ui/Button.js';
 import { Input } from '../../components/ui/Input.js';
 import { authClient } from '../../lib/auth-client.js';
 import { useUIStore } from '../../lib/store.js';
+import { mensajeDeAcceso, mensajeDeError } from '../../lib/errores.js';
 
 export function Login() {
   const [email, setEmail] = useState('');
@@ -23,13 +24,13 @@ export function Login() {
     try {
       const res = await authClient.signIn.email({ email, password });
       if (res.error) {
-        setError(res.error.message ?? formatMessage({ id: 'auth.signin.error' }));
+        setError(mensajeDeAcceso(res.error));
       } else {
         showToast(formatMessage({ id: 'auth.signin.success' }), 'success');
         navigate('/listas');
       }
     } catch (err) {
-      setError((err as Error).message);
+      setError(mensajeDeError(err));
     } finally {
       setLoading(false);
     }

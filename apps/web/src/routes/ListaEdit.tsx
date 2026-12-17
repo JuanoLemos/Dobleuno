@@ -10,12 +10,17 @@ import type { List, FactionId } from '@dobleuno/shared';
 import { ArmyEditor } from '../components/listas/ArmyEditor.js';
 import { listsApi } from '../lib/lists-api.js';
 import { Button } from '../components/ui/Button.js';
+import { etiqueta } from '../lib/etiquetas.js';
+import { mensajeDeError } from '../lib/errores.js';
+import { tx } from '../lib/idioma.js';
+import { useUIStore } from '../lib/store.js';
+import { unitsApi } from '../lib/units-api.js';
 
 function newList(faction: FactionId): List {
   return {
     id: 'new',
     userId: 'dev-user-1',
-    name: 'Nueva lista',
+    name: tx('Nueva lista', 'New list'),
     faction,
     totalPoints: 0,
     units: [],
@@ -27,6 +32,7 @@ function newList(faction: FactionId): List {
 export function ListaEdit() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const showToast = useUIStore((s) => s.showToast);
   const isNew = id === 'nueva' || !id;
   const [list, setList] = useState<List | null>(isNew ? newList('empire') : null);
   const [loading, setLoading] = useState(!isNew);
@@ -37,9 +43,14 @@ export function ListaEdit() {
     void (async () => {
       try {
         const res = await listsApi.get(id);
-        if (!cancelled) setList(res.list.data);
-      } catch {
-        if (!cancelled) setList(newList('empire'));
+        const units = await unitsApi.conNombreVisible(res.data.units);
+        if (!cancelled) setList({ ...res.data, units });
+      } catch (err) {
+        // Nada de mostrar una lista vacía: guardarla taparía la que no cargó.
+        if (!cancelled) {
+          showToast(mensajeDeError(err), 'error');
+          navigate('/listas', { replace: true });
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -47,10 +58,10 @@ export function ListaEdit() {
     return () => {
       cancelled = true;
     };
-  }, [id, isNew]);
+  }, [id, isNew, navigate, showToast]);
 
   if (loading) {
-    return <p className="text-sm text-parchment-300">Cargando…</p>;
+    return <p className="text-sm text-parchment-300">{tx('Cargando…', 'Loading…')}</p>;
   }
   if (!list) return null;
 
@@ -58,7 +69,7 @@ export function ListaEdit() {
     <div className="flex flex-col gap-3 animate-fade-in">
       <div className="flex items-center gap-2">
         <Button variant="ghost" size="sm" onClick={() => navigate('/listas')}>
-          <ArrowLeft size={16} /> Listas
+          <ArrowLeft size={16} /> {tx('Listas', 'Lists')}
         </Button>
         {isNew && (
           <div className="ml-auto flex gap-1 text-xs">
@@ -70,7 +81,7 @@ export function ListaEdit() {
                   list.faction === f ? 'bg-blood-500 text-parchment-50' : 'bg-forge-2 text-parchment-300'
                 }`}
               >
-                {f === 'empire' ? 'Imperio' : 'Bretonia'}
+                {etiqueta(f)}
               </button>
             ))}
           </div>
@@ -78,8 +89,9 @@ export function ListaEdit() {
       </div>
 
       <ArmyEditor
+        key={list.id}
         initialList={list}
-        onSaved={(newId) => navigate(`/listas/${newId}`)}
+        onSaved={(newId) => navigate(`/listas/${newId}`, { replace: true })}
       />
     </div>
   );

@@ -4,6 +4,8 @@
  */
 
 import type { List, ListUnit, ListValidation } from '@dobleuno/shared';
+import { tx } from './idioma.js';
+import { etiqueta } from './etiquetas.js';
 
 const FACTION_RULES: Record<string, { minCorePct: number; maxSpecialPct: number; maxRarePct: number }> = {
   empire: { minCorePct: 25, maxSpecialPct: 50, maxRarePct: 25 },
@@ -11,6 +13,16 @@ const FACTION_RULES: Record<string, { minCorePct: number; maxSpecialPct: number;
 };
 
 const MAX_SINGLE_UNIT_PCT = 50;
+
+/** "Básicas ≥25% (tenés 10%)" */
+function limite(
+  categoria: ListUnit['category'],
+  signo: '≥' | '≤',
+  tope: number,
+  actual: number,
+): string {
+  return `${etiqueta(categoria)} ${signo}${tope}% (${tx('tenés', 'you have')} ${actual.toFixed(0)}%)`;
+}
 
 export function validateList(list: Pick<List, 'faction' | 'totalPoints' | 'units'>): ListValidation {
   const rules = FACTION_RULES[list.faction] ?? FACTION_RULES.empire!;
@@ -24,7 +36,7 @@ export function validateList(list: Pick<List, 'faction' | 'totalPoints' | 'units
   const unitPointTotals: Record<string, number> = {};
 
   if (total <= 0 && list.units.length > 0) {
-    errors.push({ rule: 'total', message: 'La lista no tiene puntos asignados', affected: [] });
+    errors.push({ rule: 'total', message: tx('La lista no tiene puntos asignados', 'The list has no points assigned'), affected: [] });
   }
 
   for (const u of list.units) {
@@ -34,7 +46,7 @@ export function validateList(list: Pick<List, 'faction' | 'totalPoints' | 'units
     units[slot] += 1;
     unitPointTotals[u.id] = up;
     if (u.category === 'lord') generals += 1;
-    if (u.category === 'hero' && u.options.some((o) => /bsb|standard|battle standard/i.test(o.name))) {
+    if (u.category === 'hero' && u.options.some((o) => /bsb|standard|estandarte/i.test(o.name))) {
       bsbCount += 1;
     }
   }
@@ -42,14 +54,20 @@ export function validateList(list: Pick<List, 'faction' | 'totalPoints' | 'units
   if (generals > 1) {
     errors.push({
       rule: 'generals',
-      message: `Solo se permite 1 General. Tenés ${generals}.`,
+      message: tx(
+        `Sólo se permite 1 General. Tenés ${generals}.`,
+        `Only 1 General is allowed. You have ${generals}.`,
+      ),
       affected: list.units.filter((u) => u.category === 'lord').map((u) => u.id),
     });
   }
   if (bsbCount > 1) {
     errors.push({
       rule: 'bsb',
-      message: `Solo se permite 1 BSB. Tenés ${bsbCount}.`,
+      message: tx(
+        `Sólo se permite 1 Portaestandarte de Batalla. Tenés ${bsbCount}.`,
+        `Only 1 Battle Standard Bearer is allowed. You have ${bsbCount}.`,
+      ),
       affected: [],
     });
   }
@@ -59,7 +77,7 @@ export function validateList(list: Pick<List, 'faction' | 'totalPoints' | 'units
     if (corePct < rules.minCorePct) {
       errors.push({
         rule: 'core-min',
-        message: `Core ≥${rules.minCorePct}% (tenés ${corePct.toFixed(0)}%)`,
+        message: limite('core', '≥', rules.minCorePct, corePct),
         affected: list.units.filter((u) => u.category === 'core').map((u) => u.id),
       });
     }
@@ -67,7 +85,7 @@ export function validateList(list: Pick<List, 'faction' | 'totalPoints' | 'units
     if (specialPct > rules.maxSpecialPct) {
       errors.push({
         rule: 'special-max',
-        message: `Special ≤${rules.maxSpecialPct}% (tenés ${specialPct.toFixed(0)}%)`,
+        message: limite('special', '≤', rules.maxSpecialPct, specialPct),
         affected: list.units.filter((u) => u.category === 'special').map((u) => u.id),
       });
     }
@@ -75,7 +93,7 @@ export function validateList(list: Pick<List, 'faction' | 'totalPoints' | 'units
     if (rarePct > rules.maxRarePct) {
       errors.push({
         rule: 'rare-max',
-        message: `Rare ≤${rules.maxRarePct}% (tenés ${rarePct.toFixed(0)}%)`,
+        message: limite('rare', '≤', rules.maxRarePct, rarePct),
         affected: list.units.filter((u) => u.category === 'rare').map((u) => u.id),
       });
     }
@@ -85,7 +103,10 @@ export function validateList(list: Pick<List, 'faction' | 'totalPoints' | 'units
       if (pct > MAX_SINGLE_UNIT_PCT) {
         errors.push({
           rule: 'single-unit',
-          message: `"${u.name}" es ${pct.toFixed(0)}% del total (máx ${MAX_SINGLE_UNIT_PCT}%)`,
+          message: tx(
+            `"${u.name}" es el ${pct.toFixed(0)}% del total (máx. ${MAX_SINGLE_UNIT_PCT}%)`,
+            `"${u.name}" is ${pct.toFixed(0)}% of the total (max ${MAX_SINGLE_UNIT_PCT}%)`,
+          ),
           affected: [u.id],
         });
       }

@@ -11,6 +11,7 @@
  */
 import { api, ApiError } from './api.js';
 import { db, estaFresco } from './dexie-kb.js';
+import { lang, localeActual } from './idioma.js';
 import { log } from './logger-client.js';
 
 // ─── Tipos (el shape que devuelve la API) ────────────────────────────────
@@ -25,6 +26,8 @@ export interface CodexRule {
   ruleType: string;
   associations: string[];
   related: string[];
+  /** Las de `related` que tienen ficha, con su nombre. Sólo en el detalle. */
+  relatedRules?: Array<{ slug: string; name: string; nameEs: string | null }>;
   sourcePage: string;
   sourceUrl: string;
 }
@@ -85,20 +88,24 @@ export const LIMITE_POR_PAGINA = 30;
 
 // ─── Helpers ──────────────────────────────────────────────────────────────
 
-/** El texto a mostrar: español si se tradujo, inglés si no. */
+/** El texto a mostrar, en el idioma elegido. Sin traducción, queda el inglés. */
 export function textoVisible(e: {
   description: string;
   descriptionEs: string | null;
 }): string {
-  return e.descriptionEs ?? e.description;
+  return lang() === 'es' ? (e.descriptionEs ?? e.description) : e.description;
 }
 
 export function nombreVisible(e: { name: string; nameEs: string | null }): string {
-  return e.nameEs ?? e.name;
+  return lang() === 'es' ? (e.nameEs ?? e.name) : e.name;
 }
 
-export function estaTraducido(e: { descriptionEs: string | null }): boolean {
-  return e.descriptionEs !== null;
+/** El original en inglés, si lo que se está mostrando es una traducción. */
+export function textoOriginal(e: {
+  description: string;
+  descriptionEs: string | null;
+}): string | null {
+  return lang() === 'es' && e.descriptionEs ? e.description : null;
 }
 
 /**
@@ -124,8 +131,29 @@ function ahora(): number {
   return Date.now();
 }
 
-function coincide(texto: string, q: string): boolean {
-  return texto.toLowerCase().includes(q.toLowerCase());
+/** En minúsculas y sin acentos, igual que busca el server. */
+export function sinAcentos(texto: string): string {
+  return texto
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
+
+/**
+ * ¿Está la búsqueda en alguno de los textos?
+ *
+ * Se busca en los dos idiomas sin importar cuál esté elegido: en la mesa la
+ * misma regla se nombra de las dos maneras.
+ */
+export function coincide(textos: Array<string | null | undefined>, q: string): boolean {
+  return sinAcentos(textos.filter(Boolean).join(' ')).includes(sinAcentos(q.trim()));
+}
+
+function porNombre(
+  a: { name: string; nameEs: string | null },
+  b: { name: string; nameEs: string | null },
+): number {
+  return nombreVisible(a).localeCompare(nombreVisible(b), localeActual());
 }
 
 // ─── Reglas ───────────────────────────────────────────────────────────────
@@ -143,7 +171,7 @@ export async function listarReglas(consulta: ConsultaCodex = {}): Promise<Pagina
 
   try {
     const res = await api<RespuestaReglas>('/api/rules', {
-      query: { q: consulta.q, section: consulta.filtro, page, limit },
+      query: { q: consulta.q, section: consulta.filtro, page, limit, lang: lang() },
     });
     void guardarReglas(res.rules);
     return { total: res.total, page, limit, entradas: res.rules, fromCache: false };
@@ -202,8 +230,8 @@ async function buscarReglasLocal(
   const todas = (await db.rules.toArray()).filter((r) => estaFresco(r.cachedAt));
   const filtradas = todas
     .filter((r) => !consulta.filtro || r.ruleType === consulta.filtro)
-    .filter((r) => !consulta.q || coincide(`${r.name} ${r.description}`, consulta.q))
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .filter((r) => !consulta.q || coincide([r.name, r.nameEs, r.description, r.descriptionEs], consulta.q))
+    .sort(porNombre);
 
   return {
     total: filtradas.length,
@@ -229,7 +257,14 @@ export async function listarItems(consulta: ConsultaCodex = {}): Promise<Pagina<
 
   try {
     const res = await api<RespuestaItems>('/api/items', {
-      query: { q: consulta.q, type: consulta.filtro, family: consulta.familia, page, limit },
+      query: {
+        q: consulta.q,
+        type: consulta.filtro,
+        family: consulta.familia,
+        page,
+        limit,
+        lang: lang(),
+      },
     });
     void guardarItems(res.items);
     return { total: res.total, page, limit, entradas: res.items, fromCache: false };
@@ -286,8 +321,8 @@ async function buscarItemsLocal(
   const filtrados = todos
     .filter((i) => !consulta.filtro || i.type === consulta.filtro)
     .filter((i) => !consulta.familia || i.itemTypes.includes(consulta.familia))
-    .filter((i) => !consulta.q || coincide(`${i.name} ${i.description}`, consulta.q))
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .filter((i) => !consulta.q || coincide([i.name, i.nameEs, i.description, i.descriptionEs], consulta.q))
+    .sort(porNombre);
 
   return {
     total: filtrados.length,
@@ -306,6 +341,7 @@ export interface CodexStats {
   items: number;
   rulesTranslated: number;
   itemsTranslated: number;
+  unitsTranslated: number;
 }
 
 export async function statsDelCodex(): Promise<CodexStats | null> {

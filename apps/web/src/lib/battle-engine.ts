@@ -3,38 +3,71 @@
  * Ola 4.
  */
 import type { BattleState, GamePhase, UnitStatus } from '@dobleuno/shared';
+import { tx } from './idioma.js';
 
 export const PHASES: GamePhase[] = ['start', 'movement', 'magic', 'shooting', 'combat', 'end'];
 
-export const PHASE_LABELS: Record<GamePhase, string> = {
-  start: 'Inicio',
-  movement: 'Movimiento',
-  magic: 'Magia',
-  shooting: 'Disparo',
-  combat: 'Combate',
-  end: 'Fin',
-};
+export function nombreDeFase(phase: GamePhase): string {
+  return {
+    start: tx('Inicio', 'Start'),
+    movement: tx('Movimiento', 'Movement'),
+    magic: tx('Magia', 'Magic'),
+    shooting: tx('Disparo', 'Shooting'),
+    combat: tx('Combate', 'Combat'),
+    end: tx('Fin', 'End'),
+  }[phase];
+}
 
-export const PHASE_DESCRIPTIONS: Record<GamePhase, string> = {
-  start: 'Chequea efectos de inicio, spells persistentes, inspires.',
-  movement: 'Mover unidades, declarar cargas.',
-  magic: 'Generar dados de magia, castear hechizos, despelar.',
-  shooting: 'Unidades con armas de rango disparan.',
-  combat: 'Resolver combates cuerpo a cuerpo (una a la vez).',
-  end: 'Chequea psychology, inspires, limpia efectos.',
-};
+export function descripcionDeFase(phase: GamePhase): string {
+  return {
+    start: tx(
+      'Revisar los efectos de inicio de turno y los hechizos que siguen en juego.',
+      'Check start of turn effects and spells that remain in play.',
+    ),
+    movement: tx('Declarar cargas y mover unidades.', 'Declare charges and move units.'),
+    magic: tx('Lanzar hechizos y dispersar los del rival.', 'Cast spells and dispel enemy ones.'),
+    shooting: tx('Disparan las unidades con armas de proyectiles.', 'Units with missile weapons shoot.'),
+    combat: tx('Resolver los combates, de a uno.', 'Resolve combats, one at a time.'),
+    end: tx(
+      'Chequeos de psicología y limpieza de los efectos que terminan.',
+      'Psychology tests, and clear effects that end.',
+    ),
+  }[phase];
+}
 
-export const STATUS_LABELS: Record<UnitStatus, string> = {
-  idle: 'Inactivo',
-  moving: 'Moviendo',
-  charging: 'Cargando',
-  engaged: 'En combate',
-  fleeing: 'Huyendo',
-  pursuing: 'Persiguiendo',
-  reforming: 'Reformando',
-  rallied: 'Reagrupado',
-  destroyed: 'Destruido',
-};
+export function nombreDeEstado(status: UnitStatus): string {
+  return {
+    idle: tx('Sin actuar', 'Idle'),
+    moving: tx('Moviendo', 'Moving'),
+    charging: tx('Cargando', 'Charging'),
+    engaged: tx('En combate', 'Engaged'),
+    fleeing: tx('Huyendo', 'Fleeing'),
+    pursuing: tx('Persiguiendo', 'Pursuing'),
+    reforming: tx('Reformando', 'Reforming'),
+    rallied: tx('Reagrupada', 'Rallied'),
+    destroyed: tx('Destruida', 'Destroyed'),
+  }[status];
+}
+
+export function nombreDeEstadoDeBatalla(status: BattleState['status']): string {
+  return {
+    setup: tx('Preparación', 'Setup'),
+    deployment: tx('Despliegue', 'Deployment'),
+    'in-progress': tx('En curso', 'In progress'),
+    finished: tx('Terminada', 'Finished'),
+  }[status];
+}
+
+export function nombreDeResultado(winner: BattleState['winner']): string {
+  if (winner === 'player') return tx('Victoria', 'Victory');
+  if (winner === 'opponent') return tx('Derrota', 'Defeat');
+  return tx('Empate', 'Draw');
+}
+
+/** El escenario por defecto lo pone el server, en inglés. */
+export function nombreDeEscenario(scenario: string): string {
+  return scenario === 'Pitched Battle' ? tx('Batalla Campal', 'Pitched Battle') : scenario;
+}
 
 export function nextPhase(phase: GamePhase): GamePhase {
   const i = PHASES.indexOf(phase);

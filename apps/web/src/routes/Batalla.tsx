@@ -11,7 +11,10 @@ import { Card } from '../components/ui/Card.js';
 import { battlesApi } from '../lib/battles-api.js';
 import { authClient } from '../lib/auth-client.js';
 import { useUIStore } from '../lib/store.js';
-import { PHASE_LABELS } from '../lib/battle-engine.js';
+import { nombreDeEstadoDeBatalla, nombreDeFase } from '../lib/battle-engine.js';
+import { mensajeDeError } from '../lib/errores.js';
+import { type BattleState, type GamePhase } from '@dobleuno/shared';
+import { tx } from '../lib/idioma.js';
 
 export function Batalla() {
   const [battles, setBattles] = useState<Array<{ id: string; name: string; status: string; turn: number; phase: string }>>([]);
@@ -44,13 +47,13 @@ export function Batalla() {
   }, [isLoggedIn]);
 
   async function remove(id: string): Promise<void> {
-    if (!window.confirm('¿Eliminar batalla?')) return;
+    if (!window.confirm(tx('¿Eliminar batalla?', 'Delete battle?'))) return;
     try {
       await battlesApi.remove(id);
       setBattles((prev) => prev.filter((b) => b.id !== id));
-      showToast('Batalla eliminada', 'success');
+      showToast(tx('Batalla eliminada', 'Battle deleted'), 'success');
     } catch (err) {
-      showToast('Error: ' + (err as Error).message, 'error');
+      showToast(mensajeDeError(err), 'error');
     }
   }
 
@@ -69,14 +72,14 @@ export function Batalla() {
       </header>
 
       {loading ? (
-        <p className="text-sm text-parchment-300">Cargando…</p>
+        <p className="text-sm text-parchment-300">{tx('Cargando…', 'Loading…')}</p>
       ) : !isLoggedIn ? (
         <Card>
           <p className="text-sm text-parchment-200">
             <Link to="/login" className="text-bronze-400 underline-offset-4 hover:underline">
-              Ingresá
+              {tx('Ingresá', 'Sign in')}
             </Link>{' '}
-            para ver y registrar tus batallas.
+            {tx('para ver y registrar tus batallas.', 'to see and record your battles.')}
           </p>
         </Card>
       ) : battles.length === 0 ? (
@@ -88,7 +91,7 @@ export function Batalla() {
             </p>
             <Link to="/batalla/nueva">
               <Button variant="primary" size="sm">
-                <Plus size={16} /> Empezar
+                <Plus size={16} /> {tx('Empezar', 'Start')}
               </Button>
             </Link>
           </div>
@@ -102,13 +105,14 @@ export function Batalla() {
                   <Link to={`/batalla/${b.id}`} className="flex-1">
                     <p className="font-serif text-lg text-parchment-50">{b.name}</p>
                     <p className="text-xs text-parchment-300">
-                      T{b.turn + 1} · {PHASE_LABELS[b.phase as keyof typeof PHASE_LABELS] ?? b.phase} · {b.status}
+                      T{b.turn + 1} · {nombreDeFase(b.phase as GamePhase) ?? b.phase} ·{' '}
+                      {nombreDeEstadoDeBatalla(b.status as BattleState['status']) ?? b.status}
                     </p>
                   </Link>
                   <button
                     onClick={() => remove(b.id)}
                     className="touch-target flex items-center justify-center rounded-full p-2 text-blood-400 hover:bg-forge-2"
-                    aria-label="Eliminar"
+                    aria-label={tx('Eliminar', 'Delete')}
                   >
                     <Trash2 size={16} />
                   </button>

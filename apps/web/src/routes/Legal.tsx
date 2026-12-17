@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import { FormattedMessage, useIntl } from 'react-intl';
+import { tx } from '../lib/idioma.js';
 
 /**
  * Páginas legales de Dobleuno.
@@ -46,7 +47,7 @@ export function Legal() {
   if (!normalized) {
     return (
       <div className="py-8 text-center text-parchment-300">
-        <p>404 — sección legal no encontrada.</p>
+        <p>{tx('No encontramos esa sección legal.', 'We could not find that legal section.')}</p>
         <Link to="/listas" className="text-blood-400 underline-offset-4 hover:underline">
           <FormattedMessage id="legal.back" />
         </Link>

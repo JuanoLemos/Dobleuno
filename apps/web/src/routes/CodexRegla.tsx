@@ -10,8 +10,15 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 
 import { CodexLayout } from '../components/codex/CodexLayout.js';
 import { FichaCodex } from '../components/codex/FichaCodex.js';
-import { titulo } from '../lib/codex-titulos.js';
-import { obtenerRegla, nombreVisible, textoVisible, type CodexRule } from '../lib/codex-api.js';
+import {
+  obtenerRegla,
+  nombreVisible,
+  textoOriginal,
+  textoVisible,
+  type CodexRule,
+} from '../lib/codex-api.js';
+import { etiqueta } from '../lib/etiquetas.js';
+import { tx } from '../lib/idioma.js';
 
 /** La meta description: una línea, sin saltos, cortada en seco. */
 function resumen(texto: string): string {
@@ -42,22 +49,22 @@ export function CodexRegla() {
 
   if (cargando) {
     return (
-      <CodexLayout titulo="Regla" descripcion="Una regla especial de Warhammer: The Old World.">
-        <div className="codex-narrow py-12 text-sm codex-muted">Cargando…</div>
+      <CodexLayout titulo={tx('Regla', 'Rule')} descripcion={tx('Una regla especial de Warhammer: The Old World.', 'A special rule from Warhammer: The Old World.')}>
+        <div className="codex-narrow py-12 text-sm codex-muted">{tx('Cargando…', 'Loading…')}</div>
       </CodexLayout>
     );
   }
 
   if (!regla) {
     return (
-      <CodexLayout titulo="Regla no encontrada" descripcion="Esa regla no está en el Codex.">
+      <CodexLayout titulo={tx('Regla no encontrada', 'Rule not found')} descripcion={tx('Esa regla no está en el Codex.', 'That rule is not in the Codex.')}>
         <div className="codex-narrow py-12">
-          <h1 className="font-serif text-3xl">Esa regla no está en el Codex.</h1>
+          <h1 className="font-serif text-3xl">{tx('Esa regla no está en el Codex.', 'That rule is not in the Codex.')}</h1>
           <p className="mt-2 text-sm codex-muted">
-            Puede que el slug haya cambiado en el sitio de origen.
+            {tx('Puede que haya cambiado de dirección en el sitio de origen.', 'Its address may have changed on the source site.')}
           </p>
           <Link to="/reglas" className="codex-cta-ghost mt-6 inline-block">
-            Ver todas las reglas
+            {tx('Ver todas las reglas', 'See all rules')}
           </Link>
         </div>
       </CodexLayout>
@@ -65,27 +72,27 @@ export function CodexRegla() {
   }
 
   const nombre = nombreVisible(regla);
+  const relacionadas = regla.relatedRules ?? [];
 
   return (
     <CodexLayout titulo={nombre} descripcion={resumen(textoVisible(regla))}>
       <FichaCodex
         volverA={desde?.to ?? '/reglas'}
-        volverLabel={desde?.label ?? 'Todas las reglas'}
-        seccion="Regla"
+        volverLabel={desde?.label ?? tx('Todas las reglas', 'All rules')}
+        seccion={tx('Regla', 'Rule')}
         nombre={nombre}
-        original={nombre !== regla.name ? regla.name : null}
-        tags={regla.ruleType ? <span className="codex-tag codex-tag-accent">{titulo(regla.ruleType)}</span> : null}
+        tags={regla.ruleType ? <span className="codex-tag codex-tag-accent">{etiqueta(regla.ruleType)}</span> : null}
         cuerpo={textoVisible(regla)}
-        textoOriginal={regla.descriptionEs ? regla.description : null}
+        original={textoOriginal(regla) ? { nombre: regla.name, texto: regla.description } : null}
         fuente={{ page: regla.sourcePage, url: regla.sourceUrl }}
       >
-        {regla.related.length > 0 && (
+        {relacionadas.length > 0 && (
           <section className="codex-no-print mb-8">
-            <p className="codex-label mb-2">Reglas relacionadas</p>
+            <p className="codex-label mb-2">{tx('Reglas relacionadas', 'Related rules')}</p>
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-              {regla.related.map((r) => (
-                <Link key={r} to={`/reglas/${r}`}>
-                  {titulo(r)}
+              {relacionadas.map((r) => (
+                <Link key={r.slug} to={`/reglas/${r.slug}`}>
+                  {nombreVisible(r)}
                 </Link>
               ))}
             </div>

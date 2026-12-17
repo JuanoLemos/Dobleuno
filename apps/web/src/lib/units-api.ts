@@ -18,6 +18,8 @@
  */
 import { api } from './api.js';
 import type { KBUnit, FactionId } from '@dobleuno/shared';
+import { lang } from './idioma.js';
+import { type CachedUnit } from './dexie-kb.js';
 
 /** Una fila de la tabla `units`, tal como la devuelve la API. */
 export interface UnidadDelCatalogo {
@@ -39,6 +41,7 @@ export interface UnidadDelCatalogo {
   equipment: string;
   specialRules: string;
   options: string;
+  es?: CachedUnit['es'];
   sourcePage: string;
   sourceUrl: string;
 }
@@ -101,7 +104,7 @@ export function aKBUnit(u: UnidadDelCatalogo, faction: FactionId): KBUnit {
     id: u.id,
     faction,
     category: categoriaDeLista(u.unitCategory),
-    name: u.name,
+    name: (lang() === 'es' && u.es?.name) || u.name,
     stats: {
       M: numero(perfil.M),
       WS: numero(perfil.WS),
@@ -143,9 +146,23 @@ export const unitsApi = {
    */
   async list(faction: FactionId): Promise<{ units: KBUnit[] }> {
     const res = await api<RespuestaUnidades>('/api/units', {
-      query: { army: EJERCITO_POR_FACCION[faction], limit: 100 },
+      query: { army: EJERCITO_POR_FACCION[faction], limit: 100, lang: lang() },
     });
     return { units: res.units.map((u) => aKBUnit(u, faction)) };
+  },
+
+  /**
+   * Las unidades con el nombre en el idioma elegido.
+   *
+   * Listas y batallas guardan el nombre que tenía la unidad al agregarla. Acá
+   * se cambia por el del catálogo; lo que el catálogo no tenga queda como está.
+   */
+  async conNombreVisible<T extends { ref: string; name: string }>(unidades: T[]): Promise<T[]> {
+    if (unidades.length === 0) return unidades;
+    const facciones = Object.keys(EJERCITO_POR_FACCION) as FactionId[];
+    const catalogos = await Promise.all(facciones.map((f) => unitsApi.list(f).catch(() => ({ units: [] }))));
+    const nombres = new Map(catalogos.flatMap((c) => c.units.map((u) => [u.id, u.name] as const)));
+    return unidades.map((u) => ({ ...u, name: nombres.get(u.ref) ?? u.name }));
   },
 
   async get(id: string, faction: FactionId): Promise<KBUnit> {

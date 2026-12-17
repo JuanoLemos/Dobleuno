@@ -15,6 +15,8 @@ import { cronicasApi } from '../lib/cronicas-api.js';
 import { authClient } from '../lib/auth-client.js';
 import { useUIStore } from '../lib/store.js';
 import type { Cronica } from '@dobleuno/shared';
+import { mensajeDeError } from '../lib/errores.js';
+import { tx } from '../lib/idioma.js';
 
 type Filtro = 'mias' | 'club';
 
@@ -41,7 +43,7 @@ export function Cronicas() {
       } catch (err) {
         if (!cancelled) {
           setCronicas([]);
-          showToast('Error: ' + (err as Error).message, 'error');
+          showToast(mensajeDeError(err), 'error');
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -67,25 +69,25 @@ export function Cronicas() {
 
       {loading ? (
         <div className="flex min-h-[40vh] items-center justify-center">
-          <p className="text-parchment-300">Cargando…</p>
+          <p className="text-parchment-300">{tx('Cargando…', 'Loading…')}</p>
         </div>
       ) : !isLoggedIn ? (
         <Card>
           <p className="text-sm text-parchment-200">
             <Link to="/login" className="text-bronze-400 underline-offset-4 hover:underline">
-              Ingresá
+              {tx('Ingresá', 'Sign in')}
             </Link>{' '}
-            para escribir la crónica de tus partidas.
+            {tx('para escribir la crónica de tus partidas.', 'to write the chronicle of your games.')}
           </p>
         </Card>
       ) : (
         <>
           <div className="flex gap-4 border-b border-parchment-300/20 text-sm">
             <FiltroTab activo={filtro === 'mias'} onClick={() => setFiltro('mias')}>
-              Mías ({mias.length})
+              {tx('Mías', 'Mine')} ({mias.length})
             </FiltroTab>
             <FiltroTab activo={filtro === 'club'} onClick={() => setFiltro('club')}>
-              Del club ({delClub.length})
+              {tx('Del club', 'From the club')} ({delClub.length})
             </FiltroTab>
           </div>
 
@@ -108,7 +110,7 @@ export function Cronicas() {
                 </p>
                 {filtro === 'mias' ? (
                   <Link to="/batalla" className="text-sm text-bronze-400 underline-offset-4 hover:underline">
-                    Ver mis batallas
+                    {tx('Ver mis batallas', 'See my battles')}
                   </Link>
                 ) : null}
               </div>

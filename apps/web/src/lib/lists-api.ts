@@ -10,7 +10,7 @@ export const listsApi = {
     return api('/api/lists');
   },
 
-  async get(id: string): Promise<{ list: { id: string; data: List } }> {
+  async get(id: string): Promise<{ id: string; data: List }> {
     return api(`/api/lists/${id}`);
   },
 

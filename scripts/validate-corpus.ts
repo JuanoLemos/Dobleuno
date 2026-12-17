@@ -159,9 +159,15 @@ export function validarArchivo(
 
   // 7. Traducción: que el español sea idéntico al inglés significa que no tradujo.
   //
-  // Las unidades quedan afuera a propósito: no se traducen. Su contenido es el
-  // statline y los bloques de equipo, donde el valor está en los números y en
-  // los nombres propios, que la guía de traducción manda dejar en inglés.
+  // Las unidades no tienen `textEs`: su versión en castellano va en `es`. Alcanza
+  // con mirar el nombre, porque hay nombres propios que son iguales en los dos.
+  if (opts.traducido && esUnidad) {
+    const iguales = entradas.filter((e) => {
+      const es = e.es as { name?: string } | undefined;
+      return !es?.name || es.name === e.name;
+    }).length;
+    if (iguales > entradas.length * 0.2) err(`${iguales} unidades sin versión en castellano`);
+  }
   if (opts.traducido && !esUnidad) {
     const conTraduccion = entradas.filter((e) => typeof e.textEs === 'string' && e.textEs);
     if (conTraduccion.length === 0) {

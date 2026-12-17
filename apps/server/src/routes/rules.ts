@@ -28,7 +28,7 @@
  */
 
 import { Router, type Response } from 'express';
-import { and, arrayContains, asc, eq, ilike, or, sql, type SQL } from 'drizzle-orm';
+import { and, arrayContains, asc, eq, inArray, like, or, sql, type SQL } from 'drizzle-orm';
 import { z } from 'zod';
 
 import type { AnyPgColumn } from 'drizzle-orm/pg-core';
@@ -36,6 +36,7 @@ import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 import { db, isDbHealthy } from '../db/client.js';
 import { units, specialRules, magicItems } from '../db/schema/kb.js';
 import { log } from '../lib/logger.js';
+import { IdiomaSchema, sinAcentos, type Idioma } from '../lib/texto.js';
 import { composicionDe, enlazarReglas, esEjercito, indexarReglas } from '../lib/unidades.js';
 
 export const rulesRouter: Router = Router();
@@ -54,6 +55,8 @@ const PaginaSchema = z.object({
   q: z.string().max(120).optional(),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(30),
+  /** Por cuál de los dos nombres se ordena. La búsqueda mira siempre ambos. */
+  lang: IdiomaSchema,
 });
 
 const ReglasSchema = PaginaSchema.extend({
@@ -87,14 +90,15 @@ const UnidadesSchema = PaginaSchema.extend({
 /**
  * Filtro de texto libre.
  *
- * `search_text` es `name + cuerpo` en minúsculas, escrito por el seed. Se busca
+ * `search_text` es nombre y cuerpo en los dos idiomas, en minúsculas y sin
+ * acentos, escrito por el seed. Se busca
  * ahí y no en `name` para que "flanco" encuentre la regla que lo menciona, no
- * solo la que se llama así. ILIKE alcanza a esta escala; si deja de alcanzar,
+ * solo la que se llama así. LIKE alcanza a esta escala; si deja de alcanzar,
  * el índice GIN ya está previsto en el schema.
  */
 function filtroTexto(columna: AnyPgColumn, q?: string): SQL | undefined {
   const termino = q?.trim();
-  return termino ? ilike(columna, `%${termino.toLowerCase()}%`) : undefined;
+  return termino ? like(columna, `%${sinAcentos(termino)}%`) : undefined;
 }
 
 /**
@@ -109,18 +113,40 @@ function filtroTexto(columna: AnyPgColumn, q?: string): SQL | undefined {
  * contiene, y el resto (matchea solo por el cuerpo). Dentro de cada grupo,
  * alfabético.
  */
-function ordenar(columna: AnyPgColumn, q?: string): SQL[] {
-  const termino = q?.trim().toLowerCase();
-  if (!termino) return [asc(columna)];
-  return [
-    sql`case
-      when lower(${columna}) = ${termino} then 0
-      when lower(${columna}) like ${termino + '%'} then 1
-      when lower(${columna}) like ${'%' + termino + '%'} then 2
+function ordenar(nombres: Nombres, lang: Idioma, q?: string): SQL[] {
+  const termino = q && sinAcentos(q.trim());
+  const visible = lang === 'es' ? sql`coalesce(${nombres.es}, ${nombres.en})` : sql`${nombres.en}`;
+  const alfabetico = asc(plano(visible));
+  if (!termino) return [alfabetico];
+  // El nombre cuenta en cualquiera de los dos idiomas: quien juega con el
+  // reglamento en inglés busca "Killing Blow" aunque lea la app en español.
+  const grupo = (columna: SQL): SQL => sql`case
+      when ${plano(columna)} = ${termino} then 0
+      when ${plano(columna)} like ${termino + '%'} then 1
+      when ${plano(columna)} like ${'%' + termino + '%'} then 2
       else 3
-    end`,
-    asc(columna),
+    end`;
+  return [
+    sql`least(${grupo(sql`${nombres.en}`)}, ${grupo(sql`coalesce(${nombres.es}, '')`)})`,
+    alfabetico,
   ];
+}
+
+interface Nombres {
+  en: AnyPgColumn;
+  /** null en la fila = sin traducir. */
+  es: SQL;
+}
+
+const NOMBRES = {
+  reglas: { en: specialRules.name, es: sql`${specialRules.nameEs}` },
+  items: { en: magicItems.name, es: sql`${magicItems.nameEs}` },
+  unidades: { en: units.name, es: sql`${units.es}->>'name'` },
+} satisfies Record<string, Nombres>;
+
+/** `sinAcentos`, del lado de Postgres y sólo para lo que tiene un nombre. */
+function plano(columna: SQL): SQL {
+  return sql`translate(lower(${columna}), 'áàâäéèêëíìîïóòôöúùûüñç', 'aaaaeeeeiiiioooouuuunc')`;
 }
 
 function combinar(condiciones: Array<SQL | undefined>): SQL | undefined {
@@ -155,7 +181,7 @@ rulesRouter.get('/rules', async (req, res) => {
   }
   if (!(await exigirDb(res))) return;
 
-  const { q, section, page, limit } = parsed.data;
+  const { q, section, page, limit, lang } = parsed.data;
   const where = combinar([
     filtroTexto(specialRules.searchText, q),
     section ? eq(specialRules.ruleType, section) : undefined,
@@ -170,7 +196,7 @@ rulesRouter.get('/rules', async (req, res) => {
       .select()
       .from(specialRules)
       .where(where)
-      .orderBy(...ordenar(specialRules.name, q))
+      .orderBy(...ordenar(NOMBRES.reglas, lang, q))
       .limit(limit)
       .offset((page - 1) * limit);
     res.json({ total: total?.n ?? 0, page, limit, rules: filas });
@@ -188,11 +214,24 @@ rulesRouter.get('/rules/:slug', async (req, res) => {
       .from(specialRules)
       .where(or(eq(specialRules.slug, req.params.slug), eq(specialRules.id, req.params.slug)))
       .limit(1);
-    if (filas.length === 0) {
+    const regla = filas[0];
+    if (!regla) {
       res.status(404).json({ error: 'Rule not found' });
       return;
     }
-    res.json(filas[0]);
+    // Con el slug solo, el cliente mostraba "Close Order" en una ficha en español.
+    const relacionadas =
+      regla.related.length > 0
+        ? await db
+            .select({
+              slug: specialRules.slug,
+              name: specialRules.name,
+              nameEs: specialRules.nameEs,
+            })
+            .from(specialRules)
+            .where(inArray(specialRules.slug, regla.related))
+        : [];
+    res.json({ ...regla, relatedRules: relacionadas });
   } catch (err) {
     log.error('Rule fetch failed', { error: (err as Error).message });
     res.status(500).json({ error: 'Failed to fetch rule' });
@@ -224,7 +263,7 @@ rulesRouter.get('/items', async (req, res) => {
   }
   if (!(await exigirDb(res))) return;
 
-  const { q, type, family, page, limit } = parsed.data;
+  const { q, type, family, page, limit, lang } = parsed.data;
   const where = combinar([
     filtroTexto(magicItems.searchText, q),
     type ? eq(magicItems.type, type) : undefined,
@@ -240,7 +279,7 @@ rulesRouter.get('/items', async (req, res) => {
       .select()
       .from(magicItems)
       .where(where)
-      .orderBy(...ordenar(magicItems.name, q))
+      .orderBy(...ordenar(NOMBRES.items, lang, q))
       .limit(limit)
       .offset((page - 1) * limit);
     res.json({ total: total?.n ?? 0, page, limit, items: filas });
@@ -327,7 +366,7 @@ rulesRouter.get('/units', async (req, res) => {
   }
   if (!(await exigirDb(res))) return;
 
-  const { q, army, association, category, page, limit } = parsed.data;
+  const { q, army, association, category, page, limit, lang } = parsed.data;
   const where = combinar([
     filtroTexto(units.searchText, q),
     army ? eq(units.army, army) : undefined,
@@ -341,7 +380,7 @@ rulesRouter.get('/units', async (req, res) => {
       .select()
       .from(units)
       .where(where)
-      .orderBy(...ordenar(units.name, q))
+      .orderBy(...ordenar(NOMBRES.unidades, lang, q))
       .limit(limit)
       .offset((page - 1) * limit);
     res.json({ total: total?.n ?? 0, page, limit, count: filas.length, units: await conEnlaces(filas) });
@@ -376,6 +415,7 @@ const BusquedaSchema = z.object({
   q: z.string().max(120).optional(),
   army: z.string().max(60).optional(),
   limit: z.coerce.number().int().min(1).max(50).default(10),
+  lang: IdiomaSchema,
 });
 
 /**
@@ -391,7 +431,7 @@ rulesRouter.get('/kb/search', async (req, res) => {
   }
   if (!(await exigirDb(res))) return;
 
-  const { q, army, limit } = parsed.data;
+  const { q, army, limit, lang } = parsed.data;
 
   try {
     const [unidades, reglas, items] = await Promise.all([
@@ -399,19 +439,19 @@ rulesRouter.get('/kb/search', async (req, res) => {
         .select()
         .from(units)
         .where(combinar([filtroTexto(units.searchText, q), army ? eq(units.army, army) : undefined]))
-        .orderBy(...ordenar(units.name, q))
+        .orderBy(...ordenar(NOMBRES.unidades, lang, q))
         .limit(limit),
       db
         .select()
         .from(specialRules)
         .where(filtroTexto(specialRules.searchText, q))
-        .orderBy(...ordenar(specialRules.name, q))
+        .orderBy(...ordenar(NOMBRES.reglas, lang, q))
         .limit(limit),
       db
         .select()
         .from(magicItems)
         .where(filtroTexto(magicItems.searchText, q))
-        .orderBy(...ordenar(magicItems.name, q))
+        .orderBy(...ordenar(NOMBRES.items, lang, q))
         .limit(limit),
     ]);
 
@@ -436,7 +476,7 @@ rulesRouter.get('/kb/search', async (req, res) => {
 rulesRouter.get('/kb/stats', async (_req, res) => {
   if (!(await exigirDb(res))) return;
   try {
-    const [[unidades], [reglas], [items], [reglasEs], [itemsEs]] = await Promise.all([
+    const [[unidades], [reglas], [items], [reglasEs], [itemsEs], [unidadesEs]] = await Promise.all([
       db.select({ n: sql<number>`count(*)::int` }).from(units),
       db.select({ n: sql<number>`count(*)::int` }).from(specialRules),
       db.select({ n: sql<number>`count(*)::int` }).from(magicItems),
@@ -448,6 +488,10 @@ rulesRouter.get('/kb/stats', async (_req, res) => {
         .select({ n: sql<number>`count(*)::int` })
         .from(magicItems)
         .where(sql`${magicItems.descriptionEs} is not null`),
+      db
+        .select({ n: sql<number>`count(*)::int` })
+        .from(units)
+        .where(sql`${units.es} is not null`),
     ]);
     res.json({
       units: unidades?.n ?? 0,
@@ -455,16 +499,8 @@ rulesRouter.get('/kb/stats', async (_req, res) => {
       items: items?.n ?? 0,
       /** Cuántas reglas tienen traducción: distingue "vacío" de "en inglés". */
       rulesTranslated: reglasEs?.n ?? 0,
-      /**
-       * Lo mismo para items.
-       *
-       * Sin este número, `/sobre` sólo podía decir "traducido" o "en inglés"
-       * mirando las reglas, y el estado real del corpus no es binario: las
-       * unidades no se traducen nunca —son statlines y nombres propios— y
-       * siempre quedan reglas sueltas sin traducir. Decir "el corpus está en
-       * español" a secas era falso justamente cuando el pipeline funcionaba.
-       */
       itemsTranslated: itemsEs?.n ?? 0,
+      unitsTranslated: unidadesEs?.n ?? 0,
     });
   } catch (err) {
     log.error('KB stats failed', { error: (err as Error).message });

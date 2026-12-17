@@ -128,7 +128,6 @@ unidades, bajados del sitio en la Ola 11. Búsqueda y paginado server-side, face
 por familia, ficha imprimible, cache en Dexie para leer sin señal.
 
 **Pendientes:**
-- Correr la traducción al español (el traductor está adaptado; el corpus hoy está en inglés).
 - Verificar la carga a Postgres (no hay Docker en la máquina del autor).
 
 **Decisión:** público pero con `noindex`, y el portal Astro retirado. Ver

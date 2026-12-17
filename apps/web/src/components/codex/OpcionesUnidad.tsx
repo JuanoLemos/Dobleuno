@@ -17,9 +17,9 @@ function leerOpciones(opciones: string): LineaDeOpcion[] {
     .filter((l) => l.trim())
     .map((l) => {
       const nivel = Math.floor((l.length - l.trimStart().length) / 2);
-      const m = /^(.*\S)\s*\(([^()]*\bpoints?\b[^()]*|free)\)\.?$/i.exec(l.trim());
+      const m = /^(.*\S)\s*\(([^()]*\b(?:points?|puntos?)\b[^()]*|free|gratis)\)\.?$/i.exec(l.trim());
       return m
-        ? { texto: m[1]!, costo: m[2]!.replace(/\bpoint(s?)\b/i, 'pt$1'), nivel }
+        ? { texto: m[1]!, costo: m[2]!.replace(/\b(?:point|punto)(s?)\b/i, 'pt$1'), nivel }
         : { texto: l.trim(), costo: null, nivel };
     });
 }

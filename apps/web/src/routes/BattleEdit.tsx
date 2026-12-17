@@ -13,9 +13,13 @@ import { Card } from '../components/ui/Card.js';
 import { battlesApi } from '../lib/battles-api.js';
 import { cronicasApi } from '../lib/cronicas-api.js';
 import { listsApi } from '../lib/lists-api.js';
-import { PHASE_LABELS, PHASE_DESCRIPTIONS, makeLog, nextPhase } from '../lib/battle-engine.js';
+import { descripcionDeFase, makeLog, nextPhase, nombreDeEscenario, nombreDeFase, nombreDeResultado } from '../lib/battle-engine.js';
 import { useUIStore } from '../lib/store.js';
 import type { BattleState, BattleUnit, GamePhase } from '@dobleuno/shared';
+import { mensajeDeError } from '../lib/errores.js';
+import { localeActual, tx } from '../lib/idioma.js';
+import { etiqueta } from '../lib/etiquetas.js';
+import { unitsApi } from '../lib/units-api.js';
 
 export function BattleEdit() {
   const { id } = useParams<{ id: string }>();
@@ -48,12 +52,13 @@ export function BattleEdit() {
     void (async () => {
       try {
         const res = await battlesApi.get(id);
+        const units = await unitsApi.conNombreVisible(res.data.units);
         if (!cancelled) {
-          setBattle(res.data);
+          setBattle({ ...res.data, units });
           setShowSetup(false);
         }
       } catch {
-        if (!cancelled) showToast('Error cargando batalla', 'error');
+        if (!cancelled) showToast(tx('No se pudo cargar la batalla.', 'Could not load the battle.'), 'error');
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -71,7 +76,7 @@ export function BattleEdit() {
       setShowSetup(false);
       navigate(`/batalla/${res.battle.id}`);
     } catch (err) {
-      showToast('Error: ' + (err as Error).message, 'error');
+      showToast(mensajeDeError(err), 'error');
     } finally {
       setSaving(false);
     }
@@ -90,9 +95,9 @@ export function BattleEdit() {
     setSaving(true);
     try {
       await battlesApi.update(target.id, target);
-      showToast('Batalla guardada', 'success');
+      showToast(tx('Batalla guardada', 'Battle saved'), 'success');
     } catch (err) {
-      showToast('Error: ' + (err as Error).message, 'error');
+      showToast(mensajeDeError(err), 'error');
     } finally {
       setSaving(false);
     }
@@ -107,7 +112,7 @@ export function BattleEdit() {
     };
   }, [battle]);
 
-  if (loading) return <p className="text-sm text-parchment-300">Cargando…</p>;
+  if (loading) return <p className="text-sm text-parchment-300">{tx('Cargando…', 'Loading…')}</p>;
 
   if (showSetup || !battle) {
     return <SetupPanel myLists={myLists} onStart={startBattle} saving={saving} />;
@@ -115,7 +120,7 @@ export function BattleEdit() {
 
   function changePhase(p: GamePhase): void {
     if (!battle) return;
-    const log = battle.phase !== p ? [makeLog(battle.turn, p, `Cambio a fase ${PHASE_LABELS[p]}`, 'system'), ...battle.log] : battle.log;
+    const log = battle.phase !== p ? [makeLog(battle.turn, p, tx(`Cambio a la fase de ${nombreDeFase(p)}`, `Moved to the ${nombreDeFase(p)} phase`), 'system'), ...battle.log] : battle.log;
     setBattle({ ...battle, phase: p, log });
   }
 
@@ -127,7 +132,7 @@ export function BattleEdit() {
       ...battle,
       phase: next,
       turn: newTurn,
-      log: [makeLog(newTurn, next, `Avance a ${PHASE_LABELS[next]} (turno ${newTurn + 1})`, 'system'), ...battle.log],
+      log: [makeLog(newTurn, next, tx(`Avance a ${nombreDeFase(next)} (turno ${newTurn + 1})`, `Advanced to ${nombreDeFase(next)} (turn ${newTurn + 1})`), 'system'), ...battle.log],
     });
   }
 
@@ -151,7 +156,7 @@ export function BattleEdit() {
       const cronica = existente ?? (await cronicasApi.create(battle.id, battle.name));
       navigate(`/cronicas/${cronica.id}`);
     } catch (err) {
-      showToast('Error: ' + (err as Error).message, 'error');
+      showToast(mensajeDeError(err), 'error');
     } finally {
       setAbriendoCronica(false);
     }
@@ -172,7 +177,7 @@ export function BattleEdit() {
       status: 'finished',
       winner,
       finishedAt: new Date().toISOString(),
-      log: [makeLog(battle.turn, battle.phase, `Batalla terminada. Ganador: ${winner}`, 'system'), ...battle.log],
+      log: [makeLog(battle.turn, battle.phase, `${tx('Batalla terminada', 'Battle finished')}: ${nombreDeResultado(winner)}`, 'system'), ...battle.log],
     };
     setBattle(finished);
     await saveBattle(finished);
@@ -183,17 +188,17 @@ export function BattleEdit() {
       <div className="flex items-center gap-2">
         <Link to="/batalla">
           <Button variant="ghost" size="sm">
-            <ArrowLeft size={16} /> Batallas
+            <ArrowLeft size={16} /> {tx('Batallas', 'Battles')}
           </Button>
         </Link>
         <div className="flex-1">
           <h1 className="font-serif text-lg leading-tight">{battle.name}</h1>
           <p className="text-xs text-parchment-300">
-            {battle.scenario} · {stats?.totalModels ?? 0} modelos en mesa
+            {nombreDeEscenario(battle.scenario)} · {stats?.totalModels ?? 0} {tx('miniaturas en mesa', 'models on the table')}
           </p>
         </div>
         <Button variant="primary" size="sm" onClick={() => void saveBattle()} loading={saving}>
-          <Save size={14} /> Guardar
+          <Save size={14} /> {tx('Guardar', 'Save')}
         </Button>
       </div>
 
@@ -201,30 +206,30 @@ export function BattleEdit() {
 
       <Card>
         <h3 className="mb-1 text-xs uppercase tracking-widest text-parchment-300">
-          {PHASE_LABELS[battle.phase]}
+          {nombreDeFase(battle.phase)}
         </h3>
-        <p className="text-sm text-parchment-200">{PHASE_DESCRIPTIONS[battle.phase]}</p>
+        <p className="text-sm text-parchment-200">{descripcionDeFase(battle.phase)}</p>
         <div className="mt-3 flex gap-2">
           <Button size="sm" variant="secondary" onClick={advancePhase}>
-            <Sparkles size={12} /> Siguiente fase
+            <Sparkles size={12} /> {tx('Siguiente fase', 'Next phase')}
           </Button>
         </div>
       </Card>
 
       <div className="grid grid-cols-2 gap-2 text-center text-xs">
         <Card>
-          <p className="text-parchment-300">Mis modelos</p>
+          <p className="text-parchment-300">{tx('Mis miniaturas', 'My models')}</p>
           <p className="font-serif text-2xl text-bronze-400">{stats?.playerModels ?? 0}</p>
         </Card>
         <Card>
-          <p className="text-parchment-300">Rival</p>
+          <p className="text-parchment-300">{tx('Rival', 'Opponent')}</p>
           <p className="font-serif text-2xl text-blood-400">{stats?.opponentModels ?? 0}</p>
         </Card>
       </div>
 
       <section className="space-y-2">
         <h2 className="text-xs uppercase tracking-widest text-parchment-300">
-          Mis unidades ({battle.units.filter((u) => u.faction === 'player').length})
+          {tx('Mis unidades (', 'My units (')}{battle.units.filter((u) => u.faction === 'player').length})
         </h2>
         {battle.units
           .filter((u) => u.faction === 'player')
@@ -235,7 +240,7 @@ export function BattleEdit() {
 
       <section className="space-y-2">
         <h2 className="text-xs uppercase tracking-widest text-parchment-300">
-          Unidades rivales ({battle.units.filter((u) => u.faction === 'opponent').length})
+          {tx('Unidades rivales (', 'Opposing units (')}{battle.units.filter((u) => u.faction === 'opponent').length})
         </h2>
         {battle.units
           .filter((u) => u.faction === 'opponent')
@@ -247,17 +252,17 @@ export function BattleEdit() {
       {battle.status !== 'finished' && (
         <Card>
           <h3 className="mb-2 text-xs uppercase tracking-widest text-parchment-300">
-            Terminar batalla
+            {tx('Terminar batalla', 'Finish battle')}
           </h3>
           <div className="grid grid-cols-3 gap-2">
             <Button size="sm" variant="primary" onClick={() => void endBattle('player')}>
-              <Trophy size={12} /> Victoria
+              <Trophy size={12} /> {tx('Victoria', 'Victory')}
             </Button>
             <Button size="sm" variant="secondary" onClick={() => void endBattle('draw')}>
-              <Swords size={12} /> Empate
+              <Swords size={12} /> {tx('Empate', 'Draw')}
             </Button>
             <Button size="sm" variant="danger" onClick={() => void endBattle('opponent')}>
-              Derrota
+              {tx('Derrota', 'Defeat')}
             </Button>
           </div>
         </Card>
@@ -266,19 +271,19 @@ export function BattleEdit() {
       {battle.status === 'finished' && (
         <Card>
           <h3 className="mb-1 text-xs uppercase tracking-widest text-bronze-400">
-            Resultado
+            {tx('Resultado', 'Result')}
           </h3>
           <p className="font-serif text-2xl">
-            {battle.winner === 'player' ? 'Victoria' : battle.winner === 'opponent' ? 'Derrota' : 'Empate'}
+            {nombreDeResultado(battle.winner)}
           </p>
           {battle.finishedAt && (
             <p className="mt-1 text-xs text-parchment-300">
-              {new Date(battle.finishedAt).toLocaleString()}
+              {new Date(battle.finishedAt).toLocaleString(localeActual())}
             </p>
           )}
           <div className="mt-3">
             <Button variant="secondary" size="sm" onClick={() => void irACronica()} loading={abriendoCronica}>
-              <Sparkles size={12} /> Crónica de la partida
+              <Sparkles size={12} /> {tx('Crónica de la partida', 'Chronicle of the game')}
             </Button>
           </div>
         </Card>
@@ -294,7 +299,7 @@ interface SetupPanelProps {
 }
 
 function SetupPanel({ myLists, onStart, saving }: SetupPanelProps) {
-  const [name, setName] = useState('Nueva batalla');
+  const [name, setName] = useState(tx('Nueva batalla', 'New battle'));
   const [listId, setListId] = useState(myLists[0]?.id ?? '');
   const [opponent, setOpponent] = useState('');
 
@@ -306,15 +311,15 @@ function SetupPanel({ myLists, onStart, saving }: SetupPanelProps) {
     <div className="flex flex-col gap-3 animate-fade-in">
       <Link to="/batalla">
         <Button variant="ghost" size="sm">
-          <ArrowLeft size={16} /> Batallas
+          <ArrowLeft size={16} /> {tx('Batallas', 'Battles')}
         </Button>
       </Link>
-      <h1 className="font-serif text-2xl">Nueva batalla</h1>
+      <h1 className="font-serif text-2xl">{tx('Nueva batalla', 'New battle')}</h1>
 
       <Card>
         <div className="space-y-3">
           <div>
-            <label className="mb-1 block text-xs uppercase text-parchment-300">Nombre</label>
+            <label className="mb-1 block text-xs uppercase text-parchment-300">{tx('Nombre', 'Name')}</label>
             <input
               type="text"
               value={name}
@@ -323,10 +328,10 @@ function SetupPanel({ myLists, onStart, saving }: SetupPanelProps) {
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs uppercase text-parchment-300">Mi ejército</label>
+            <label className="mb-1 block text-xs uppercase text-parchment-300">{tx('Mi ejército', 'My army')}</label>
             {myLists.length === 0 ? (
               <p className="text-sm text-blood-300">
-                No tenés listas. <Link to="/listas/nueva" className="underline">Creá una</Link> primero.
+                {tx('No tenés listas.', 'You have no lists.')} <Link to="/listas/nueva" className="underline">{tx('Creá una', 'Create one')}</Link> {tx('primero.', 'first.')}
               </p>
             ) : (
               <select
@@ -336,7 +341,7 @@ function SetupPanel({ myLists, onStart, saving }: SetupPanelProps) {
               >
                 {myLists.map((l) => (
                   <option key={l.id} value={l.id}>
-                    {l.name} ({l.faction})
+                    {l.name} ({etiqueta(l.faction)})
                   </option>
                 ))}
               </select>
@@ -344,13 +349,13 @@ function SetupPanel({ myLists, onStart, saving }: SetupPanelProps) {
           </div>
           <div>
             <label className="mb-1 block text-xs uppercase text-parchment-300">
-              Ejército rival (resumen)
+              {tx('Ejército rival (resumen)', 'Opposing army (summary)')}
             </label>
             <input
               type="text"
               value={opponent}
               onChange={(e) => setOpponent(e.target.value)}
-              placeholder="ej: Bretonnia Knights + Trebuchet"
+              placeholder={tx('Ej: caballeros de Bretonia y un trabuquete', 'E.g. Bretonnian knights and a trebuchet')}
               className="h-11 w-full rounded-xl border border-forge-3 bg-forge-2 px-3 text-parchment-50 focus:border-blood-500 focus:outline-none"
             />
           </div>
@@ -364,7 +369,7 @@ function SetupPanel({ myLists, onStart, saving }: SetupPanelProps) {
             loading={saving}
             onClick={() => onStart({ name, playerListId: listId, opponentArmySummary: opponent })}
           >
-            <Swords size={16} /> Empezar batalla
+            <Swords size={16} /> {tx('Empezar batalla', 'Start battle')}
           </Button>
         </div>
       </Card>

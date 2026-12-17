@@ -117,7 +117,7 @@ pregunta ─┬→ selector: DeepSeek elige hasta 5 reglas de la lista de nombre
 | Local DB | Dexie 4 | IndexedDB con schema y queries |
 | Forms | React Hook Form + Zod | Estándar, type-safe |
 | PWA | vite-plugin-pwa + Workbox | Service worker, precaching, manifest |
-| i18n | react-intl | es-AR por default, en fallback |
+| i18n | react-intl + `tx(es, en)` | es-AR por default; `lib/idioma.ts` guarda la elección. `tx()` se llama al renderizar, nunca al cargar un módulo |
 | HTTP | fetch + wrapper fino | Sin axios, simple |
 | Testing | Vitest + Testing Library | Mismo ecosistema Vite |
 

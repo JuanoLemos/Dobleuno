@@ -10,13 +10,15 @@ import { Link, useParams } from 'react-router-dom';
 
 import { CodexLayout } from '../components/codex/CodexLayout.js';
 import { FichaCodex } from '../components/codex/FichaCodex.js';
-import { tituloDeLista } from '../lib/codex-titulos.js';
 import {
   obtenerItem,
   nombreVisible,
+  textoOriginal,
   textoVisible,
   type CodexItem as Item,
 } from '../lib/codex-api.js';
+import { etiqueta } from '../lib/etiquetas.js';
+import { tx } from '../lib/idioma.js';
 
 /** La meta description: una línea, sin saltos, cortada en seco. */
 function resumen(texto: string): string {
@@ -45,19 +47,19 @@ export function CodexItem() {
 
   if (cargando) {
     return (
-      <CodexLayout titulo="Item mágico" descripcion="Un item mágico de Warhammer: The Old World.">
-        <div className="codex-narrow py-12 text-sm codex-muted">Cargando…</div>
+      <CodexLayout titulo={tx('Objeto mágico', 'Magic item')} descripcion={tx('Un objeto mágico de Warhammer: The Old World.', 'A magic item from Warhammer: The Old World.')}>
+        <div className="codex-narrow py-12 text-sm codex-muted">{tx('Cargando…', 'Loading…')}</div>
       </CodexLayout>
     );
   }
 
   if (!item) {
     return (
-      <CodexLayout titulo="Item no encontrado" descripcion="Ese item no está en el Codex.">
+      <CodexLayout titulo={tx('Objeto no encontrado', 'Item not found')} descripcion={tx('Ese objeto no está en el Codex.', 'That item is not in the Codex.')}>
         <div className="codex-narrow py-12">
-          <h1 className="font-serif text-3xl">Ese item no está en el Codex.</h1>
+          <h1 className="font-serif text-3xl">{tx('Ese objeto no está en el Codex.', 'That item is not in the Codex.')}</h1>
           <Link to="/items" className="codex-cta-ghost mt-6 inline-block">
-            Ver todos los items
+            {tx('Ver todos los objetos', 'See all items')}
           </Link>
         </div>
       </CodexLayout>
@@ -70,29 +72,28 @@ export function CodexItem() {
     <CodexLayout titulo={nombre} descripcion={resumen(textoVisible(item))}>
       <FichaCodex
         volverA="/items"
-        volverLabel="Todos los items"
-        seccion="Item mágico"
+        volverLabel={tx('Todos los objetos', 'All items')}
+        seccion={tx('Objeto mágico', 'Magic item')}
         nombre={nombre}
-        original={nombre !== item.name ? item.name : null}
         tags={
           <>
-            {item.type && <span className="codex-tag codex-tag-accent">{item.type}</span>}
+            {item.type && <span className="codex-tag codex-tag-accent">{etiqueta(item.type)}</span>}
             {item.cost > 0 && (
               <span className="font-mono text-sm codex-accent">{item.cost} pts</span>
             )}
           </>
         }
         cuerpo={textoVisible(item)}
-        textoOriginal={item.descriptionEs ? item.description : null}
+        original={textoOriginal(item) ? { nombre: item.name, texto: item.description } : null}
         fuente={{ page: item.sourcePage, url: item.sourceUrl }}
       >
         {item.itemTypes.length > 0 && (
           <section className="codex-no-print mb-8">
-            <p className="codex-label mb-2">Disponible en las listas de</p>
+            <p className="codex-label mb-2">{tx('Disponible en las listas de', 'Available to the lists of')}</p>
             <div className="flex flex-wrap gap-2">
               {item.itemTypes.map((t) => (
                 <Link key={t} to={`/items?fam=${encodeURIComponent(t)}`} className="codex-tag">
-                  {tituloDeLista(t)}
+                  {etiqueta(t)}
                 </Link>
               ))}
             </div>

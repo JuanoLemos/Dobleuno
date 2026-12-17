@@ -1,4 +1,6 @@
 import { Outlet } from 'react-router-dom';
+import { SelectorDeIdioma } from '../components/SelectorDeIdioma.js';
+import { tx } from '../lib/idioma.js';
 
 /**
  * Layout para login/register. Hero a pantalla completa con la escena de batalla
@@ -8,6 +10,7 @@ export function AuthLayout() {
   return (
     <div className="auth-bg relative flex min-h-[100dvh] flex-col items-center justify-center px-6 py-12 text-parchment-50">
       <div className="auth-overlay absolute inset-0" aria-hidden="true" />
+      <SelectorDeIdioma className="absolute right-4 top-3 z-20 px-2" />
       <div className="relative z-10 w-full max-w-sm">
         <div className="mb-8 flex flex-col items-center gap-3">
           <img
@@ -20,7 +23,7 @@ export function AuthLayout() {
             decoding="sync"
           />
           <h1 className="font-serif text-3xl">Dobleuno</h1>
-          <p className="text-sm text-parchment-300">El compañero de mesa para TOW</p>
+          <p className="text-sm text-parchment-300">{tx('El compañero de mesa para The Old World', 'The tabletop companion for The Old World')}</p>
         </div>
         <Outlet />
       </div>

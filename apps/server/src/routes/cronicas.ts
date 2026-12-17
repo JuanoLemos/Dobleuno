@@ -35,6 +35,7 @@ import {
 } from '../lib/uploads.js';
 import { generarCronica, motivoSinContexto } from '../lib/story-gen.js';
 import { log } from '../lib/logger.js';
+import { IdiomaSchema } from '../lib/texto.js';
 import type { Cronica, CronicaFoto } from '@dobleuno/shared';
 import type { CronicaRow, CronicaFotoRow } from '../db/schema/cronicas.js';
 
@@ -69,6 +70,7 @@ const GenerarSchema = z.object({
   tono: z.enum(['cronista', 'epico', 'sobrio']).optional(),
   /** Preferencia de estilo en texto libre. Se capa acá y otra vez en el prompt. */
   promptUsuario: z.string().max(500).nullable().optional(),
+  lang: IdiomaSchema,
 });
 
 /** Tope de regeneraciones por crónica. */
@@ -446,6 +448,7 @@ cronicasRouter.post('/:id/generar', requireAuth, async (req, res) => {
       battle: batalla.data,
       tono,
       promptUsuario: parsed.data.promptUsuario ?? cronica.promptUsuario,
+      lang: parsed.data.lang,
     });
 
     const [row] = await db

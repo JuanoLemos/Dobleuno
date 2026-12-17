@@ -3,8 +3,9 @@
  */
 import { Minus, Plus, Trash2, Heart, Sword } from 'lucide-react';
 import type { BattleUnit } from '@dobleuno/shared';
-import { STATUS_LABELS } from '../../lib/battle-engine.js';
+import { nombreDeEstado } from '../../lib/battle-engine.js';
 import { cn } from '../../lib/cn.js';
+import { tx } from '../../lib/idioma.js';
 
 interface UnitStateCardProps {
   unit: BattleUnit;
@@ -30,13 +31,13 @@ export function UnitStateCard({ unit, onUpdate, onRemove }: UnitStateCardProps) 
         <div className="flex-1">
           <p className="font-serif text-base text-parchment-50">{unit.name}</p>
           <p className="text-xs text-parchment-300">
-            {unit.faction === 'player' ? '🎖️' : '⚔️'} {unit.status && STATUS_LABELS[unit.status]}
+            {unit.faction === 'player' ? '🎖️' : '⚔️'} {unit.status && nombreDeEstado(unit.status)}
           </p>
         </div>
         <button
           onClick={onRemove}
           className="touch-target flex items-center justify-center rounded-full p-2 text-blood-400 hover:bg-forge-2"
-          aria-label="Eliminar"
+          aria-label={tx('Eliminar', 'Delete')}
         >
           <Trash2 size={16} />
         </button>
@@ -62,14 +63,14 @@ export function UnitStateCard({ unit, onUpdate, onRemove }: UnitStateCardProps) 
           disabled={unit.modelsCurrent >= unit.modelsStart}
           className="flex-1 touch-target rounded-lg bg-forge-2 py-1.5 text-xs hover:bg-bronze-700/30 disabled:opacity-30"
         >
-          <Plus size={12} className="inline" /> Sumar
+          <Plus size={12} className="inline" /> {tx('Sumar', 'Add')}
         </button>
         <button
           onClick={takeDamage}
           disabled={unit.modelsCurrent === 0}
           className="flex-1 touch-target rounded-lg bg-forge-2 py-1.5 text-xs hover:bg-blood-500/30 disabled:opacity-30"
         >
-          <Minus size={12} className="inline" /> Herir
+          <Minus size={12} className="inline" /> {tx('Herir', 'Remove')}
         </button>
       </div>
 
@@ -88,7 +89,7 @@ export function UnitStateCard({ unit, onUpdate, onRemove }: UnitStateCardProps) 
 
       {unit.status === 'fleeing' && (
         <p className="mt-2 flex items-center gap-1 text-xs text-blood-300">
-          <Sword size={12} /> huyendo
+          <Sword size={12} /> {tx('huyendo', 'fleeing')}
         </p>
       )}
     </div>

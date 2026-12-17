@@ -8,18 +8,17 @@
 import { type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Printer } from 'lucide-react';
+import { tx } from '../../lib/idioma.js';
 
 interface FichaCodexProps {
   volverA: string;
   volverLabel: string;
   seccion: string;
   nombre: string;
-  /** El nombre en inglés, si difiere del visible. */
-  original: string | null;
   tags: ReactNode;
   cuerpo: string;
-  /** El texto original en inglés, si la ficha se está mostrando traducida. */
-  textoOriginal: string | null;
+  /** El original en inglés, si la ficha se está mostrando traducida. */
+  original: { nombre: string; texto: string } | null;
   /** `page` es el número de página del reglamento impreso, no una URL. */
   fuente: { page: string; url: string };
   children?: ReactNode;
@@ -30,10 +29,9 @@ export function FichaCodex({
   volverLabel,
   seccion,
   nombre,
-  original,
   tags,
   cuerpo,
-  textoOriginal,
+  original,
   fuente,
   children,
 }: FichaCodexProps) {
@@ -49,7 +47,6 @@ export function FichaCodex({
           <span className="codex-label">§ {seccion}</span>
         </div>
         <h1 className="font-serif text-3xl leading-tight md:text-5xl">{nombre}</h1>
-        {original && <p className="mt-2 text-sm italic codex-muted">{original}</p>}
         <hr className="codex-divider-accent mt-4" />
       </header>
 
@@ -61,23 +58,24 @@ export function FichaCodex({
 
       {children}
 
-      {textoOriginal && (
+      {original && (
         <details className="codex-no-print mb-8">
           <summary className="cursor-pointer text-sm codex-muted">
-            Ver texto original (inglés)
+            {tx('Ver el original en inglés', 'See the English original')}
           </summary>
           <p
             className="mt-3 whitespace-pre-line border-l-2 pl-4 text-sm italic leading-relaxed codex-muted"
             style={{ borderColor: 'var(--codex-line)' }}
           >
-            {textoOriginal}
+            <strong className="mb-2 block">{original.nombre}</strong>
+            {original.texto}
           </p>
         </details>
       )}
 
       <footer className="codex-no-print flex flex-wrap items-center justify-between gap-3 pt-4 text-xs codex-muted">
         <p>
-          <span className="codex-label">Fuente</span> ·{' '}
+          <span className="codex-label">{tx('Fuente', 'Source')}</span> ·{' '}
           {fuente.url ? (
             <a href={fuente.url} rel="noopener noreferrer" target="_blank">
               tow.whfb.app
@@ -85,11 +83,16 @@ export function FichaCodex({
           ) : (
             'tow.whfb.app'
           )}
-          {fuente.page && <span className="font-mono"> · pág. {fuente.page}</span>}
+          {fuente.page && (
+            <span className="font-mono">
+              {' '}
+              · {tx('pág.', 'p.')} {fuente.page}
+            </span>
+          )}
         </p>
         <button type="button" className="codex-cta-ghost" onClick={() => window.print()}>
           <Printer size={12} className="mr-1 inline" />
-          Imprimir
+          {tx('Imprimir', 'Print')}
         </button>
       </footer>
 
@@ -97,7 +100,8 @@ export function FichaCodex({
       <div className="codex-print-only mb-4 border-b-2 border-black pb-2">
         <p className="font-serif text-2xl">Dobleuno · {nombre}</p>
         <p className="text-xs">
-          Fuente: tow.whfb.app{fuente.page && ` · pág. ${fuente.page}`}
+          {tx('Fuente', 'Source')}: tow.whfb.app
+          {fuente.page && ` · ${tx('pág.', 'p.')} ${fuente.page}`}
         </p>
       </div>
     </article>

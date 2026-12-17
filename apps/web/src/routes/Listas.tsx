@@ -10,6 +10,10 @@ import { Button } from '../components/ui/Button.js';
 import { Card } from '../components/ui/Card.js';
 import { listsApi } from '../lib/lists-api.js';
 import { useUIStore } from '../lib/store.js';
+import { mensajeDeError } from '../lib/errores.js';
+import { etiqueta } from '../lib/etiquetas.js';
+import { localeActual } from '../lib/idioma.js';
+import { tx } from '../lib/idioma.js';
 
 interface ListRow {
   id: string;
@@ -43,13 +47,13 @@ export function Listas() {
   }, []);
 
   async function remove(id: string): Promise<void> {
-    if (!window.confirm('¿Eliminar lista?')) return;
+    if (!window.confirm(tx('¿Eliminar lista?', 'Delete list?'))) return;
     try {
       await listsApi.remove(id);
       setLists((prev) => prev.filter((l) => l.id !== id));
-      showToast('Lista eliminada', 'success');
+      showToast(tx('Lista eliminada', 'List deleted'), 'success');
     } catch (err) {
-      showToast('Error: ' + (err as Error).message, 'error');
+      showToast(mensajeDeError(err), 'error');
     }
   }
 
@@ -68,7 +72,7 @@ export function Listas() {
       </header>
 
       {loading ? (
-        <p className="text-sm text-parchment-300">Cargando…</p>
+        <p className="text-sm text-parchment-300">{tx('Cargando…', 'Loading…')}</p>
       ) : lists.length === 0 ? (
         <Card>
           <div className="flex flex-col items-center gap-3 py-8 text-center">
@@ -95,13 +99,13 @@ export function Listas() {
                   <Link to={`/listas/${l.id}`} className="flex-1">
                     <p className="font-serif text-lg text-parchment-50">{l.name}</p>
                     <p className="text-xs text-parchment-300">
-                      {l.faction} · {l.totalPoints} pts · {new Date(l.updatedAt).toLocaleDateString()}
+                      {etiqueta(l.faction)} · {l.totalPoints} pts · {new Date(l.updatedAt).toLocaleDateString(localeActual())}
                     </p>
                   </Link>
                   <button
                     onClick={() => remove(l.id)}
                     className="touch-target flex items-center justify-center rounded-full p-2 text-blood-400 hover:bg-forge-2"
-                    aria-label="Eliminar"
+                    aria-label={tx('Eliminar', 'Delete')}
                   >
                     <Trash2 size={16} />
                   </button>

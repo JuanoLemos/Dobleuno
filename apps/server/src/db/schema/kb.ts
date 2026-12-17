@@ -24,6 +24,24 @@ export const ingestStatusEnum = pgEnum('ingest_status', ['pending', 'running', '
 
 // ─── Units ────────────────────────────────────────────────────────────────
 
+/**
+ * Los textos de una unidad en español. Los números no están: son los mismos.
+ * `rules` va de nombre inglés a nombre español, con el parámetro incluido
+ * ('Regeneration (5+)'), que es como lo escribe la ficha.
+ */
+export interface UnidadEnEspanol {
+  name: string;
+  nameSingular: string;
+  /** Uno por fila de `profile`, en el mismo orden. */
+  profileNames: string[];
+  rules: Record<string, string>;
+  equipment: string;
+  options: string;
+  baseSize: string;
+  unitSize: string;
+  costOverride: string;
+}
+
 export const units = pgTable(
   'units',
   {
@@ -55,6 +73,8 @@ export const units = pgTable(
     equipment: text('equipment').notNull().default(''),
     specialRules: text('special_rules').notNull().default(''),
     options: text('options').notNull().default(''),
+    /** Los textos en español. null = todavía no se tradujo. */
+    es: jsonb('es').$type<UnidadEnEspanol>(),
     sourcePage: text('source_page').notNull(),
     sourceUrl: text('source_url').notNull().default(''),
     lastVerified: timestamp('last_verified').notNull().defaultNow(),
@@ -199,8 +219,13 @@ export const kbChunks = pgTable(
     id: text('id').primaryKey(), // ej: 'chunk-empire-greatswords-rules'
     source: chunkSourceEnum('source').notNull(),
     ref: text('ref').notNull(), // FK lógico: unit.ref, rule.id, item.id, etc.
+    /** Nombre oficial en inglés: es el que usa el selector de reglas. */
     title: text('title').notNull(),
+    titleEs: text('title_es'),
+    /** El cuerpo en español si está traducido. Es lo que indexa `tsv`. */
     text: text('text').notNull(),
+    /** El cuerpo en inglés, para contestar en ese idioma. null = es `text`. */
+    textEn: text('text_en'),
     faction: text('faction'), // 'empire' | 'bretonnia' | null = genérico
     embedding: text('embedding').notNull(), // JSON-serialized number[] (384 dims)
     // Postgres pgvector column se agrega via migration SQL custom (no Drizzle nativo)

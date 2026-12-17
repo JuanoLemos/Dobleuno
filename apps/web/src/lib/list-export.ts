@@ -5,16 +5,9 @@
  */
 
 import type { List } from '@dobleuno/shared';
+import { etiqueta } from './etiquetas.js';
 
 export type ExportFormat = 'json' | 'text';
-
-const CATEGORY_LABELS: Record<string, string> = {
-  lord: 'Lord',
-  hero: 'Hero',
-  core: 'Core',
-  special: 'Special',
-  rare: 'Rare',
-};
 
 export function exportList(list: List, format: ExportFormat): string {
   switch (format) {
@@ -28,7 +21,7 @@ export function exportList(list: List, format: ExportFormat): string {
 function exportAsText(list: List): string {
   const lines: string[] = [];
   lines.push(`# ${list.name}`);
-  lines.push(`# ${list.faction} · ${list.totalPoints} pts`);
+  lines.push(`# ${etiqueta(list.faction)} · ${list.totalPoints} pts`);
   lines.push('');
   const byCategory: Record<string, typeof list.units> = {
     lord: [],
@@ -42,7 +35,7 @@ function exportAsText(list: List): string {
   }
   for (const [cat, units] of Object.entries(byCategory)) {
     if (units.length === 0) continue;
-    lines.push(`## ${CATEGORY_LABELS[cat] ?? cat}`);
+    lines.push(`## ${etiqueta(cat)}`);
     for (const u of units) {
       const optText = u.options.map((o) => `${o.name} (+${o.points})`).join(', ');
       const itemsText = u.magicItems.length ? ` [${u.magicItems.join(', ')}]` : '';

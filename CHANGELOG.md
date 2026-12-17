@@ -7,7 +7,21 @@ Cada versión lista los cambios técnicos. Donde existe, se anida abajo la **bit
 
 ## [Unreleased]
 
-_Nada sin versionar todavía._
+### Added
+- **Idioma de la app: español o inglés.** El selector está en el encabezado de todas las pantallas,
+  se recuerda en el dispositivo y cambia todo: interfaz, contenido del Codex, siglas del perfil,
+  orden alfabético, respuestas del oráculo y crónicas. La API acepta `lang=es|en`.
+- **Las 577 unidades en español**: nombre, perfiles, reglas, equipo y opciones. Migración `0008`.
+- Glosario único (`scripts/glosario.ts`) para que cada término se llame igual en todas las fichas, y
+  `--sin-llm` en `translate-tow.ts` para traducir sólo con lo que ya está en la caché.
+- La búsqueda encuentra en los dos idiomas y sin acentos, también en el oráculo.
+
+### Fixed
+- **Mesas quedaba en blanco**: el cliente de mesas y reservas pedía las direcciones sin `/api`.
+- **Sólo se podía guardar una lista nueva**: todas se creaban con el id `new`, y la segunda chocaba.
+- **Reabrir una lista guardada la mostraba vacía**: el cliente leía la respuesta con otra forma.
+- El oráculo no reconocía por su nombre a las reglas con parámetro, como "Impactos por Carga (X)".
+- Los errores del server se mostraban con el código interno en inglés.
 
 ---
 

@@ -52,7 +52,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
-/** Los archivos del corpus que tienen `nameEs` / `textEs`. `units.json` no se traduce. */
+/** Los archivos del corpus que tienen `nameEs` / `textEs`. Las unidades van por cadenas. */
 const ARCHIVOS = ['rules.json', 'magic-items.json'] as const;
 
 export interface EntradaTraducida {

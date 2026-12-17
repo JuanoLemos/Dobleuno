@@ -7,6 +7,8 @@ import { Sparkles, Loader2 } from 'lucide-react';
 import { Card } from '../ui/Card.js';
 import { Button } from '../ui/Button.js';
 import { askApi, type AskResponse } from '../../lib/ask-api.js';
+import { mensajeDeError } from '../../lib/errores.js';
+import { tx } from '../../lib/idioma.js';
 
 interface AskBoxProps {
   faction?: 'empire' | 'bretonnia';
@@ -31,7 +33,7 @@ export function AskBox({ faction, placeholder, onResult, header }: AskBoxProps) 
       const res = await askApi.question({ question: q, faction });
       onResult?.(res, q);
     } catch (err) {
-      setError((err as Error).message);
+      setError(mensajeDeError(err));
     } finally {
       setLoading(false);
     }
@@ -44,14 +46,14 @@ export function AskBox({ faction, placeholder, onResult, header }: AskBoxProps) 
         <textarea
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
-          placeholder={placeholder ?? 'Preguntá algo sobre las reglas…'}
+          placeholder={placeholder ?? tx('Preguntá algo sobre las reglas…', 'Ask something about the rules…')}
           rows={2}
           className="w-full rounded-xl border border-forge-3 bg-forge-1 px-3 py-2 text-sm text-parchment-50 placeholder:text-parchment-300/50 focus:border-blood-500 focus:outline-none"
-          aria-label="Pregunta al oracle"
+          aria-label={tx('Pregunta al oráculo', 'Question for the oracle')}
         />
         <div className="flex items-center justify-between gap-2">
           <p className="text-[10px] text-parchment-300/70">
-            Las respuestas citan las fuentes de la base de conocimiento.
+            {tx('Las respuestas citan las fichas del Codex.', 'Answers cite the Codex entries.')}
           </p>
           <Button
             type="submit"
@@ -61,7 +63,7 @@ export function AskBox({ faction, placeholder, onResult, header }: AskBoxProps) 
             loading={loading}
           >
             {loading ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
-            Preguntar
+            {tx('Preguntar', 'Ask')}
           </Button>
         </div>
         {error && <p className="text-xs text-blood-400">Error: {error}</p>}

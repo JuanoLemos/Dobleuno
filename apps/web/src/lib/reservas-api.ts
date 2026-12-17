@@ -52,14 +52,14 @@ export const reservasApi = {
   /** Jugadores anotados (sin emails). Público. */
   async list(sesionId: string): Promise<ReservaPublica[]> {
     const data = await api<{ count: number; reservas: ReservaPublica[] }>(
-      `/sesiones/${sesionId}/reservas`,
+      `/api/sesiones/${sesionId}/reservas`,
     );
     return data.reservas;
   },
 
   /** Reservar plaza (auth). Devuelve 409 si ya hay reserva o mesa llena. */
   async create(sesionId: string, payload: NewReserva = {}): Promise<Reserva> {
-    return api<Reserva>(`/sesiones/${sesionId}/reservar`, {
+    return api<Reserva>(`/api/sesiones/${sesionId}/reservar`, {
       method: 'POST',
       body: payload,
     });
@@ -67,14 +67,14 @@ export const reservasApi = {
 
   /** Cancelar reserva propia (admin puede cancelar cualquiera). */
   async cancel(sesionId: string, reservaId: string): Promise<void> {
-    await api<void>(`/sesiones/${sesionId}/reservar/${reservaId}`, {
+    await api<void>(`/api/sesiones/${sesionId}/reservar/${reservaId}`, {
       method: 'DELETE',
     });
   },
 
   /** Mis sesiones futuras con reserva (auth). */
   async misReservas(): Promise<MiReserva[]> {
-    const data = await api<{ count: number; reservas: MiReserva[] }>('/mis-reservas');
+    const data = await api<{ count: number; reservas: MiReserva[] }>('/api/mis-reservas');
     return data.reservas;
   },
 };

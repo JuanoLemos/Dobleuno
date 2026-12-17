@@ -5,6 +5,7 @@
 import { ScrollText, BookOpen, Sword, Package, HelpCircle, Map } from 'lucide-react';
 import type { Citation } from '@dobleuno/shared';
 import { Card } from '../ui/Card.js';
+import { tx } from '../../lib/idioma.js';
 
 interface CitationListProps {
   citations: Citation[];
@@ -18,13 +19,15 @@ const SOURCE_ICONS = {
   faq: HelpCircle,
 } as const;
 
-const SOURCE_LABELS = {
-  unit: 'Unidad',
-  rule: 'Regla',
-  item: 'Item',
-  scenario: 'Escenario',
-  faq: 'FAQ',
-} as const;
+function etiquetaDeFuente(source: Citation['source']): string {
+  return {
+    unit: tx('Unidad', 'Unit'),
+    rule: tx('Regla', 'Rule'),
+    item: tx('Objeto', 'Item'),
+    scenario: tx('Escenario', 'Scenario'),
+    faq: tx('Pregunta frecuente', 'FAQ'),
+  }[source];
+}
 
 export function CitationList({ citations }: CitationListProps) {
   if (citations.length === 0) {
@@ -34,12 +37,12 @@ export function CitationList({ citations }: CitationListProps) {
   return (
     <div className="space-y-2">
       <h3 className="flex items-center gap-1.5 text-xs uppercase tracking-widest text-parchment-300">
-        <ScrollText size={12} /> Citas ({citations.length})
+        <ScrollText size={12} /> {tx('Citas', 'Citations')} ({citations.length})
       </h3>
       <ul className="space-y-2">
         {citations.map((c, i) => {
           const Icon = SOURCE_ICONS[c.source];
-          const label = SOURCE_LABELS[c.source];
+          const label = etiquetaDeFuente(c.source);
           return (
             <li key={`${c.ref}-${i}`}>
               <Card>

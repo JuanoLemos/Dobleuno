@@ -6,6 +6,8 @@ import { Card } from '../ui/Card.js';
 import { mesasApi, sesionesApi, type Mesa, type Sesion, type NewSesion, type NewMesa, type UpdateMesa, type UpdateSesion } from '../../lib/mesas-api.js';
 import { useUIStore } from '../../lib/store.js';
 import { cn } from '../../lib/cn.js';
+import { mensajeDeError } from '../../lib/errores.js';
+import { localeActual, tx } from '../../lib/idioma.js';
 
 interface MesasAdminProps {
   mesas: Mesa[];
@@ -34,24 +36,24 @@ export function MesasAdmin({ mesas, sesiones, onClose, onChanged }: MesasAdminPr
   const showToast = useUIStore((s) => s.showToast);
 
   async function handleDeleteSesion(id: string): Promise<void> {
-    if (!window.confirm('¿Borrar esta sesión? Se perderán las reservas asociadas.')) return;
+    if (!window.confirm(tx('¿Borrar esta sesión? Se perderán las reservas asociadas.', 'Delete this session? Its bookings will be lost.'))) return;
     try {
       await sesionesApi.remove(id);
-      showToast('Sesión eliminada', 'success');
+      showToast(tx('Sesión eliminada', 'Session deleted'), 'success');
       onChanged();
     } catch (err) {
-      showToast('Error: ' + (err as Error).message, 'error');
+      showToast(mensajeDeError(err), 'error');
     }
   }
 
   async function handleDeleteMesa(id: string): Promise<void> {
-    if (!window.confirm('¿Desactivar esta mesa? No se podrán crear nuevas sesiones.')) return;
+    if (!window.confirm(tx('¿Desactivar esta mesa? No se podrán crear nuevas sesiones.', 'Disable this table? No new sessions can be created on it.'))) return;
     try {
       await mesasApi.remove(id);
-      showToast('Mesa desactivada', 'success');
+      showToast(tx('Mesa desactivada', 'Table disabled'), 'success');
       onChanged();
     } catch (err) {
-      showToast('Error: ' + (err as Error).message, 'error');
+      showToast(mensajeDeError(err), 'error');
     }
   }
 
@@ -71,12 +73,12 @@ export function MesasAdmin({ mesas, sesiones, onClose, onChanged }: MesasAdminPr
       >
         {/* Header */}
         <header className="flex items-center justify-between border-b border-forge-3 px-4 py-3">
-          <h2 className="font-serif text-xl text-parchment-50">Admin · Mesas</h2>
+          <h2 className="font-serif text-xl text-parchment-50">{tx('Administrar mesas', 'Manage tables')}</h2>
           <button
             type="button"
             onClick={onClose}
             className="touch-target -m-2 p-2 text-parchment-300 hover:text-parchment-50"
-            aria-label="Cerrar"
+            aria-label={tx('Cerrar', 'Close')}
           >
             <X size={20} />
           </button>
@@ -95,7 +97,7 @@ export function MesasAdmin({ mesas, sesiones, onClose, onChanged }: MesasAdminPr
             )}
           >
             <Calendar size={14} className="mr-1 inline-block" />
-            Sesiones ({sesiones.length})
+            {tx('Sesiones', 'Sessions')} ({sesiones.length})
           </button>
           <button
             type="button"
@@ -108,7 +110,7 @@ export function MesasAdmin({ mesas, sesiones, onClose, onChanged }: MesasAdminPr
             )}
           >
             <Users size={14} className="mr-1 inline-block" />
-            Mesas ({mesas.length})
+            {tx('Mesas', 'Tables')} ({mesas.length})
           </button>
         </div>
 
@@ -125,12 +127,12 @@ export function MesasAdmin({ mesas, sesiones, onClose, onChanged }: MesasAdminPr
                 }}
               >
                 <Plus size={16} />
-                Nueva sesión
+                {tx('Nueva sesión', 'New session')}
               </Button>
               {sesiones.length === 0 ? (
                 <Card>
                   <p className="py-4 text-center text-sm text-parchment-300">
-                    No hay sesiones. Creá la primera arriba.
+                    {tx('No hay sesiones. Creá la primera arriba.', 'There are no sessions. Create the first one above.')}
                   </p>
                 </Card>
               ) : (
@@ -141,10 +143,10 @@ export function MesasAdmin({ mesas, sesiones, onClose, onChanged }: MesasAdminPr
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0 flex-1">
                             <p className="font-serif text-base text-parchment-50">
-                              {mesas.find((m) => m.id === s.mesaId)?.nombre ?? 'Mesa'}
+                              {mesas.find((m) => m.id === s.mesaId)?.nombre ?? tx('Mesa', 'Table')}
                             </p>
                             <p className="text-xs text-parchment-300">
-                              {new Date(s.fecha).toLocaleString('es-AR', {
+                              {new Date(s.fecha).toLocaleString(localeActual(), {
                                 timeZone: 'America/Buenos_Aires',
                                 weekday: 'short',
                                 day: 'numeric',
@@ -152,7 +154,7 @@ export function MesasAdmin({ mesas, sesiones, onClose, onChanged }: MesasAdminPr
                                 hour: '2-digit',
                                 minute: '2-digit',
                               })}{' '}
-                              · {s.formato === 'open' ? 'Open' : `${s.formato} pts`}
+                              · {s.formato === 'open' ? tx('Libre', 'Open') : `${s.formato} pts`}
                             </p>
                           </div>
                           <div className="flex shrink-0 gap-1">
@@ -163,7 +165,7 @@ export function MesasAdmin({ mesas, sesiones, onClose, onChanged }: MesasAdminPr
                                 setSesionNew(false);
                               }}
                               className="touch-target rounded-full p-2 text-parchment-300 hover:bg-forge-2"
-                              aria-label="Editar"
+                              aria-label={tx('Editar', 'Edit')}
                             >
                               <Edit3 size={14} />
                             </button>
@@ -171,7 +173,7 @@ export function MesasAdmin({ mesas, sesiones, onClose, onChanged }: MesasAdminPr
                               type="button"
                               onClick={() => handleDeleteSesion(s.id)}
                               className="touch-target rounded-full p-2 text-blood-400 hover:bg-forge-2"
-                              aria-label="Eliminar"
+                              aria-label={tx('Eliminar', 'Delete')}
                             >
                               <Trash2 size={14} />
                             </button>
@@ -194,12 +196,12 @@ export function MesasAdmin({ mesas, sesiones, onClose, onChanged }: MesasAdminPr
                 }}
               >
                 <Plus size={16} />
-                Nueva mesa
+                {tx('Nueva mesa', 'New table')}
               </Button>
               {mesas.length === 0 ? (
                 <Card>
                   <p className="py-4 text-center text-sm text-parchment-300">
-                    No hay mesas. Creá la primera arriba.
+                    {tx('No hay mesas. Creá la primera arriba.', 'There are no tables. Create the first one above.')}
                   </p>
                 </Card>
               ) : (
@@ -211,8 +213,8 @@ export function MesasAdmin({ mesas, sesiones, onClose, onChanged }: MesasAdminPr
                           <div className="min-w-0 flex-1">
                             <p className="font-serif text-base text-parchment-50">{m.nombre}</p>
                             <p className="text-xs text-parchment-300">
-                              Capacidad: {m.capacidad} jugadores
-                              {m.activa ? '' : ' · desactivada'}
+                              {tx('Capacidad', 'Capacity')}: {m.capacidad} {tx('jugadores', 'players')}
+                              {m.activa ? '' : ` · ${tx('desactivada', 'disabled')}`}
                             </p>
                           </div>
                           <div className="flex shrink-0 gap-1">
@@ -223,7 +225,7 @@ export function MesasAdmin({ mesas, sesiones, onClose, onChanged }: MesasAdminPr
                                 setMesaNew(false);
                               }}
                               className="touch-target rounded-full p-2 text-parchment-300 hover:bg-forge-2"
-                              aria-label="Editar"
+                              aria-label={tx('Editar', 'Edit')}
                             >
                               <Edit3 size={14} />
                             </button>
@@ -231,7 +233,7 @@ export function MesasAdmin({ mesas, sesiones, onClose, onChanged }: MesasAdminPr
                               type="button"
                               onClick={() => handleDeleteMesa(m.id)}
                               className="touch-target rounded-full p-2 text-blood-400 hover:bg-forge-2"
-                              aria-label="Eliminar"
+                              aria-label={tx('Eliminar', 'Delete')}
                             >
                               <Trash2 size={14} />
                             </button>
@@ -313,7 +315,7 @@ function SesionForm({ sesion, mesas, onClose, onSaved }: SesionFormProps) {
 
   async function save(): Promise<void> {
     if (!mesaId || !fechaLocal) {
-      showToast('Falta mesa o fecha', 'error');
+      showToast(tx('Falta mesa o fecha', 'Choose a table and a date'), 'error');
       return;
     }
     setSaving(true);
@@ -335,14 +337,14 @@ function SesionForm({ sesion, mesas, onClose, onSaved }: SesionFormProps) {
           notas: notas || null,
         };
         await sesionesApi.update(sesion.id, update);
-        showToast('Sesión actualizada', 'success');
+        showToast(tx('Sesión actualizada', 'Session updated'), 'success');
       } else {
         await sesionesApi.create(payload);
-        showToast('Sesión publicada', 'success');
+        showToast(tx('Sesión publicada', 'Session published'), 'success');
       }
       onSaved();
     } catch (err) {
-      showToast('Error: ' + (err as Error).message, 'error');
+      showToast(mensajeDeError(err), 'error');
     } finally {
       setSaving(false);
     }
@@ -363,17 +365,17 @@ function SesionForm({ sesion, mesas, onClose, onSaved }: SesionFormProps) {
         onClick={(e) => e.stopPropagation()}
       >
         <h3 className="mb-4 font-serif text-xl">
-          {sesion ? 'Editar sesión' : 'Nueva sesión'}
+          {sesion ? tx('Editar sesión', 'Edit session') : tx('Nueva sesión', 'New session')}
         </h3>
         <div className="flex flex-col gap-3 text-sm">
           <label className="block">
-            <span className="text-parchment-300">Mesa</span>
+            <span className="text-parchment-300">{tx('Mesa', 'Table')}</span>
             <select
               value={mesaId}
               onChange={(e) => setMesaId(e.target.value)}
               className="mt-1 w-full rounded border border-forge-3 bg-forge-2 px-3 py-2 text-parchment-50"
             >
-              {mesas.length === 0 && <option value="">No hay mesas activas</option>}
+              {mesas.length === 0 && <option value="">{tx('No hay mesas activas', 'There are no active tables')}</option>}
               {mesas.map((m) => (
                 <option key={m.id} value={m.id}>
                   {m.nombre} ({m.capacidad})
@@ -382,7 +384,7 @@ function SesionForm({ sesion, mesas, onClose, onSaved }: SesionFormProps) {
             </select>
           </label>
           <label className="block">
-            <span className="text-parchment-300">Fecha y hora (Argentina)</span>
+            <span className="text-parchment-300">{tx('Fecha y hora (Argentina)', 'Date and time (Argentina)')}</span>
             <input
               type="datetime-local"
               value={fechaLocal}
@@ -391,7 +393,7 @@ function SesionForm({ sesion, mesas, onClose, onSaved }: SesionFormProps) {
             />
           </label>
           <label className="block">
-            <span className="text-parchment-300">Formato</span>
+            <span className="text-parchment-300">{tx('Formato', 'Format')}</span>
             <select
               value={formato}
               onChange={(e) => setFormato(e.target.value as '2000' | '2500' | 'open')}
@@ -399,27 +401,27 @@ function SesionForm({ sesion, mesas, onClose, onSaved }: SesionFormProps) {
             >
               <option value="2000">2000 pts</option>
               <option value="2500">2500 pts</option>
-              <option value="open">Open</option>
+              <option value="open">{tx('Libre', 'Open')}</option>
             </select>
           </label>
           <label className="block">
-            <span className="text-parchment-300">Notas (opcional)</span>
+            <span className="text-parchment-300">{tx('Notas (opcional)', 'Notes (optional)')}</span>
             <textarea
               value={notas ?? ''}
               onChange={(e) => setNotas(e.target.value)}
               className="mt-1 w-full rounded border border-forge-3 bg-forge-2 px-3 py-2 text-parchment-50"
               rows={2}
               maxLength={500}
-              placeholder="Traer reglamento impreso, escenario X, etc."
+              placeholder={tx('Traer reglamento impreso, escenario X, etc.', 'Bring a printed rulebook, scenario X, etc.')}
             />
           </label>
         </div>
         <div className="mt-5 flex gap-2">
           <Button variant="secondary" fullWidth onClick={onClose} disabled={saving}>
-            Cancelar
+            {tx('Cancelar', 'Cancel')}
           </Button>
           <Button variant="primary" fullWidth onClick={save} loading={saving}>
-            {sesion ? 'Guardar' : 'Publicar'}
+            {sesion ? tx('Guardar', 'Save') : tx('Publicar', 'Publish')}
           </Button>
         </div>
       </div>
@@ -445,7 +447,7 @@ function MesaForm({ mesa, onClose, onSaved }: MesaFormProps) {
 
   async function save(): Promise<void> {
     if (!nombre.trim()) {
-      showToast('Falta nombre', 'error');
+      showToast(tx('Falta nombre', 'Enter a name'), 'error');
       return;
     }
     setSaving(true);
@@ -453,15 +455,15 @@ function MesaForm({ mesa, onClose, onSaved }: MesaFormProps) {
       if (mesa) {
         const update: UpdateMesa = { nombre: nombre.trim(), capacidad };
         await mesasApi.update(mesa.id, update);
-        showToast('Mesa actualizada', 'success');
+        showToast(tx('Mesa actualizada', 'Table updated'), 'success');
       } else {
         const payload: NewMesa = { nombre: nombre.trim(), capacidad };
         await mesasApi.create(payload);
-        showToast('Mesa creada', 'success');
+        showToast(tx('Mesa creada', 'Table created'), 'success');
       }
       onSaved();
     } catch (err) {
-      showToast('Error: ' + (err as Error).message, 'error');
+      showToast(mensajeDeError(err), 'error');
     } finally {
       setSaving(false);
     }
@@ -481,39 +483,39 @@ function MesaForm({ mesa, onClose, onSaved }: MesaFormProps) {
         )}
         onClick={(e) => e.stopPropagation()}
       >
-        <h3 className="mb-4 font-serif text-xl">{mesa ? 'Editar mesa' : 'Nueva mesa'}</h3>
+        <h3 className="mb-4 font-serif text-xl">{mesa ? tx('Editar mesa', 'Edit table') : tx('Nueva mesa', 'New table')}</h3>
         <div className="flex flex-col gap-3 text-sm">
           <label className="block">
-            <span className="text-parchment-300">Nombre</span>
+            <span className="text-parchment-300">{tx('Nombre', 'Name')}</span>
             <input
               type="text"
               value={nombre}
               onChange={(e) => setNombre(e.target.value)}
               className="mt-1 w-full rounded border border-forge-3 bg-forge-2 px-3 py-2 text-parchment-50"
               maxLength={80}
-              placeholder="Mesa 1, Mesa grande, etc."
+              placeholder={tx('Mesa 1, Mesa grande, etc.', 'Table 1, Big table, etc.')}
             />
           </label>
           <label className="block">
-            <span className="text-parchment-300">Capacidad (jugadores)</span>
+            <span className="text-parchment-300">{tx('Capacidad (jugadores)', 'Capacity (players)')}</span>
             <select
               value={capacidad}
               onChange={(e) => setCapacidad(Number(e.target.value) as 2 | 4 | 6 | 8)}
               className="mt-1 w-full rounded border border-forge-3 bg-forge-2 px-3 py-2 text-parchment-50"
             >
-              <option value={2}>2 jugadores (1v1)</option>
-              <option value={4}>4 jugadores (2v2)</option>
-              <option value={6}>6 jugadores</option>
-              <option value={8}>8 jugadores</option>
+              <option value={2}>{tx('2 jugadores (1v1)', '2 players (1v1)')}</option>
+              <option value={4}>{tx('4 jugadores (2v2)', '4 players (2v2)')}</option>
+              <option value={6}>{tx('6 jugadores', '6 players')}</option>
+              <option value={8}>{tx('8 jugadores', '8 players')}</option>
             </select>
           </label>
         </div>
         <div className="mt-5 flex gap-2">
           <Button variant="secondary" fullWidth onClick={onClose} disabled={saving}>
-            Cancelar
+            {tx('Cancelar', 'Cancel')}
           </Button>
           <Button variant="primary" fullWidth onClick={save} loading={saving}>
-            {mesa ? 'Guardar' : 'Crear'}
+            {mesa ? tx('Guardar', 'Save') : tx('Crear', 'Create')}
           </Button>
         </div>
       </div>

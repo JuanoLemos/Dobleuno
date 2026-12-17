@@ -14,7 +14,7 @@
  * suficiente — preferimos eso a responder con contexto irrelevante.
  */
 
-import { sql } from 'drizzle-orm';
+import { sql, type SQL } from 'drizzle-orm';
 import { db, isDbHealthy, toRows } from '../db/client.js';
 import { type KBChunk } from '../db/schema/kb.js';
 import { getEmbeddingProvider, cosineSimilarity, EMBEDDING_DIMS } from './embeddings.js';
@@ -22,12 +22,15 @@ import { callLLM } from './llm-helper.js';
 import { MAX_REGLAS, seleccionarReglas } from './selector-reglas.js';
 import { DOBLEUNO_SYSTEM_PROMPT } from '../prompts/system.js';
 import { log } from './logger.js';
+import type { Idioma } from './texto.js';
 import type { Citation } from '@dobleuno/shared';
 
 export interface AskInput {
   question: string;
   faction?: 'empire' | 'bretonnia';
   limit?: number; // default LIMITE_CONTEXTO
+  /** Idioma de la respuesta y de las citas. Default: español. */
+  lang?: Idioma;
 }
 
 export interface AskOutput {
@@ -81,13 +84,14 @@ function esSemantico(provider: { name: string }): boolean {
  */
 export async function ask(input: AskInput): Promise<AskOutput> {
   const limit = input.limit ?? LIMITE_CONTEXTO;
+  const lang = input.lang ?? 'es';
   const provider = getEmbeddingProvider();
 
   // 1. Embed la pregunta
   const questionVec = await provider.embed(input.question);
 
   // 2. Buscar chunks relevantes
-  const { chunks, via } = await retrieveChunks({
+  const recuperado = await retrieveChunks({
     questionVec,
     pregunta: input.question,
     faction: input.faction,
@@ -95,13 +99,15 @@ export async function ask(input: AskInput): Promise<AskOutput> {
     expectedDims: provider.dims,
     providerSemantico: esSemantico(provider),
     seleccionar: true,
+    lang,
   });
+  const { via } = recuperado;
+  const chunks = recuperado.chunks.map((c) => enIdioma(c, lang));
 
   if (chunks.length === 0) {
     // Sin contexto → respuesta honesta
     return {
-      answer:
-        'No tengo información suficiente en la base de conocimiento para responder esa pregunta. Probá reformularla o consultar el reglamento oficial.',
+      answer: SIN_CONTEXTO[lang],
       citations: [],
       chunksUsed: 0,
       provider: provider.name,
@@ -110,7 +116,7 @@ export async function ask(input: AskInput): Promise<AskOutput> {
   }
 
   // 3. Construir prompt con contexto
-  const userPrompt = buildUserPrompt(input.question, chunks);
+  const userPrompt = buildUserPrompt(input.question, chunks, lang);
 
   // 4. Llamar al LLM
   const llmResponse = await callLLM({
@@ -133,6 +139,16 @@ export async function ask(input: AskInput): Promise<AskOutput> {
   };
 }
 
+const SIN_CONTEXTO: Record<Idioma, string> = {
+  es: 'No tengo información suficiente en la base de conocimiento para responder esa pregunta. Probá reformularla o consultar el reglamento oficial.',
+  en: "I don't have enough information in the knowledge base to answer that question. Try rephrasing it or check the official rulebook.",
+};
+
+/** El chunk con el título y el cuerpo del idioma pedido, si los tiene. */
+function enIdioma(c: KBChunk, lang: Idioma): KBChunk {
+  return lang === 'es' ? { ...c, title: c.titleEs ?? c.title } : { ...c, text: c.textEn ?? c.text };
+}
+
 // ─── Retrieval ────────────────────────────────────────────────────────────
 
 export interface RetrieveInput {
@@ -151,6 +167,7 @@ export interface RetrieveInput {
   providerSemantico?: boolean;
   /** Pedirle al LLM que elija reglas por nombre. Cuesta ~1 s y una llamada. */
   seleccionar?: boolean;
+  lang?: Idioma;
 }
 
 /**
@@ -176,35 +193,60 @@ export interface RetrieveInput {
  * y los títulos largos antes que los cortos. `ts_rank_cd` solo no alcanza:
  * "¿qué hace el Talisman of Protection?" traía batallas que repiten las mismas
  * palabras sueltas. Del título se usa lo anterior a " — ", porque las unidades
- * son "Grail Knights — Perfil".
+ * son "Grail Knights — Profile". Vale en cualquiera de los dos idiomas.
+ *
+ * ── En inglés ────────────────────────────────────────────────────────────
+ *
+ * `tsv` indexa el español. Con la app en inglés se arma el vector del texto en
+ * inglés en el momento: son 3700 filas y corre en paralelo con la selección de
+ * reglas, que tarda más.
  */
 async function buscarLexico(
   pregunta: string,
   input: RetrieveInput,
 ): Promise<Array<{ chunk: KBChunk; nombrado: boolean }>> {
   const factionFilter = input.faction ? sql`AND faction = ${input.faction}` : sql``;
+  const enIngles = input.lang === 'en';
+  const config = enIngles ? sql`'english'` : sql`'spanish'`;
+  const documento = enIngles
+    ? sql`(setweight(to_tsvector('english', title), 'A') ||
+           setweight(to_tsvector('english', coalesce(text_en, text)), 'B'))`
+    : sql`tsv`;
   const rows = toRows(
     await db.execute(sql`
       WITH q AS (
         SELECT array_to_string(
-                 tsvector_to_array(to_tsvector('spanish', ${pregunta})), ' | '
+                 tsvector_to_array(to_tsvector(${config}, ${pregunta})), ' | '
                )::tsquery AS tsq,
-               ' ' || regexp_replace(lower(${pregunta}::text), '[^a-z0-9]+', ' ', 'g') || ' ' AS texto
+               ' ' || ${soloPalabras(sql`${pregunta}::text`)} || ' ' AS texto
       )
-      SELECT id, source, ref, title, text, faction, embedding, created_at,
-             ts_rank_cd(tsv, q.tsq) AS score,
-             CASE WHEN position(' ' || n.nombre || ' ' in q.texto) > 0
-                  THEN length(n.nombre) ELSE 0 END AS nombrado
+      SELECT id, source, ref, title, title_es, text, text_en, faction, embedding, created_at,
+             ts_rank_cd(d.doc, q.tsq) AS score,
+             greatest(
+               CASE WHEN position(' ' || n.en || ' ' in q.texto) > 0 THEN length(n.en) ELSE 0 END,
+               CASE WHEN position(' ' || n.es || ' ' in q.texto) > 0 THEN length(n.es) ELSE 0 END
+             ) AS nombrado
       FROM kb_chunks, q, LATERAL (
-        SELECT trim(regexp_replace(lower(split_part(title, ' — ', 1)), '[^a-z0-9]+', ' ', 'g')) AS nombre
-      ) n
-      WHERE tsv @@ q.tsq
+        SELECT trim(${nombreEnTitulo(sql`title`)}) AS en,
+               trim(${nombreEnTitulo(sql`coalesce(title_es, title)`)}) AS es
+      ) n, LATERAL (SELECT ${documento} AS doc) d
+      WHERE d.doc @@ q.tsq
       ${factionFilter}
       ORDER BY nombrado DESC, score DESC
       LIMIT ${input.limit}
     `),
   );
   return rows.map((r) => ({ chunk: rowToChunk(r), nombrado: Number(r.nombrado ?? 0) > 0 }));
+}
+
+/** El nombre como lo escribiría un jugador: sin "— Perfil" ni el "(X)" de las reglas con valor. */
+function nombreEnTitulo(titulo: SQL): SQL {
+  return soloPalabras(sql`regexp_replace(split_part(${titulo}, ' — ', 1), '\\(X[^)]*\\)', '', 'g')`);
+}
+
+/** En minúsculas, sin acentos y con un solo espacio entre palabras. */
+function soloPalabras(texto: SQL): SQL {
+  return sql`regexp_replace(translate(lower(${texto}), 'áéíóúüñ', 'aeiouun'), '[^a-z0-9]+', ' ', 'g')`;
 }
 
 /** Trae chunks por id, en el orden pedido: es el orden de relevancia. */
@@ -216,7 +258,7 @@ async function buscarPorId(ids: string[]): Promise<KBChunk[]> {
   );
   const rows = toRows(
     await db.execute(sql`
-      SELECT id, source, ref, title, text, faction, embedding, created_at
+      SELECT id, source, ref, title, title_es, text, text_en, faction, embedding, created_at
       FROM kb_chunks
       WHERE id IN (${lista})
     `),
@@ -248,7 +290,7 @@ async function buscarPorVector(input: RetrieveInput): Promise<KBChunk[]> {
   const factionFilter = input.faction ? sql`AND faction = ${input.faction}` : sql``;
   const rows = toRows(
     await db.execute(sql`
-      SELECT id, source, ref, title, text, faction, embedding, created_at,
+      SELECT id, source, ref, title, title_es, text, text_en, faction, embedding, created_at,
              embedding_vec <=> ${vecLiteral}::vector AS distance
       FROM kb_chunks
       WHERE embedding_vec IS NOT NULL
@@ -343,7 +385,9 @@ function rowToChunk(row: Record<string, unknown>): KBChunk {
     source: row.source as KBChunk['source'],
     ref: String(row.ref),
     title: String(row.title),
+    titleEs: typeof row.title_es === 'string' ? row.title_es : null,
     text: String(row.text),
+    textEn: typeof row.text_en === 'string' ? row.text_en : null,
     faction: typeof row.faction === 'string' ? row.faction : null,
     embedding: String(row.embedding),
     createdAt: row.created_at as Date,
@@ -352,11 +396,21 @@ function rowToChunk(row: Record<string, unknown>): KBChunk {
 
 // ─── Prompt building ──────────────────────────────────────────────────────
 
-function buildUserPrompt(question: string, chunks: KBChunk[]): string {
+const IDIOMA_DE_LA_RESPUESTA: Record<Idioma, string> = {
+  es:
+    'Respondé en español rioplatense, sin palabras en inglés: usá los nombres de reglas, unidades y objetos ' +
+    'tal como figuran en español en el contexto, y las siglas HA, HP, F, R, H y L. Si la pregunta nombra algo en ' +
+    'inglés, contestá con su nombre en español.',
+  en:
+    'Answer entirely in English, even though these instructions are in Spanish. Use the official English names ' +
+    'and end with "*Source: …*" instead of "*Fuente: …*".',
+};
+
+function buildUserPrompt(question: string, chunks: KBChunk[], lang: Idioma): string {
   const context = chunks
     .map(
       (c, i) =>
-        `[${i + 1}] Fuente: ${c.source} | Ref: ${c.ref} | ${c.title}\n${c.text}`,
+        `[${i + 1}] Fuente: ${c.source} | ${c.title}\n${c.text}`,
     )
     .join('\n\n---\n\n');
 
@@ -368,7 +422,9 @@ ${context}
 
 Pregunta del usuario: ${question}
 
-Respondé en español argentino, citing usando el formato [cita:N] donde N es el número del chunk. Si el contexto no alcanza, decílo.`;
+Citá con el formato [cita:N], donde N es el número del fragmento, en cualquier idioma. Si el contexto no alcanza, decilo.
+
+${IDIOMA_DE_LA_RESPUESTA[lang]}`;
 }
 
 /**

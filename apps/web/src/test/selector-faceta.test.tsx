@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { SelectorFaceta } from '../components/codex/SelectorFaceta.js';
-import { titulo, tituloDeLista } from '../lib/codex-titulos.js';
+import { tituloDeLista } from '../lib/codex-titulos.js';
 
 const facetas = [{ valor: 'the-combat-phase', count: 86 }];
 
@@ -16,10 +16,9 @@ describe('SelectorFaceta', () => {
         facetas={facetas}
         value=""
         onChange={onChange}
-        formato={titulo}
       />,
     );
-    expect(screen.getByRole('option', { name: 'The Combat Phase (86)' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'La fase de Combate (86)' })).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('Sección'), { target: { value: 'the-combat-phase' } });
     expect(onChange).toHaveBeenCalledWith('the-combat-phase');
   });
@@ -32,10 +31,9 @@ describe('SelectorFaceta', () => {
         facetas={[]}
         value="magic"
         onChange={vi.fn()}
-        formato={titulo}
       />,
     );
-    expect(screen.getByLabelText('Sección')).toHaveDisplayValue('Magic');
+    expect(screen.getByLabelText('Sección')).toHaveDisplayValue('Magia');
   });
 });
 

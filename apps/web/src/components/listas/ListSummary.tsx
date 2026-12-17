@@ -7,6 +7,7 @@ import { FormattedMessage } from 'react-intl';
 import { Button } from '../ui/Button.js';
 import { downloadList, type ExportFormat } from '../../lib/list-export.js';
 import type { List } from '@dobleuno/shared';
+import { tx } from '../../lib/idioma.js';
 
 interface ListSummaryProps {
   list: List;
@@ -29,7 +30,7 @@ export function ListSummary({ list, canSave, saving, onSave, onExport }: ListSum
       </div>
       <div className="grid grid-cols-3 gap-2">
         <Button variant="primary" size="sm" onClick={onSave} loading={saving} disabled={!canSave}>
-          <Save size={14} /> Guardar
+          <Save size={14} /> {tx('Guardar', 'Save')}
         </Button>
         <Button variant="secondary" size="sm" onClick={() => onExport('json')}>
           <Download size={14} /> JSON

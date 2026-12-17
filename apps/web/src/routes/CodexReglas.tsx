@@ -17,7 +17,6 @@ import { Paginador } from '../components/codex/Paginador.js';
 import { SelectorFaceta } from '../components/codex/SelectorFaceta.js';
 import { AvisoDeCache } from '../components/codex/AvisoDeCache.js';
 import { OraclePanel } from '../components/reglas/OraclePanel.js';
-import { titulo } from '../lib/codex-titulos.js';
 import { useDebounce } from '../lib/use-debounce.js';
 import {
   listarReglas,
@@ -27,6 +26,8 @@ import {
   type CodexRule,
   type Faceta,
 } from '../lib/codex-api.js';
+import { mensajeDeError } from '../lib/errores.js';
+import { tx } from '../lib/idioma.js';
 
 export function CodexReglas() {
   const [params, setParams] = useSearchParams();
@@ -60,8 +61,8 @@ export function CodexReglas() {
         setTotal(pagina.total);
         setMotivoCache(pagina.motivo);
       })
-      .catch((err: Error) => {
-        if (!cancelado) setError(err.message);
+      .catch((err: unknown) => {
+        if (!cancelado) setError(mensajeDeError(err));
       })
       .finally(() => {
         if (!cancelado) setCargando(false);
@@ -86,29 +87,30 @@ export function CodexReglas() {
 
   return (
     <CodexLayout
-      titulo="Reglas especiales"
-      descripcion="Las reglas especiales de Warhammer: The Old World, buscables y listas para imprimir."
+      titulo={tx('Reglas especiales', 'Special rules')}
+      descripcion={tx('Las reglas especiales de Warhammer: The Old World, buscables y listas para imprimir.', 'The special rules of Warhammer: The Old World, searchable and ready to print.')}
     >
       <section className="codex-hero">
         <div className="codex-hero-overlay" />
         <div className="codex-wide relative z-10 py-6 md:pb-10 md:pt-16">
           <h1 className="mb-4 font-serif text-3xl leading-tight md:text-5xl">
-            {totalSecciones > 0 ? `${totalSecciones} reglas` : 'Reglas'} de The Old World
+            {totalSecciones > 0
+              ? tx(`${totalSecciones} reglas de The Old World`, `${totalSecciones} rules of The Old World`)
+              : tx('Reglas de The Old World', 'Rules of The Old World')}
           </h1>
           <div className="codex-filtros codex-no-print">
             <CodexSearchBox
               value={q}
               onChange={(v) => actualizar({ q: v })}
-              placeholder="Buscar regla (carga, frenzy…)"
-              label="Buscar reglas"
+              placeholder={tx('Buscar regla (carga, furia…)', 'Search rules (charge, frenzy…)')}
+              label={tx('Buscar reglas', 'Search rules')}
             />
             <SelectorFaceta
-              label="Sección del reglamento"
-              todos="Todas las secciones"
+              label={tx('Sección del reglamento', 'Rulebook section')}
+              todos={tx('Todas las secciones', 'All sections')}
               facetas={secciones}
               value={cat ?? ''}
               onChange={(v) => actualizar({ cat: v })}
-              formato={titulo}
             />
           </div>
         </div>
@@ -118,7 +120,7 @@ export function CodexReglas() {
         <details className="codex-no-print mb-4">
           <summary className="flex min-h-11 cursor-pointer items-center gap-2 text-sm codex-accent">
             <Sparkles size={14} />
-            Preguntarle al oráculo
+            {tx('Preguntarle al oráculo', 'Ask the oracle')}
           </summary>
           <div className="mt-3">
             <OraclePanel />
@@ -129,34 +131,34 @@ export function CodexReglas() {
 
         {error && (
           <div className="codex-block">
-            <p className="font-serif text-xl codex-accent">No se pudieron traer las reglas.</p>
+            <p className="font-serif text-xl codex-accent">{tx('No se pudieron traer las reglas.', 'Could not load the rules.')}</p>
             <p className="mt-1 text-sm codex-muted">{error}</p>
           </div>
         )}
 
         {!error && cargando && reglas.length === 0 && (
-          <p className="text-sm codex-muted">Cargando…</p>
+          <p className="text-sm codex-muted">{tx('Cargando…', 'Loading…')}</p>
         )}
 
         {!error && !cargando && reglas.length === 0 && (
           <div className="codex-block">
             <p className="font-serif text-xl codex-accent">
               {q || cat
-                ? 'Nada coincide con esa búsqueda.'
+                ? tx('Nada coincide con esa búsqueda.', 'Nothing matches that search.')
                 : motivoCache
-                  ? 'Todavía no hay reglas en este dispositivo.'
-                  : 'No hay reglas cargadas todavía.'}
+                  ? tx('Todavía no hay reglas en este dispositivo.', 'There are no rules on this device yet.')
+                  : tx('No hay reglas cargadas todavía.', 'No rules have been loaded yet.')}
             </p>
             <p className="mt-1 text-sm codex-muted">
               {q || cat ? (
-                'Probá con otro término o sacá el filtro de sección.'
+                tx('Probá con otro término o sacá el filtro de sección.', 'Try another term or clear the section filter.')
               ) : motivoCache === 'sin-red' ? (
-                'Volvé a entrar con conexión una vez y el Codex queda disponible sin señal.'
+                tx('Volvé a entrar con conexión una vez y el Codex queda disponible sin señal.', 'Come back once with a connection and the Codex stays available offline.')
               ) : motivoCache === 'server-caido' ? (
-                'El servidor no responde. Probá de nuevo en un rato.'
+                tx('El servidor no responde. Probá de nuevo en un rato.', 'The server is not responding. Try again in a while.')
               ) : (
                 <>
-                  Corré <code className="font-mono">npm run rules:sync</code> y después{' '}
+                  {tx('Corré', 'Run')} <code className="font-mono">npm run rules:sync</code> {tx('y después', 'and then')}{' '}
                   <code className="font-mono">npm run kb:seed -w @dobleuno/server</code>.
                 </>
               )}
@@ -167,7 +169,7 @@ export function CodexReglas() {
         {reglas.length > 0 && (
           <>
             <p className="mb-3 text-sm codex-muted" aria-live="polite">
-              {total} {total === 1 ? 'regla' : 'reglas'}
+              {total} {total === 1 ? tx('regla', 'rule') : tx('reglas', 'rules')}
             </p>
             <div className="grid gap-x-8 gap-y-4 md:grid-cols-2">
               {reglas.map((r) => (

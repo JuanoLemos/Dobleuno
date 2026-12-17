@@ -64,6 +64,13 @@ describe('Codex — las rutas están montadas', () => {
 describe('Codex — validación de query params', () => {
   const app = createApp();
 
+  it('rechaza un idioma que no existe', async () => {
+    for (const ruta of ['/api/rules', '/api/items', '/api/units', '/api/kb/search?q=furia']) {
+      const res = await request(app).get(`${ruta}${ruta.includes('?') ? '&' : '?'}lang=fr`);
+      expect(res.status).toBe(400);
+    }
+  });
+
   it('rechaza un page no numérico antes de tocar la base', async () => {
     const res = await request(app).get('/api/rules?page=abc');
     expect(res.status).toBe(400);
