@@ -6,21 +6,12 @@
 
 ## TL;DR
 
-Dobleuno = **un solo sitio** con tabs/módulos. La landing pública introduce el club. La app logueada expone los módulos. Desde la Ola 11 el Codex también vive en React, con piel propia por ruta: no queda ningún stack de UI aparte.
+Dobleuno = **un solo sitio** con una sola estética. Todas las pantallas comparten el encabezado: escudo,
+oráculo y un menú de tres líneas (`apps/web/src/lib/modules.ts`) con tres grupos:
 
-```
-┌─────────────────────────────────────────────────┐
-│  Landing pública (/)                            │
-│  - Nombre + info del club                       │
-│  - CTA Ingresá / Registrate                     │
-├─────────────────────────────────────────────────┤
-│  App logueada — shell con tabs                  │
-│  ┌──────┬──────┬──────┬─────────┐               │
-│  │ Codex│Ejér- │Mesas │Crónicas │  ← módulos    │
-│  │      │citos │      │         │               │
-│  └──────┴──────┴──────┴─────────┘               │
-└─────────────────────────────────────────────────┘
-```
+- **Reglamento** (público): Reglas, Unidades, Objetos, Oráculo.
+- **Tu mesa** (con cuenta): Ejércitos, Batallas, Mesas del club, Crónicas. Más la información del club.
+- **Configuración**: idioma, ingresar o cerrar sesión.
 
 ## Módulos visibles
 

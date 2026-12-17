@@ -10,7 +10,7 @@ import { Link } from 'react-router-dom';
  */
 export function Footer() {
   return (
-    <footer className="mt-8 border-t border-forge-3 bg-forge-1/60 px-4 py-4 pb-20 text-[11px] leading-relaxed text-parchment-400">
+    <footer className="mt-8 border-t border-forge-3 px-6 py-4 text-xs leading-relaxed text-parchment-400">
       <p className="mb-2">
         <FormattedMessage id="footer.disclaimer" />
       </p>

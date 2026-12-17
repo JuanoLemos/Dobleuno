@@ -92,7 +92,7 @@ export function MesasAdmin({ mesas, sesiones, onClose, onChanged }: MesasAdminPr
             className={cn(
               'flex-1 px-4 py-2.5 text-sm transition-colors',
               tab === 'sesiones'
-                ? 'border-b-2 border-blood-400 text-blood-400'
+                ? 'border-b-2 border-bronze-400 text-bronze-400'
                 : 'text-parchment-300 hover:text-parchment-100',
             )}
           >
@@ -105,7 +105,7 @@ export function MesasAdmin({ mesas, sesiones, onClose, onChanged }: MesasAdminPr
             className={cn(
               'flex-1 px-4 py-2.5 text-sm transition-colors',
               tab === 'mesas'
-                ? 'border-b-2 border-blood-400 text-blood-400'
+                ? 'border-b-2 border-bronze-400 text-bronze-400'
                 : 'text-parchment-300 hover:text-parchment-100',
             )}
           >

@@ -14,12 +14,14 @@ interface VentanaProps {
   children: ReactNode;
   /** Ocupa toda la pantalla en el celular. */
   completa?: boolean;
+  /** Entra desde la derecha, de arriba a abajo: el menú. */
+  lateral?: boolean;
 }
 
 /** Las abiertas, de abajo a arriba: Escape cierra sólo la última. */
 const abiertas: symbol[] = [];
 
-export function Ventana({ titulo, onClose, children, completa }: VentanaProps) {
+export function Ventana({ titulo, onClose, children, completa, lateral }: VentanaProps) {
   const panel = useRef<HTMLDivElement>(null);
   const cerrar = useRef(onClose);
   cerrar.current = onClose;
@@ -45,6 +47,7 @@ export function Ventana({ titulo, onClose, children, completa }: VentanaProps) {
   return createPortal(
     <div
       className="codex-ventana-fondo"
+      data-lateral={lateral || undefined}
       onClick={(ev) => {
         // El evento sube por el árbol de React, no por el DOM: sin esto, tocar
         // afuera de una regla también cerraría la ventana de abajo.

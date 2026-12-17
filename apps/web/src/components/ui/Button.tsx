@@ -13,7 +13,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary:
-    'bg-blood-500 text-parchment-50 hover:bg-blood-400 active:bg-blood-600 shadow-glow',
+    'bg-bronze-400 text-forge-0 hover:bg-bronze-200 active:bg-bronze-500',
   secondary:
     'bg-forge-2 text-parchment-50 border border-forge-3 hover:bg-forge-3 active:bg-forge-4',
   ghost: 'text-parchment-200 hover:bg-forge-2 active:bg-forge-3',
@@ -36,7 +36,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       ref={ref}
       disabled={disabled || loading}
       className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-full font-medium',
+        'inline-flex items-center justify-center gap-2 font-medium',
         'transition-all duration-150 active:scale-[0.98]',
         'disabled:opacity-50 disabled:pointer-events-none',
         'touch-target',

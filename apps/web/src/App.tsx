@@ -3,7 +3,7 @@ import { lazy, Suspense } from 'react';
 import { FormattedMessage } from 'react-intl';
 import { Helmet } from 'react-helmet-async';
 
-import { AppShell } from './components/layout/AppShell.js';
+import { TabShell } from './components/shell/TabShell.js';
 import { AuthLayout } from './routes/AuthLayout.js';
 import { Toast } from './components/ui/Toast.js';
 
@@ -34,6 +34,7 @@ const CodexUnidades = lazy(() =>
 const CodexUnidad = lazy(() =>
   import('./routes/CodexUnidad.js').then((m) => ({ default: m.CodexUnidad })),
 );
+const Oraculo = lazy(() => import('./routes/Oraculo.js').then((m) => ({ default: m.Oraculo })));
 const Sobre = lazy(() => import('./routes/Sobre.js').then((m) => ({ default: m.Sobre })));
 const Legal = lazy(() => import('./routes/Legal.js').then((m) => ({ default: m.Legal })));
 const Mesas = lazy(() => import('./routes/Mesas.js').then((m) => ({ default: m.Mesas })));
@@ -65,7 +66,7 @@ export default function App() {
         <title>Dobleuno</title>
       </Helmet>
       <Routes>
-        {/* Auth routes (sin AppShell) */}
+        {/* Ingreso: sin encabezado */}
         <Route element={<AuthLayout />}>
           <Route
             path="/login"
@@ -85,7 +86,7 @@ export default function App() {
           />
         </Route>
 
-        {/* Home cream (Ola 10) — sin AppShell, sin TabShell. Portal editorial. */}
+        {/* Portada */}
         <Route
           path="/"
           element={
@@ -95,7 +96,7 @@ export default function App() {
           }
         />
 
-        {/* Codex (Ola 11) — piel propia, sin TabShell. Reglamento navegable. */}
+        {/* Codex: reglamento navegable, con su propio pie */}
         {[
           { path: '/reglas', element: <CodexReglas /> },
           { path: '/reglas/:slug', element: <CodexRegla /> },
@@ -103,6 +104,7 @@ export default function App() {
           { path: '/items/:slug', element: <CodexItem /> },
           { path: '/unidades', element: <CodexUnidades /> },
           { path: '/unidades/:slug', element: <CodexUnidad /> },
+          { path: '/oraculo', element: <Oraculo /> },
           { path: '/sobre', element: <Sobre /> },
         ].map((r) => (
           <Route
@@ -112,8 +114,8 @@ export default function App() {
           />
         ))}
 
-        {/* Main app (TabShell — header horizontal con tabs) */}
-        <Route element={<AppShell />}>
+        {/* Lo demás, en el marco de la app */}
+        <Route element={<TabShell />}>
           <Route
             path="/listas"
             element={

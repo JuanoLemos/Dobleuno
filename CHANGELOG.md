@@ -8,6 +8,8 @@ Cada versión lista los cambios técnicos. Donde existe, se anida abajo la **bit
 ## [Unreleased]
 
 ### Added
+- **Menú único de tres líneas** en toda la app: secciones, información del club, idioma y cuenta.
+- Pantalla del oráculo (`/oraculo`), con la bola de cristal como ícono.
 - **Listas para los 17 ejércitos**, con las condiciones de cada uno: puntos acordados, porcentajes,
   máximos por cada 1.000 puntos, unidades atadas al General, opciones y objetos mágicos.
 - Al armar una lista, las unidades van agrupadas por categoría. La tarjeta se agranda con perfil,
@@ -23,6 +25,10 @@ Cada versión lista los cambios técnicos. Donde existe, se anida abajo la **bit
 - Glosario único (`scripts/glosario.ts`) para que cada término se llame igual en todas las fichas, y
   `--sin-llm` en `translate-tow.ts` para traducir sólo con lo que ya está en la caché.
 - La búsqueda encuentra en los dos idiomas y sin acentos, también en el oráculo.
+
+### Changed
+- **Una sola estética, la del Codex**, también en la portada, el ingreso y las pantallas con cuenta.
+  Se fueron las pestañas, el banner del club y el escudo repetido.
 
 ### Fixed
 - Sumar miniaturas a una unidad ahora cambia sus puntos.

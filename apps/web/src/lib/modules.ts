@@ -1,65 +1,57 @@
-import type { LucideIcon } from 'lucide-react';
-import { BookOpen, ScrollText, CalendarDays, Images } from 'lucide-react';
+/**
+ * Las secciones de la app, en el orden del menú (ADR-007: sólo lo que existe).
+ *
+ * `label` es una función porque el texto depende del idioma elegido.
+ */
+import type { ComponentType } from 'react';
+import {
+  BookOpen,
+  CalendarDays,
+  Gem,
+  Images,
+  Info,
+  ScrollText,
+  Swords,
+  Users,
+} from 'lucide-react';
+
+import { BolaDeCristal } from '../components/BolaDeCristal.js';
 import { tx } from './idioma.js';
 
-/**
- * Registro central de módulos del shell (Ola 8 — ADR-007).
- *
- * Cada módulo tiene:
- *   id       — string único (slug).
- *   label    — función que da el texto en el idioma elegido.
- *   route    — ruta de React Router.
- *   icon     — componente de lucide-react.
- *   requiresAuth — si true, muestra lock-screen al usuario no logueado.
- *
- * Solo listamos módulos IMPLEMENTADOS.
- */
-
-export type ModuleId = 'codex' | 'listas' | 'mesas' | 'cronicas';
-
-export interface ModuleDef {
-  id: ModuleId;
-  /** Se pide al renderizar: depende del idioma elegido. */
+export interface Seccion {
   label: () => string;
   route: string;
-  icon: LucideIcon;
-  /** Si true, el shell muestra lock-screen al usuario no logueado. */
-  requiresAuth: boolean;
+  icon: ComponentType<{ size?: number | string; className?: string }>;
+  /** Pide cuenta: sin ingresar, lleva a la pantalla de ingreso. */
+  requiresAuth?: boolean;
 }
 
-export const MODULES: ModuleDef[] = [
+export interface GrupoDeSecciones {
+  titulo: () => string;
+  secciones: Seccion[];
+}
+
+export const MENU: GrupoDeSecciones[] = [
   {
-    id: 'codex',
-    label: () => 'Codex',
-    route: '/reglas',
-    icon: BookOpen,
-    requiresAuth: false,
+    titulo: () => tx('Reglamento', 'Rulebook'),
+    secciones: [
+      { label: () => tx('Reglas', 'Rules'), route: '/reglas', icon: BookOpen },
+      { label: () => tx('Unidades', 'Units'), route: '/unidades', icon: Users },
+      { label: () => tx('Objetos', 'Items'), route: '/items', icon: Gem },
+      { label: () => tx('Oráculo', 'Oracle'), route: '/oraculo', icon: BolaDeCristal },
+    ],
   },
   {
-    id: 'listas',
-    label: () => tx('Ejércitos', 'Armies'),
-    route: '/listas',
-    icon: ScrollText,
-    requiresAuth: true,
+    titulo: () => tx('Tu mesa', 'Your table'),
+    secciones: [
+      { label: () => tx('Ejércitos', 'Armies'), route: '/listas', icon: ScrollText, requiresAuth: true },
+      { label: () => tx('Batallas', 'Battles'), route: '/batalla', icon: Swords, requiresAuth: true },
+      { label: () => tx('Mesas del club', 'Club tables'), route: '/mesas', icon: CalendarDays, requiresAuth: true },
+      { label: () => tx('Crónicas', 'Chronicles'), route: '/cronicas', icon: Images, requiresAuth: true },
+    ],
   },
   {
-    id: 'mesas',
-    label: () => tx('Mesas', 'Tables'),
-    route: '/mesas',
-    icon: CalendarDays,
-    requiresAuth: true,
-  },
-  {
-    id: 'cronicas',
-    label: () => tx('Crónicas', 'Chronicles'),
-    route: '/cronicas',
-    icon: Images,
-    requiresAuth: true,
+    titulo: () => 'Dobleuno',
+    secciones: [{ label: () => tx('Sobre la app', 'About the app'), route: '/sobre', icon: Info }],
   },
 ];
-
-export function getModule(id: ModuleId): ModuleDef {
-  const m = MODULES.find((x) => x.id === id);
-  if (!m) throw new Error(`Unknown module: ${id}`);
-  return m;
-}

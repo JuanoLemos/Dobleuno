@@ -4,7 +4,6 @@
  * Ola 5.
  */
 import { useState } from 'react';
-import { Sparkles } from 'lucide-react';
 import { AskBox } from './AskBox.js';
 import { CitationList } from './CitationList.js';
 import { Card } from '../ui/Card.js';
@@ -24,14 +23,6 @@ export function OraclePanel({ faction }: OraclePanelProps) {
       <AskBox
         faction={faction}
         placeholder={tx('Ej: ¿cuándo se aplica Golpe Letal?', 'E.g. when does Killing Blow apply?')}
-        header={
-          <div className="mb-2 flex items-center gap-2">
-            <Sparkles size={14} className="text-bronze-400" />
-            <h3 className="font-serif text-sm uppercase tracking-widest text-bronze-400">
-              {tx('Preguntale al oráculo', 'Ask the oracle')}
-            </h3>
-          </div>
-        }
         onResult={(res, q) => {
           setResult(res);
           setLastQuestion(q);

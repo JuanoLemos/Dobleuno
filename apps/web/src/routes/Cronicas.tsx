@@ -144,7 +144,7 @@ function FiltroTab({
       onClick={onClick}
       className={`touch-target border-b-2 px-1 pb-2 transition-colors ${
         activo
-          ? 'border-blood-400 text-blood-400'
+          ? 'border-bronze-400 text-bronze-400'
           : 'border-transparent text-parchment-300 hover:text-parchment-100'
       }`}
     >

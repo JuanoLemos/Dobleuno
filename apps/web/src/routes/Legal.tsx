@@ -48,7 +48,7 @@ export function Legal() {
     return (
       <div className="py-8 text-center text-parchment-300">
         <p>{tx('No encontramos esa sección legal.', 'We could not find that legal section.')}</p>
-        <Link to="/listas" className="text-blood-400 underline-offset-4 hover:underline">
+        <Link to="/listas" className="text-bronze-400 underline-offset-4 hover:underline">
           <FormattedMessage id="legal.back" />
         </Link>
       </div>

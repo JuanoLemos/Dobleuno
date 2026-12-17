@@ -129,3 +129,6 @@ dispositivo, que no pide cuenta y anda sin señal.
 - **Monturas con entrada propia** (Altar de Guerra de Sigmar, Caldero de Sangre): se eligen en las opciones de su
   personaje, no como unidad.
 - **El ejército no se cambia si la lista ya tiene unidades:** cambiarlo las invalidaría todas.
+- **Ola 15.** Hecha. La portada dejó el fondo crema y usa la misma piel oscura que el resto. El rojo
+  queda para errores, borrar y el rival; las acciones van en oro.
+- El ingreso usa el escudo del encabezado en lugar del emblema iluminado.

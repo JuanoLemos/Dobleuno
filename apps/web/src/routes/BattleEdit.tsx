@@ -324,7 +324,7 @@ function SetupPanel({ myLists, onStart, saving }: SetupPanelProps) {
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="h-11 w-full rounded-xl border border-forge-3 bg-forge-2 px-3 text-parchment-50 focus:border-blood-500 focus:outline-none"
+              className="h-11 w-full rounded-xl border border-forge-3 bg-forge-2 px-3 text-parchment-50 focus:border-bronze-400 focus:outline-none"
             />
           </div>
           <div>
@@ -337,7 +337,7 @@ function SetupPanel({ myLists, onStart, saving }: SetupPanelProps) {
               <select
                 value={listId}
                 onChange={(e) => setListId(e.target.value)}
-                className="h-11 w-full rounded-xl border border-forge-3 bg-forge-2 px-3 text-parchment-50 focus:border-blood-500 focus:outline-none"
+                className="h-11 w-full rounded-xl border border-forge-3 bg-forge-2 px-3 text-parchment-50 focus:border-bronze-400 focus:outline-none"
               >
                 {myLists.map((l) => (
                   <option key={l.id} value={l.id}>
@@ -356,7 +356,7 @@ function SetupPanel({ myLists, onStart, saving }: SetupPanelProps) {
               value={opponent}
               onChange={(e) => setOpponent(e.target.value)}
               placeholder={tx('Ej: caballeros de Bretonia y un trabuquete', 'E.g. Bretonnian knights and a trebuchet')}
-              className="h-11 w-full rounded-xl border border-forge-3 bg-forge-2 px-3 text-parchment-50 focus:border-blood-500 focus:outline-none"
+              className="h-11 w-full rounded-xl border border-forge-3 bg-forge-2 px-3 text-parchment-50 focus:border-bronze-400 focus:outline-none"
             />
           </div>
         </div>

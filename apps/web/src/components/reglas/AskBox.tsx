@@ -3,22 +3,21 @@
  * Ola 5.
  */
 import { useState } from 'react';
-import { Sparkles, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { Card } from '../ui/Card.js';
 import { Button } from '../ui/Button.js';
 import { askApi, type AskResponse } from '../../lib/ask-api.js';
 import { mensajeDeError } from '../../lib/errores.js';
 import { tx } from '../../lib/idioma.js';
+import { BolaDeCristal } from '../BolaDeCristal.js';
 
 interface AskBoxProps {
   faction?: string;
   placeholder?: string;
   onResult?: (result: AskResponse, question: string) => void;
-  /** Optional: contenido extra arriba (ej: título de la sección) */
-  header?: React.ReactNode;
 }
 
-export function AskBox({ faction, placeholder, onResult, header }: AskBoxProps) {
+export function AskBox({ faction, placeholder, onResult }: AskBoxProps) {
   const [question, setQuestion] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -41,14 +40,13 @@ export function AskBox({ faction, placeholder, onResult, header }: AskBoxProps) 
 
   return (
     <Card>
-      {header}
       <form onSubmit={submit} className="space-y-2">
         <textarea
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           placeholder={placeholder ?? tx('Preguntá algo sobre las reglas…', 'Ask something about the rules…')}
           rows={2}
-          className="w-full rounded-xl border border-forge-3 bg-forge-1 px-3 py-2 text-sm text-parchment-50 placeholder:text-parchment-300/50 focus:border-blood-500 focus:outline-none"
+          className="w-full rounded-xl border border-forge-3 bg-forge-1 px-3 py-2 text-sm text-parchment-50 placeholder:text-parchment-300/50 focus:border-bronze-400 focus:outline-none"
           aria-label={tx('Pregunta al oráculo', 'Question for the oracle')}
         />
         <div className="flex items-center justify-between gap-2">
@@ -62,7 +60,7 @@ export function AskBox({ faction, placeholder, onResult, header }: AskBoxProps) 
             disabled={!question.trim() || loading}
             loading={loading}
           >
-            {loading ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
+            {loading ? <Loader2 size={14} className="animate-spin" /> : <BolaDeCristal size={18} />}
             {tx('Preguntar', 'Ask')}
           </Button>
         </div>

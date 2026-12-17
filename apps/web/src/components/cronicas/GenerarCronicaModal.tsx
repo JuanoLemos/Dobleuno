@@ -99,7 +99,7 @@ export function GenerarCronicaModal({ cronica, onClose, onGenerar }: GenerarCron
                 key={t.id}
                 className={`flex cursor-pointer gap-3 rounded-lg border p-3 transition-colors ${
                   tono === t.id
-                    ? 'border-blood-400 bg-forge-2'
+                    ? 'border-bronze-400 bg-forge-2'
                     : 'border-parchment-300/20 hover:border-parchment-300/40'
                 }`}
               >
@@ -109,7 +109,7 @@ export function GenerarCronicaModal({ cronica, onClose, onGenerar }: GenerarCron
                   value={t.id}
                   checked={tono === t.id}
                   onChange={() => setTono(t.id)}
-                  className="mt-1 accent-blood-400"
+                  className="mt-1 accent-bronze-400"
                 />
                 <span>
                   <span className="block text-sm font-medium text-parchment-50">{t.label}</span>

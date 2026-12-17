@@ -78,7 +78,7 @@ export function Register() {
           type="checkbox"
           checked={consent}
           onChange={(e) => setConsent(e.target.checked)}
-          className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-blood-500"
+          className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-bronze-400"
           required
         />
         <span>
@@ -110,12 +110,12 @@ export function Register() {
       <Button type="submit" loading={loading} fullWidth size="lg">
         <FormattedMessage id="auth.signup.cta" />
       </Button>
-      <p className="text-center text-sm text-parchment-300">
-        <FormattedMessage id="auth.login" /> ·{' '}
-        <Link to="/login" className="text-blood-400 underline-offset-4 hover:underline">
-          →
-        </Link>
-      </p>
+      <Link
+        to="/login"
+        className="flex min-h-11 items-center justify-center text-bronze-200 underline underline-offset-4"
+      >
+        <FormattedMessage id="auth.login" />
+      </Link>
     </form>
   );
 }

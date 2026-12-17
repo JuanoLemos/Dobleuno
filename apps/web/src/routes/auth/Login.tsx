@@ -58,12 +58,12 @@ export function Login() {
       <Button type="submit" loading={loading} fullWidth size="lg">
         <FormattedMessage id="auth.signin.cta" />
       </Button>
-      <p className="text-center text-sm text-parchment-300">
-        <FormattedMessage id="auth.register" /> ·{' '}
-        <Link to="/register" className="text-blood-400 underline-offset-4 hover:underline">
-          →
-        </Link>
-      </p>
+      <Link
+        to="/register"
+        className="flex min-h-11 items-center justify-center text-bronze-200 underline underline-offset-4"
+      >
+        <FormattedMessage id="auth.register" />
+      </Link>
     </form>
   );
 }

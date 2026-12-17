@@ -8,7 +8,6 @@
  */
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Sparkles } from 'lucide-react';
 
 import { CodexLayout } from '../components/codex/CodexLayout.js';
 import { CodexSearchBox } from '../components/codex/CodexSearchBox.js';
@@ -28,6 +27,7 @@ import {
 } from '../lib/codex-api.js';
 import { mensajeDeError } from '../lib/errores.js';
 import { tx } from '../lib/idioma.js';
+import { BolaDeCristal } from '../components/BolaDeCristal.js';
 
 export function CodexReglas() {
   const [params, setParams] = useSearchParams();
@@ -119,7 +119,7 @@ export function CodexReglas() {
       <section className="codex-wide pt-2 md:pt-6">
         <details className="codex-no-print mb-4">
           <summary className="flex min-h-11 cursor-pointer items-center gap-2 text-sm codex-accent">
-            <Sparkles size={14} />
+            <BolaDeCristal size={18} />
             {tx('Preguntarle al oráculo', 'Ask the oracle')}
           </summary>
           <div className="mt-3">

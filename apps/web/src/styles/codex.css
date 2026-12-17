@@ -5,18 +5,9 @@
  * (Tailwind v3). El sistema de pieles son custom properties, así que es
  * agnóstico de la versión de Tailwind; lo que cambia es cómo se declaran.
  *
- * ── Dos reglas que no son negociables ────────────────────────────────────
- *
- * 1. TODA clase lleva el prefijo `codex-`. `.scroll-divider`, `.cta-primary`,
- *    `.cta-ghost` y `.grain` YA EXISTEN en styles/portal.css con definiciones
- *    distintas, y ese archivo lo usa la Home cream. Importar el CSS del portal
- *    tal cual rompe `/` en silencio: mismo nombre, otro diseño.
- *
- * 2. Los tokens viven bajo `body[data-skin='codex']`, no en `:root`. El body de la
- *    app es dark forge y no debe moverse cuando el usuario entra al Codex y
- *    vuelve. CodexLayout pone y saca el atributo.
- *
- * Solo dark: el toggle light/dark quedó fuera del MVP (ver el plan de la ola).
+ * Toda clase lleva el prefijo `codex-`. Los tokens cuelgan de
+ * `body[data-skin='codex']`, que pone `usePielCodex`. Desde la ola 15 la usa la
+ * app entera; los mismos valores están en tailwind.config.ts.
  */
 
 body[data-skin='codex'] {
@@ -246,28 +237,53 @@ a.codex-block:hover {
   color: var(--codex-muted);
 }
 
-/* ===== Navegación — cuatro secciones que entran en 360px ===== */
+/* ===== Encabezado y menú ===== */
 
-.codex-nav {
-  display: flex;
-  align-items: center;
-  font-size: 0.875rem;
+.codex-encabezado {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--codex-bg);
+  border-bottom: 1px solid var(--codex-line);
 }
-.codex-nav a {
-  display: flex;
-  align-items: center;
+.codex-encabezado .codex-wide {
   min-height: 3.25rem;
-  padding: 0 0.625rem;
-  color: var(--codex-muted);
 }
-.codex-nav a[aria-current='page'] {
+.codex-surface .codex-encabezado a {
+  color: var(--codex-fg);
+}
+.codex-surface .codex-encabezado .codex-icono {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
   color: var(--codex-accent);
 }
-/* A 360 px entran las cuatro secciones y el idioma sólo con menos aire. */
-@media (max-width: 26rem) {
-  .codex-nav a {
-    padding: 0 0.375rem;
-  }
+
+.codex-menu section + section {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--codex-line);
+}
+.codex-menu h3 {
+  font-size: 1.125rem;
+  color: var(--codex-accent);
+}
+.codex-menu section > a,
+.codex-menu section > button,
+.codex-menu-fila {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 0.25rem;
+  text-align: left;
+  color: var(--codex-fg);
+}
+.codex-menu section > a[aria-current='page'] {
+  color: var(--codex-accent);
+  background: var(--codex-bg-elev);
 }
 
 /* ===== Filtros — buscador arriba, selectores abajo; en fila si hay lugar ===== */
@@ -481,8 +497,29 @@ a.codex-block:hover {
 .codex-ventana a {
   color: var(--codex-accent);
 }
+.codex-ventana-fondo[data-lateral] {
+  align-items: stretch;
+  justify-content: flex-end;
+}
+.codex-ventana-fondo[data-lateral] .codex-ventana {
+  width: min(20rem, 88vw);
+  max-height: none;
+  border-top: 0;
+  border-left: 1px solid var(--codex-accent);
+  animation: codex-entrar 180ms ease-out;
+}
+@keyframes codex-entrar {
+  from {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .codex-ventana-fondo[data-lateral] .codex-ventana {
+    animation: none;
+  }
+}
 @media (min-width: 40rem) {
-  .codex-ventana-fondo {
+  .codex-ventana-fondo:not([data-lateral]) {
     align-items: center;
   }
   .codex-ventana[data-completa] {

@@ -86,13 +86,13 @@ que hoy da un dato equivocado, después lo que otras olas necesitan.
 - [x] Unidades agrupadas por categoría.
 - [x] La tarjeta se agranda con perfil, equipo, opciones y reglas, y cada regla se abre en una ventana.
 
-### Ola 15 — Navegación y marca ⏳
+### Ola 15 — Navegación y marca ✅
 
-- [ ] La app con cuenta usa el estilo visual del Codex; hoy al ingresar parece otra app.
-- [ ] Sacar el escudo duplicado: lo muestran el encabezado y el banner del club.
-- [ ] Menú de tres líneas en lugar de las pestañas, con todas las secciones, ingresar/salir y la
-  configuración general (idioma incluido).
-- [ ] Bola de cristal como ícono del oráculo, en todos los lugares donde aparece.
+- [x] Toda la app usa el estilo visual del Codex: portada, ingreso, ejércitos, batallas, mesas y
+  crónicas.
+- [x] Un solo escudo, en el encabezado. El club pasó del banner a una ventana del menú.
+- [x] Menú de tres líneas en lugar de las pestañas, con todas las secciones, ingresar/salir y el idioma.
+- [x] Bola de cristal como ícono del oráculo, que ahora tiene pantalla propia (`/oraculo`).
 
 ### Ola 16 — Reglamento en modo libro ⏳
 

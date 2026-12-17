@@ -3,13 +3,6 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
-    --color-forge: #0a0a0a;
-    --color-blood: #a01919;
-    --color-bronze: #b8860b;
-    --color-parchment: #f7f5f0;
-  }
-
   html {
     -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
@@ -18,6 +11,10 @@
   body {
     @apply min-h-[100dvh] bg-forge-0 text-parchment-50 font-sans;
     overscroll-behavior-y: none;
+  }
+
+  ::placeholder {
+    @apply text-parchment-500;
   }
 
   /* Safe areas para iPhone con notch */
@@ -59,13 +56,13 @@
 
   /* Texturas del brand kit — sobre la card, oscurecidas para legibilidad */
   .card-texture-iron {
-    background-image: linear-gradient(rgba(10, 10, 10, 0.78), rgba(10, 10, 10, 0.78)),
+    background-image: linear-gradient(rgba(26, 20, 16, 0.82), rgba(26, 20, 16, 0.82)),
       url('/brand/tile-iron-plate.png');
     background-size: cover;
     background-position: center;
   }
   .card-texture-leather {
-    background-image: linear-gradient(rgba(10, 10, 10, 0.78), rgba(10, 10, 10, 0.78)),
+    background-image: linear-gradient(rgba(26, 20, 16, 0.82), rgba(26, 20, 16, 0.82)),
       url('/brand/tile-leather-tome.png');
     background-size: cover;
     background-position: center;

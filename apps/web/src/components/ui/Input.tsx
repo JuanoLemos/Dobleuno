@@ -32,7 +32,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           className={cn(
             'h-11 w-full rounded-xl border bg-forge-1 text-parchment-50',
             'placeholder:text-parchment-300/50',
-            'focus:outline-none focus:ring-2 focus:ring-blood-500/40 focus:border-blood-500',
+            'focus:outline-none focus:ring-2 focus:ring-bronze-400/40 focus:border-bronze-400',
             'transition-colors',
             startIcon ? 'pl-10 pr-4' : 'px-4',
             error ? 'border-blood-500' : 'border-forge-3',

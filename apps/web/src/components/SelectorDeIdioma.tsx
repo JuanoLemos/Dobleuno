@@ -1,5 +1,5 @@
 /**
- * SelectorDeIdioma — español o inglés, en la barra de arriba de cada pantalla.
+ * SelectorDeIdioma — español o inglés, en el menú y en la pantalla de ingreso.
  *
  * Un `<select>` nativo: en el celular abre la lista del sistema, y cerrado
  * ocupa lo que dos letras. Las opciones van cada una en su idioma, para que
@@ -16,8 +16,37 @@ const IDIOMAS: Array<{ locale: Locale; nombre: string }> = [
   { locale: 'en', nombre: 'English' },
 ];
 
-export function SelectorDeIdioma({ className }: { className?: string }) {
+interface SelectorDeIdiomaProps {
+  className?: string;
+  /** Como fila del menú: nombre y valor escritos. */
+  enMenu?: boolean;
+}
+
+export function SelectorDeIdioma({ className, enMenu }: SelectorDeIdiomaProps) {
   const { locale, elegir } = useIdioma();
+
+  const opciones = IDIOMAS.map((i) => (
+    <option key={i.locale} value={i.locale}>
+      {i.nombre}
+    </option>
+  ));
+
+  if (enMenu) {
+    return (
+      <label className="codex-menu-fila">
+        <Languages size={20} aria-hidden="true" />
+        {tx('Idioma', 'Language')}
+        <select
+          aria-label={tx('Idioma', 'Language')}
+          value={locale}
+          onChange={(e) => elegir(e.target.value as Locale)}
+          className="codex-select ml-auto !w-auto"
+        >
+          {opciones}
+        </select>
+      </label>
+    );
+  }
 
   return (
     <label
@@ -35,11 +64,7 @@ export function SelectorDeIdioma({ className }: { className?: string }) {
         onChange={(e) => elegir(e.target.value as Locale)}
         className="absolute inset-0 h-full w-full cursor-pointer text-base opacity-0"
       >
-        {IDIOMAS.map((i) => (
-          <option key={i.locale} value={i.locale} className="bg-white text-black">
-            {i.nombre}
-          </option>
-        ))}
+        {opciones}
       </select>
     </label>
   );

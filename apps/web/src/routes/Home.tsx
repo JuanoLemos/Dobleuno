@@ -1,83 +1,42 @@
 /**
- * Home — portal cream de bienvenida (Ola 10, Día 1).
+ * Home — la portada.
  *
- * NO usa el AppShell dark. Es una vista editorial con identidad pergamino,
- * inspirada en portal-dobleuno.html. Desde acá el usuario "entra al app"
- * (cruza de cream a dark) yendo a /reglas, /listas, /mesas.
- *
- * El shell dark (TabShell) sigue siendo el contexto de las features;
- * la home es el umbral editorial entre la web pública y el app.
- *
- * Layout mobile-first, responsive a desktop con grid 12-cols.
+ * Usa el mismo encabezado y la misma piel que el resto de la app.
  */
 import { Link } from 'react-router-dom';
 import { FormattedMessage } from 'react-intl';
 import type { LucideIcon } from 'lucide-react';
-import { BookOpen, ScrollText, CalendarDays, Sparkles, ArrowRight } from 'lucide-react';
+import { BookOpen, ScrollText, CalendarDays, ArrowRight } from 'lucide-react';
 
-import { Sigil } from '../components/Sigil.js';
+import { BolaDeCristal } from '../components/BolaDeCristal.js';
+import { Encabezado } from '../components/shell/Encabezado.js';
 import { authClient } from '../lib/auth-client.js';
 import { cn } from '../lib/cn.js';
 import '../styles/portal.css';
-import { SelectorDeIdioma } from '../components/SelectorDeIdioma.js';
+import { usePielCodex } from '../lib/piel-codex.js';
 import { tx } from '../lib/idioma.js';
 
 export function Home() {
+  usePielCodex();
   const session = authClient.useSession();
   const isLoggedIn = Boolean(session.data?.user);
 
   return (
-    <div className="grain min-h-[100dvh] bg-parchment-50 text-ink antialiased">
-      {/* Header — sigil + auth indicator */}
-      <header className="border-b border-parchment-200/60">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5 md:px-8">
-          <Link to="/" className="flex items-center gap-3">
-            <Sigil size="mini" />
-            <span className="hidden font-serif text-2xl tracking-tight sm:inline">
-              <FormattedMessage id="app.name" />
-            </span>
-          </Link>
-          <div className="flex items-center gap-3">
-            <SelectorDeIdioma className="text-ink-soft" />
-            {isLoggedIn ? (
-              <Link
-                to="/listas"
-                className="cta-primary text-parchment-50 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium"
-              >
-                <FormattedMessage id="home.cta.bottom" defaultMessage="Entrar al app" />
-              </Link>
-            ) : (
-              <>
-                <Link
-                  to="/login"
-                  className="hidden text-sm text-ink-soft hover:text-ink sm:inline"
-                >
-                  <FormattedMessage id="home.cta.signin" defaultMessage="Ingresá" />
-                </Link>
-                <Link
-                  to="/register"
-                  className="cta-primary text-parchment-50 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium"
-                >
-                  <FormattedMessage id="home.cta.signup" defaultMessage="Crear cuenta" />
-                </Link>
-              </>
-            )}
-          </div>
-        </div>
-      </header>
+    <div className="codex-surface antialiased">
+      <Encabezado />
 
       {/* Hero */}
       <section className="mx-auto max-w-6xl px-6 pb-20 pt-16 md:px-8 md:pt-24">
         <div className="grid items-end gap-10 md:grid-cols-12">
           <div className="md:col-span-7">
-            <p className="mb-6 text-xs uppercase tracking-[0.2em] text-ink-muted">
+            <p className="mb-6 text-xs uppercase tracking-[0.2em] text-parchment-400">
               <FormattedMessage id="home.eyebrow" />
             </p>
             <h1 className="font-serif text-5xl leading-[1.02] tracking-tight md:text-7xl">
               <FormattedMessage id="home.headline.l1" defaultMessage="El compañero de" />
               <br />
               <FormattedMessage id="home.headline.l2" defaultMessage="mesa" />{' '}
-              <span className="text-blood-500">
+              <span className="text-bronze-400">
                 <FormattedMessage
                   id="home.headline.l2.accent"
                   defaultMessage="que cabe"
@@ -86,7 +45,7 @@ export function Home() {
               <br />
               <FormattedMessage id="home.headline.l3" defaultMessage="en tu celu." />
             </h1>
-            <p className="mt-6 max-w-xl text-lg text-ink-soft">
+            <p className="mt-6 max-w-xl text-lg text-parchment-200">
               <FormattedMessage
                 id="home.subheadline"
                 defaultMessage="Listas, batallas y reglas de The Old World en la mano. Sin communities, sin leaderboards. Solo vos, tu ejército y un asistente que sabe de qué se trata."
@@ -98,7 +57,7 @@ export function Home() {
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 to={isLoggedIn ? '/listas' : '/register'}
-                className="cta-primary text-parchment-50 rounded-full px-6 py-3 text-base font-medium"
+                className="cta-primary !text-forge-0 px-6 py-3 text-base font-medium"
               >
                 <FormattedMessage
                   id="home.cta.primary"
@@ -107,12 +66,12 @@ export function Home() {
               </Link>
               <Link
                 to="/reglas"
-                className="cta-ghost text-ink rounded-full px-6 py-3 text-base"
+                className="cta-ghost !text-parchment-50 px-6 py-3 text-base"
               >
                 <FormattedMessage id="home.cta.secondary" defaultMessage="Ver el reglamento" />
               </Link>
             </div>
-            <p className="mt-6 text-xs text-ink-muted">
+            <p className="mt-6 text-xs text-parchment-400">
               {tx('Hecho en la mesa, para la mesa.', 'Made at the table, for the table.')}
             </p>
           </div>
@@ -127,7 +86,7 @@ export function Home() {
       <section className="mx-auto max-w-6xl px-6 py-16 md:px-8 md:py-20">
         <div className="mb-12 grid gap-10 md:grid-cols-12">
           <div className="md:col-span-7">
-            <p className="mb-4 text-xs uppercase tracking-[0.2em] text-ink-muted">
+            <p className="mb-4 text-xs uppercase tracking-[0.2em] text-parchment-400">
               <FormattedMessage id="home.section.features.eyebrow" />
             </p>
             <h2 className="font-serif text-4xl leading-tight md:text-5xl">
@@ -137,7 +96,7 @@ export function Home() {
             </h2>
           </div>
           <div className="md:col-span-5">
-            <p className="text-ink-soft">
+            <p className="text-parchment-200">
               <FormattedMessage id="home.section.features.lede" />
             </p>
           </div>
@@ -150,7 +109,7 @@ export function Home() {
             titleId="home.feature.codex.title"
             descId="home.feature.codex.desc"
             ctaId="home.feature.codex.cta"
-            iconColor="text-bronze-500"
+            iconColor="text-bronze-400"
           />
           <FeatureCard
             to="/listas"
@@ -158,7 +117,7 @@ export function Home() {
             titleId="home.feature.listas.title"
             descId="home.feature.listas.desc"
             ctaId="home.feature.listas.cta"
-            iconColor="text-blood-500"
+            iconColor="text-bronze-400"
             requiresAuth
             isLoggedIn={isLoggedIn}
           />
@@ -168,7 +127,7 @@ export function Home() {
             titleId="home.feature.mesas.title"
             descId="home.feature.mesas.desc"
             ctaId="home.feature.mesas.cta"
-            iconColor="text-bronze-700"
+            iconColor="text-bronze-400"
             requiresAuth
             isLoggedIn={isLoggedIn}
           />
@@ -180,7 +139,7 @@ export function Home() {
       <section className="mx-auto max-w-6xl px-6 py-16 md:px-8 md:py-20">
         <div className="grid items-start gap-12 md:grid-cols-12">
           <div className="md:col-span-5">
-            <p className="mb-4 text-xs uppercase tracking-[0.2em] text-ink-muted">
+            <p className="mb-4 text-xs uppercase tracking-[0.2em] text-parchment-400">
               <FormattedMessage id="home.section.oracle.eyebrow" />
             </p>
             <h2 className="font-serif text-4xl leading-tight md:text-5xl">
@@ -188,40 +147,40 @@ export function Home() {
               <br />
               <FormattedMessage id="home.section.oracle.title.l2" />
             </h2>
-            <p className="mt-4 text-ink-soft">
+            <p className="mt-4 text-parchment-200">
               <FormattedMessage id="home.section.oracle.lede" />
             </p>
             <div className="mt-6">
               <Link
-                to="/reglas"
-                className="cta-ghost text-ink inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm"
+                to="/oraculo"
+                className="cta-ghost !text-parchment-50 inline-flex items-center gap-2 px-5 py-2.5 text-sm"
               >
-                <Sparkles size={14} />
-                <FormattedMessage id="home.feature.codex.cta" defaultMessage="Buscar regla" />
+                <BolaDeCristal size={16} />
+                {tx('Preguntarle al oráculo', 'Ask the oracle')}
               </Link>
             </div>
           </div>
           <div className="md:col-span-7">
-            <div className="rounded-3xl border border-parchment-200 bg-parchment-100 p-5 shadow-cream-soft md:p-7">
+            <div className="rounded-3xl border border-forge-3 bg-forge-1 p-5 md:p-7">
               <div className="mb-4 flex justify-end">
                 <div className="bubble-ask max-w-md rounded-2xl px-4 py-3">
-                  <p className="mb-1 text-[10px] uppercase tracking-widest text-bronze-700">
+                  <p className="mb-1 text-[10px] uppercase tracking-widest text-bronze-400">
                     {tx('Vos', 'You')}
                   </p>
-                  <p className="text-sm text-ink">
+                  <p className="text-sm text-parchment-50">
                     <FormattedMessage id="home.oracle.ask" />
                   </p>
                 </div>
               </div>
               <div className="flex justify-start">
                 <div className="bubble-answer max-w-md rounded-2xl px-4 py-3">
-                  <p className="mb-1 text-[10px] uppercase tracking-widest text-blood-500">
+                  <p className="mb-1 text-[10px] uppercase tracking-widest text-bronze-400">
                     Dobleuno
                   </p>
-                  <p className="text-sm leading-relaxed text-ink">
+                  <p className="text-sm leading-relaxed text-parchment-50">
                     <FormattedMessage id="home.oracle.answer" />
                   </p>
-                  <p className="mt-3 text-[10px] italic text-ink-muted">
+                  <p className="mt-3 text-[10px] italic text-parchment-400">
                     <FormattedMessage id="home.oracle.source" />
                   </p>
                 </div>
@@ -236,7 +195,7 @@ export function Home() {
       <section className="mx-auto max-w-6xl px-6 py-16 md:px-8 md:py-20">
         <div className="mb-10 grid gap-6 md:grid-cols-12">
           <div className="md:col-span-5">
-            <p className="mb-4 text-xs uppercase tracking-[0.2em] text-ink-muted">
+            <p className="mb-4 text-xs uppercase tracking-[0.2em] text-parchment-400">
               <FormattedMessage id="home.section.roadmap.eyebrow" />
             </p>
             <h2 className="font-serif text-4xl leading-tight md:text-5xl">
@@ -244,7 +203,7 @@ export function Home() {
             </h2>
           </div>
           <div className="md:col-span-7">
-            <p className="text-ink-soft">
+            <p className="text-parchment-200">
               <FormattedMessage id="home.section.roadmap.lede" />
             </p>
           </div>
@@ -262,10 +221,10 @@ export function Home() {
             <li
               key={item.texto}
               className={cn(
-                'flex items-center justify-between gap-4 rounded-2xl border bg-parchment-50 px-5 py-4 shadow-cream-soft',
+                'flex items-center justify-between gap-4 rounded-2xl border bg-forge-1 px-5 py-4',
                 item.current
-                  ? 'border-blood-500/40'
-                  : 'border-parchment-200',
+                  ? 'border-bronze-400'
+                  : 'border-forge-3',
               )}
             >
               <div className="flex items-center gap-4">
@@ -273,15 +232,15 @@ export function Home() {
                   className={cn(
                     'rounded-full px-3 py-1 text-xs font-medium',
                     item.done
-                      ? 'bg-bronze-500/15 text-bronze-700'
+                      ? 'bg-bronze-500/15 text-bronze-400'
                       : item.current
-                        ? 'bg-blood-500 text-parchment-50'
-                        : 'bg-parchment-200 text-ink-soft',
+                        ? 'bg-bronze-400 text-forge-0'
+                        : 'bg-forge-3 text-parchment-200',
                   )}
                 >
                   {item.done ? tx('Listo', 'Done') : item.current ? tx('En curso', 'In progress') : tx('Después', 'Later')}
                 </span>
-                <span className="text-sm text-ink">{item.texto}</span>
+                <span className="text-sm text-parchment-50">{item.texto}</span>
               </div>
             </li>
           ))}
@@ -289,7 +248,7 @@ export function Home() {
       </section>
 
       {/* CTA bottom */}
-      <section className="border-t border-parchment-200/60 bg-parchment-100/60">
+      <section className="border-t border-forge-3 bg-forge-1">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-6 py-16 md:grid-cols-12 md:px-8">
           <div className="md:col-span-7">
             <h3 className="font-serif text-3xl leading-tight md:text-4xl">
@@ -298,7 +257,7 @@ export function Home() {
                 defaultMessage="Entrar al app"
               />
             </h3>
-            <p className="mt-3 max-w-xl text-ink-soft">
+            <p className="mt-3 max-w-xl text-parchment-200">
               <FormattedMessage
                 id="home.subheadline"
                 defaultMessage="Listas, batallas y reglas de The Old World en la mano."
@@ -312,7 +271,7 @@ export function Home() {
             {isLoggedIn ? (
               <Link
                 to="/listas"
-                className="cta-primary text-parchment-50 inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-medium"
+                className="cta-primary !text-forge-0 inline-flex items-center gap-2 px-6 py-3 text-sm font-medium"
               >
                 <FormattedMessage id="home.cta.bottom" defaultMessage="Entrar al app" />
                 <ArrowRight size={14} />
@@ -321,13 +280,13 @@ export function Home() {
               <>
                 <Link
                   to="/login"
-                  className="cta-ghost text-ink rounded-full px-5 py-3 text-sm"
+                  className="cta-ghost !text-parchment-50 px-5 py-3 text-sm"
                 >
                   <FormattedMessage id="home.cta.signin" defaultMessage="Ingresá" />
                 </Link>
                 <Link
                   to="/register"
-                  className="cta-primary text-parchment-50 inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-medium"
+                  className="cta-primary !text-forge-0 inline-flex items-center gap-2 px-5 py-3 text-sm font-medium"
                 >
                   <FormattedMessage id="home.cta.signup" defaultMessage="Crear cuenta" />
                   <ArrowRight size={14} />
@@ -339,13 +298,13 @@ export function Home() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-parchment-200/60">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-8 text-xs text-ink-muted md:px-8">
+      <footer className="border-t border-forge-3">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-8 text-xs text-parchment-400 md:px-8">
           <p>© 2026 Dobleuno</p>
           <p>
             {tx('Fuente de reglas:', 'Rules source:')}{' '}
             <a
-              className="underline underline-offset-2 hover:text-blood-500"
+              className="underline underline-offset-2 hover:text-bronze-400"
               href="https://tow.whfb.app"
             >
               tow.whfb.app
@@ -388,18 +347,18 @@ function FeatureCard({
   return (
     <Link
       to={href}
-      className="group rounded-2xl border border-parchment-200 bg-parchment-50 p-6 shadow-cream-soft transition-all hover:-translate-y-0.5 hover:border-parchment-300 hover:shadow-cream-lifted"
+      className="group rounded-2xl border border-forge-3 bg-forge-1 p-6 transition-all hover:-translate-y-0.5 hover:border-bronze-400"
     >
-      <div className={cn('mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-parchment-100', iconColor)}>
+      <div className={cn('mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-forge-1', iconColor)}>
         <Icon size={20} />
       </div>
-      <h3 className="font-serif text-2xl text-ink">
+      <h3 className="font-serif text-2xl text-parchment-50">
         <FormattedMessage id={titleId} />
       </h3>
-      <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+      <p className="mt-2 text-sm leading-relaxed text-parchment-200">
         <FormattedMessage id={descId} />
       </p>
-      <div className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-blood-500 group-hover:gap-2.5 transition-all">
+      <div className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-bronze-400 group-hover:gap-2.5 transition-all">
         <FormattedMessage id={ctaId} />
         <ArrowRight size={14} />
       </div>

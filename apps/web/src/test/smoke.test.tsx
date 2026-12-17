@@ -1,11 +1,11 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render } from '@testing-library/react';
-import { screen } from '@testing-library/dom';
+import { fireEvent, screen, within } from '@testing-library/dom';
 import { IntlProvider } from 'react-intl';
 import { MemoryRouter } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 
-import { AppShell } from '../components/layout/AppShell.js';
+import { TabShell } from '../components/shell/TabShell.js';
 import { Listas } from '../routes/Listas.js';
 import { Batalla } from '../routes/Batalla.js';
 import { CodexReglas } from '../routes/CodexReglas.js';
@@ -111,7 +111,7 @@ describe('Smoke — Mesas (Ola 9)', () => {
   });
 });
 
-describe('Smoke — Home portal cream (Ola 10)', () => {
+describe('Smoke — portada', () => {
   it('Renderiza el hero con eyebrow y CTAs', () => {
     wrap(<Home />, '/');
     expect(
@@ -134,26 +134,27 @@ describe('Smoke — Home portal cream (Ola 10)', () => {
   });
 });
 
-describe('Smoke — TabShell (Ola 8)', () => {
-  beforeEach(() => {
-    // Render fresh — los mocks se resetean por vi.resetAllMocks implícito.
+describe('encabezado y menú', () => {
+  it('muestra un solo escudo', () => {
+    const { container } = wrap(<TabShell />);
+    expect(container.querySelectorAll('.sigil-mark')).toHaveLength(1);
   });
 
-  it('Muestra header con Sigil + Dobleuno + auth indicator', () => {
-    wrap(<AppShell />);
-    expect(screen.getByText('Dobleuno')).toBeInTheDocument();
+  it('el menú lleva a todas las secciones, al idioma y al ingreso', () => {
+    wrap(<TabShell />);
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir el menú' }));
+    const menu = within(screen.getByRole('dialog', { name: 'Menú' }));
+    expect(menu.getByRole('link', { name: 'Oráculo' })).toHaveAttribute('href', '/oraculo');
+    // Sin cuenta, lo que la pide lleva a ingresar.
+    expect(menu.getByRole('link', { name: /Ejércitos/ })).toHaveAttribute('href', '/login');
+    expect(menu.getByLabelText('Idioma')).toBeInTheDocument();
+    expect(menu.getByRole('link', { name: 'Ingresar o crear cuenta' })).toBeInTheDocument();
   });
 
-  it('Muestra NavTabs con Codex, Ejércitos y Mesas', () => {
-    wrap(<AppShell />);
-    expect(screen.getByText('Codex')).toBeInTheDocument();
-    expect(screen.getByText('Ejércitos')).toBeInTheDocument();
-    expect(screen.getByText('Mesas')).toBeInTheDocument();
-  });
-
-  it('Muestra ClubBanner con nombre del club cargado', async () => {
-    wrap(<AppShell />);
-    // clubApi.get() devuelve "Test Club" mockeado
-    expect(await screen.findByText(/Test Club/)).toBeInTheDocument();
+  it('abre la información del club', async () => {
+    wrap(<TabShell />);
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir el menú' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Información del club' }));
+    expect(await screen.findByRole('dialog', { name: 'Test Club' })).toBeInTheDocument();
   });
 });
