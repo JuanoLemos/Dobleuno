@@ -60,9 +60,8 @@ para abrirla a un club están en [`doc/legal/`](doc/legal/ANALISIS-LICENCIAS-COM
 
 ## Próximas olas
 
-Pedidas el 2026-12-17, después de usar la app en el celular (olas 13 a 22 hechas
-pendientes). El orden es una propuesta: primero lo
-que hoy da un dato equivocado, después lo que otras olas necesitan.
+Pedidas el 2026-12-17, después de usar la app en el celular (olas 13 a 22,
+hechas). El orden fue: primero lo que hoy da un dato equivocado, después lo que otras olas necesitan.
 
 ### Ola 13 — Textos del reglamento confiables ✅
 
