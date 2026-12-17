@@ -79,7 +79,7 @@ export function Sobre() {
 
   return (
     <CodexLayout titulo="Sobre" descripcion="Qué es el Codex de Dobleuno, cómo se arma y bajo qué términos.">
-      <section className="codex-narrow py-12">
+      <section className="codex-narrow py-6 md:py-12">
         <p className="codex-label mb-3">§ Sobre</p>
         <h1 className="mb-4 font-serif text-4xl leading-tight md:text-5xl">Qué es esto.</h1>
         <p className="max-w-2xl text-lg leading-relaxed">

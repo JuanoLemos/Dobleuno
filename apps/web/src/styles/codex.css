@@ -81,17 +81,19 @@ body[data-skin='codex']::before {
   color: var(--codex-bg);
 }
 
-/* ===== Contenedores ===== */
+/* ===== Contenedores =====
+   Sólo fijan lo horizontal. Con `padding: 0 1.5rem` le ganaban a los `py-*` de
+   cada página, y los títulos quedaban pegados al encabezado. */
 
 .codex-narrow {
   max-width: 56rem;
-  margin: 0 auto;
-  padding: 0 1.5rem;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
 }
 .codex-wide {
   max-width: 72rem;
-  margin: 0 auto;
-  padding: 0 1.5rem;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
 }
 
 /* ===== Divisores ===== */
@@ -100,14 +102,12 @@ body[data-skin='codex']::before {
   height: 1px;
   background: var(--codex-line);
   border: 0;
-  margin: 0;
 }
 .codex-divider-accent {
   height: 1px;
   background: var(--codex-accent);
   opacity: 0.5;
   border: 0;
-  margin: 0;
 }
 
 /* ===== Tags ===== */
@@ -266,17 +266,26 @@ a.codex-block:hover {
   margin-right: -0.625rem;
 }
 
-/* ===== Filtros de unidades ===== */
+/* ===== Filtros — buscador arriba, selectores abajo; en fila si hay lugar ===== */
 
 .codex-filtros {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
 }
 .codex-filtros .codex-search {
-  grid-column: 1 / -1;
+  flex: 1 1 100%;
   max-width: none;
   min-height: 2.75rem;
+}
+.codex-filtros .codex-select {
+  flex: 1 1 0;
+  min-width: 0;
+}
+@media (min-width: 48rem) {
+  .codex-filtros .codex-search {
+    flex: 2 1 0;
+  }
 }
 .codex-select {
   width: 100%;

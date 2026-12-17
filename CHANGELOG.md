@@ -23,6 +23,8 @@ Cada versión lista los cambios técnicos. Donde existe, se anida abajo la **bit
 - El medidor pasa de 15 a 41 preguntas, con items y unidades, y mide el respaldo con `--sin-llm`.
 
 ### Changed
+- Reglas e Items filtran con un selector, como Unidades. Las 31 secciones del reglamento en fila
+  ocupaban la primera pantalla entera del celular. Al pasar de página se vuelve arriba.
 - El texto secundario del Codex pasa a un tono más claro (5,4:1 de contraste; era 4:1), y el menú
   marca la sección en la que estás, que no se distinguía.
 - El título completo de una ficha escrito en la pregunta la pone primera. Sin esto, las reglas
@@ -31,6 +33,8 @@ Cada versión lista los cambios técnicos. Donde existe, se anida abajo la **bit
   no eligió ninguna regla.
 
 ### Fixed
+- Los márgenes verticales del Codex no se aplicaban: los contenedores los pisaban y los títulos
+  quedaban pegados al encabezado.
 - Las opciones de las unidades se guardaban pegadas ("Any unit may:Upgrade one model…"). El parser
   conserva la lista anidada (`opcionesAPlano`). Requiere `npm run parse -- --kind=unit`, copiar
   `units.json` a `data/translated/` y volver a correr `kb:seed`.

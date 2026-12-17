@@ -2,7 +2,7 @@
 import { Link } from 'react-router-dom';
 
 import { costoDeUnidad, ejercitosDeUnidad, type CodexUnit } from '../../lib/codex-units.js';
-import { titulo } from './FacetNav.js';
+import { titulo } from '../../lib/codex-titulos.js';
 
 interface CodexUnitCardProps {
   unidad: CodexUnit;

@@ -18,6 +18,12 @@ export function Paginador({ page, limit, total, onChange }: PaginadorProps) {
   const ultima = Math.max(1, Math.ceil(total / limit));
   if (total <= limit) return null;
 
+  // Los botones están al pie: sin esto la página nueva se abre por el final.
+  function ir(destino: number): void {
+    onChange(destino);
+    window.scrollTo(0, 0);
+  }
+
   const desde = (page - 1) * limit + 1;
   const hasta = Math.min(page * limit, total);
 
@@ -27,7 +33,7 @@ export function Paginador({ page, limit, total, onChange }: PaginadorProps) {
         type="button"
         className="codex-cta-ghost disabled:opacity-40"
         disabled={page <= 1}
-        onClick={() => onChange(page - 1)}
+        onClick={() => ir(page - 1)}
       >
         <ChevronLeft size={14} className="mr-1 inline" />
         Anterior
@@ -41,7 +47,7 @@ export function Paginador({ page, limit, total, onChange }: PaginadorProps) {
         type="button"
         className="codex-cta-ghost disabled:opacity-40"
         disabled={page >= ultima}
-        onClick={() => onChange(page + 1)}
+        onClick={() => ir(page + 1)}
       >
         Siguiente
         <ChevronRight size={14} className="ml-1 inline" />

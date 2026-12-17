@@ -10,7 +10,7 @@ import { Link, useParams } from 'react-router-dom';
 
 import { CodexLayout } from '../components/codex/CodexLayout.js';
 import { FichaCodex } from '../components/codex/FichaCodex.js';
-import { tituloDeLista } from '../components/codex/FacetNav.js';
+import { tituloDeLista } from '../lib/codex-titulos.js';
 import {
   obtenerItem,
   nombreVisible,

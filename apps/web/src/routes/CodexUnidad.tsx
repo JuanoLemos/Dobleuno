@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 
 import { CodexLayout } from '../components/codex/CodexLayout.js';
-import { titulo } from '../components/codex/FacetNav.js';
+import { titulo } from '../lib/codex-titulos.js';
 import { OpcionesUnidad } from '../components/codex/OpcionesUnidad.js';
 import { PerfilUnidad } from '../components/codex/PerfilUnidad.js';
 import {
@@ -86,7 +86,7 @@ export function CodexUnidad() {
 
   return (
     <CodexLayout titulo={unidad.name} descripcion={`${unidad.name}: perfil, equipo y reglas.`}>
-      <article className="codex-narrow">
+      <article className="codex-narrow md:py-12">
         <Link
           to={ejercitos[0] ? `/unidades?ejercito=${ejercitos[0]}` : '/unidades'}
           className="codex-volver codex-no-print"

@@ -12,8 +12,9 @@ import { AvisoDeCache } from '../components/codex/AvisoDeCache.js';
 import { CodexLayout } from '../components/codex/CodexLayout.js';
 import { CodexSearchBox } from '../components/codex/CodexSearchBox.js';
 import { CodexUnitCard } from '../components/codex/CodexUnitCard.js';
-import { titulo } from '../components/codex/FacetNav.js';
+import { titulo } from '../lib/codex-titulos.js';
 import { Paginador } from '../components/codex/Paginador.js';
+import { SelectorFaceta } from '../components/codex/SelectorFaceta.js';
 import { LIMITE_POR_PAGINA, type MotivoDeCache } from '../lib/codex-api.js';
 import {
   facetasDeUnidades,
@@ -86,9 +87,7 @@ export function CodexUnidades() {
       titulo="Unidades"
       descripcion="Las unidades de Warhammer: The Old World, con su perfil, equipo y reglas."
     >
-      <section className="codex-wide">
-        {/* El padding vertical va adentro: .codex-wide fija el suyo y le gana al utilitario. */}
-        <div className="pt-6 md:pt-12">
+      <section className="codex-wide pt-6 md:pt-12">
         <h1 className="mb-4 font-serif text-3xl leading-tight md:text-5xl">Unidades</h1>
 
         <div className="codex-filtros">
@@ -98,36 +97,23 @@ export function CodexUnidades() {
             placeholder="Buscar por nombre o regla"
             label="Buscar unidades"
           />
-          <select
-            className="codex-select"
-            aria-label="Ejército"
+          <SelectorFaceta
+            label="Ejército"
+            todos="Todos los ejércitos"
+            facetas={facetas.ejercitos}
             value={ejercito}
-            onChange={(e) => actualizar({ ejercito: e.target.value })}
-          >
-            <option value="">Todos los ejércitos</option>
-            {facetas.ejercitos.map((f) => (
-              <option key={f.valor} value={f.valor}>
-                {titulo(f.valor)} ({f.count})
-              </option>
-            ))}
-          </select>
-          <select
-            className="codex-select"
-            aria-label="Tipo de tropa"
+            onChange={(v) => actualizar({ ejercito: v })}
+            formato={titulo}
+          />
+          <SelectorFaceta
+            label="Tipo de tropa"
+            todos="Todos los tipos"
+            facetas={facetas.tipos}
             value={tipo}
-            onChange={(e) => actualizar({ tipo: e.target.value })}
-          >
-            <option value="">Todos los tipos</option>
-            {facetas.tipos.map((f) => (
-              <option key={f.valor} value={f.valor}>
-                {f.valor} ({f.count})
-              </option>
-            ))}
-          </select>
+            onChange={(v) => actualizar({ tipo: v })}
+          />
         </div>
-        <div className="py-4">
-          <hr className="codex-divider-accent" />
-        </div>
+        <hr className="codex-divider-accent my-4" />
 
         <AvisoDeCache motivo={motivoCache} enCache={unidades.length} />
 
@@ -177,14 +163,10 @@ export function CodexUnidades() {
               page={page}
               limit={LIMITE_POR_PAGINA}
               total={total}
-              onChange={(p) => {
-                actualizar({ page: String(p) });
-                window.scrollTo(0, 0);
-              }}
+              onChange={(p) => actualizar({ page: String(p) })}
             />
           </>
         )}
-        </div>
       </section>
     </CodexLayout>
   );

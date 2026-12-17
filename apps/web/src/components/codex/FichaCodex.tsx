@@ -38,17 +38,17 @@ export function FichaCodex({
   children,
 }: FichaCodexProps) {
   return (
-    <article className="codex-narrow py-12">
-      <Link to={volverA} className="codex-no-print text-sm codex-muted">
+    <article className="codex-narrow md:py-12">
+      <Link to={volverA} className="codex-volver codex-no-print">
         ← {volverLabel}
       </Link>
 
-      <header className="mb-8 mt-4">
+      <header className="mb-6">
         <div className="mb-3 flex flex-wrap items-center gap-2">
           {tags}
           <span className="codex-label">§ {seccion}</span>
         </div>
-        <h1 className="font-serif text-4xl leading-tight md:text-5xl">{nombre}</h1>
+        <h1 className="font-serif text-3xl leading-tight md:text-5xl">{nombre}</h1>
         {original && <p className="mt-2 text-sm italic codex-muted">{original}</p>}
         <hr className="codex-divider-accent mt-4" />
       </header>

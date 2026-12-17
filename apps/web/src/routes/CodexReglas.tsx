@@ -13,10 +13,11 @@ import { Sparkles } from 'lucide-react';
 import { CodexLayout } from '../components/codex/CodexLayout.js';
 import { CodexSearchBox } from '../components/codex/CodexSearchBox.js';
 import { CodexRuleCard } from '../components/codex/CodexRuleCard.js';
-import { FacetNav, titulo } from '../components/codex/FacetNav.js';
 import { Paginador } from '../components/codex/Paginador.js';
+import { SelectorFaceta } from '../components/codex/SelectorFaceta.js';
 import { AvisoDeCache } from '../components/codex/AvisoDeCache.js';
 import { OraclePanel } from '../components/reglas/OraclePanel.js';
+import { titulo } from '../lib/codex-titulos.js';
 import { useDebounce } from '../lib/use-debounce.js';
 import {
   listarReglas,
@@ -90,26 +91,32 @@ export function CodexReglas() {
     >
       <section className="codex-hero">
         <div className="codex-hero-overlay" />
-        <div className="codex-wide relative z-10 pb-10 pt-12 md:pt-16">
-          <p className="codex-label mb-3">§ Reglas especiales · Codex</p>
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <h1 className="font-serif text-4xl leading-tight md:text-5xl">
-              {totalSecciones > 0 ? `${totalSecciones} reglas` : 'Reglas'} de The Old World.
-            </h1>
+        <div className="codex-wide relative z-10 py-6 md:pb-10 md:pt-16">
+          <h1 className="mb-4 font-serif text-3xl leading-tight md:text-5xl">
+            {totalSecciones > 0 ? `${totalSecciones} reglas` : 'Reglas'} de The Old World
+          </h1>
+          <div className="codex-filtros codex-no-print">
             <CodexSearchBox
               value={q}
               onChange={(v) => actualizar({ q: v })}
-              placeholder="Buscar regla (carga, cobertura, frenzy…)"
+              placeholder="Buscar regla (carga, frenzy…)"
               label="Buscar reglas"
             />
+            <SelectorFaceta
+              label="Sección del reglamento"
+              todos="Todas las secciones"
+              facetas={secciones}
+              value={cat ?? ''}
+              onChange={(v) => actualizar({ cat: v })}
+              formato={titulo}
+            />
           </div>
-          <hr className="codex-divider-accent mt-6" />
         </div>
       </section>
 
-      <section className="codex-wide py-10">
-        <details className="codex-no-print mb-8">
-          <summary className="flex cursor-pointer items-center gap-2 text-sm codex-accent">
+      <section className="codex-wide pt-2 md:pt-6">
+        <details className="codex-no-print mb-4">
+          <summary className="flex min-h-11 cursor-pointer items-center gap-2 text-sm codex-accent">
             <Sparkles size={14} />
             Preguntarle al oráculo
           </summary>
@@ -117,19 +124,6 @@ export function CodexReglas() {
             <OraclePanel />
           </div>
         </details>
-
-        {secciones.length > 0 && (
-          <>
-            <FacetNav
-              facetas={secciones}
-              seleccion={cat}
-              onSelect={(v) => actualizar({ cat: v })}
-              etiquetaTodos="Todas"
-              total={totalSecciones}
-            />
-            <hr className="codex-divider my-6" />
-          </>
-        )}
 
         <AvisoDeCache motivo={motivoCache} enCache={reglas.length} />
 
@@ -172,11 +166,9 @@ export function CodexReglas() {
 
         {reglas.length > 0 && (
           <>
-            {cat && (
-              <h2 className="mb-5 font-serif text-2xl">
-                {titulo(cat)} <span className="font-mono text-xs codex-muted">{total}</span>
-              </h2>
-            )}
+            <p className="mb-3 text-sm codex-muted" aria-live="polite">
+              {total} {total === 1 ? 'regla' : 'reglas'}
+            </p>
             <div className="grid gap-x-8 gap-y-4 md:grid-cols-2">
               {reglas.map((r) => (
                 <CodexRuleCard key={r.id} rule={r} />

@@ -10,9 +10,10 @@ import { useSearchParams } from 'react-router-dom';
 import { CodexLayout } from '../components/codex/CodexLayout.js';
 import { CodexSearchBox } from '../components/codex/CodexSearchBox.js';
 import { CodexItemCard } from '../components/codex/CodexItemCard.js';
-import { FacetNav, titulo } from '../components/codex/FacetNav.js';
 import { Paginador } from '../components/codex/Paginador.js';
+import { SelectorFaceta } from '../components/codex/SelectorFaceta.js';
 import { AvisoDeCache } from '../components/codex/AvisoDeCache.js';
+import { tituloDeLista } from '../lib/codex-titulos.js';
 import { useDebounce } from '../lib/use-debounce.js';
 import {
   listarItems,
@@ -87,35 +88,40 @@ export function CodexItems() {
       titulo="Items mágicos"
       descripcion="Los items mágicos de Warhammer: The Old World, con su costo en puntos."
     >
-      <section className="codex-wide py-12">
-        <div className="mb-10">
-          <p className="codex-label mb-3">§ Items mágicos · Codex</p>
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <h1 className="font-serif text-4xl leading-tight md:text-5xl">
-              {totalTipos > 0 ? `${totalTipos} items mágicos` : 'Items mágicos'}.
-            </h1>
-            <CodexSearchBox
-              value={q}
-              onChange={(v) => actualizar({ q: v })}
-              placeholder="Buscar item (espada, armadura, talismán…)"
-              label="Buscar items mágicos"
-            />
-          </div>
-          <hr className="codex-divider-accent mt-6" />
+      <section className="codex-wide pt-6 md:pt-12">
+        <h1 className="mb-4 font-serif text-3xl leading-tight md:text-5xl">
+          {totalTipos > 0 ? `${totalTipos} items mágicos` : 'Items mágicos'}
+        </h1>
+        <div className="codex-filtros codex-no-print">
+          <CodexSearchBox
+            value={q}
+            onChange={(v) => actualizar({ q: v })}
+            placeholder="Buscar item (espada, talismán…)"
+            label="Buscar items mágicos"
+          />
+          <SelectorFaceta
+            label="Tipo de item"
+            todos="Todos los tipos"
+            facetas={tipos}
+            value={cat ?? ''}
+            onChange={(v) => actualizar({ cat: v })}
+          />
         </div>
-
-        {tipos.length > 0 && (
-          <>
-            <FacetNav
-              facetas={tipos}
-              seleccion={cat}
-              onSelect={(v) => actualizar({ cat: v, fam: null })}
-              etiquetaTodos="Todos"
-              total={totalTipos}
-            />
-            <hr className="codex-divider my-6" />
-          </>
+        {/* Se llega desde la ficha de un item. Sin selector propio, tiene que
+            verse que está puesto y poder sacarse. */}
+        {fam && (
+          <p className="mt-2 flex items-center justify-between gap-3 text-sm">
+            <span>Lista de {tituloDeLista(fam)}</span>
+            <button
+              type="button"
+              className="min-h-11 shrink-0 codex-accent"
+              onClick={() => actualizar({ fam: null })}
+            >
+              Quitar filtro
+            </button>
+          </p>
         )}
+        <hr className="codex-divider-accent my-4" />
 
         <AvisoDeCache motivo={motivoCache} enCache={items.length} />
 
@@ -156,12 +162,9 @@ export function CodexItems() {
 
         {items.length > 0 && (
           <>
-            {(cat ?? fam) && (
-              <h2 className="mb-5 font-serif text-2xl">
-                {titulo((cat ?? fam) as string)}{' '}
-                <span className="font-mono text-xs codex-muted">{total}</span>
-              </h2>
-            )}
+            <p className="mb-3 text-sm codex-muted" aria-live="polite">
+              {total} {total === 1 ? 'item' : 'items'}
+            </p>
             <div className="grid gap-x-8 gap-y-4 md:grid-cols-2">
               {items.map((i) => (
                 <CodexItemCard key={i.id} item={i} />

@@ -10,7 +10,7 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 
 import { CodexLayout } from '../components/codex/CodexLayout.js';
 import { FichaCodex } from '../components/codex/FichaCodex.js';
-import { titulo } from '../components/codex/FacetNav.js';
+import { titulo } from '../lib/codex-titulos.js';
 import { obtenerRegla, nombreVisible, textoVisible, type CodexRule } from '../lib/codex-api.js';
 
 /** La meta description: una línea, sin saltos, cortada en seco. */
