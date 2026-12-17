@@ -11,7 +11,7 @@ import { mensajeDeError } from '../../lib/errores.js';
 import { tx } from '../../lib/idioma.js';
 
 interface AskBoxProps {
-  faction?: 'empire' | 'bretonnia';
+  faction?: string;
   placeholder?: string;
   onResult?: (result: AskResponse, question: string) => void;
   /** Optional: contenido extra arriba (ej: título de la sección) */

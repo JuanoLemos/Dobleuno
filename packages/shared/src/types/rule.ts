@@ -1,5 +1,3 @@
-import type { FactionId } from './list.js';
-
 export interface WeaponProfile {
   name: string;
   range: string;
@@ -25,36 +23,6 @@ export interface SpecialRule {
   name: string;
   description: string;
   category: 'combat' | 'shooting' | 'magic' | 'movement' | 'leadership' | 'equipment';
-}
-
-export interface KBUnit {
-  id: string;
-  faction: FactionId;
-  category: 'lord' | 'hero' | 'core' | 'special' | 'rare';
-  name: string;
-  stats: UnitStats;
-  weapons: WeaponProfile[];
-  specialRules: string[]; // specialRule names
-  pointsPerModel?: number;
-  pointsFixed?: number;
-  minSize: number;
-  maxSize?: number;
-  commandGroup: {
-    champion?: number;
-    standard?: number;
-    musician?: number;
-  };
-  options: {
-    name: string;
-    points: number;
-    description?: string;
-  }[];
-  magicItems?: string[]; // ids of available magic items
-  source: {
-    page: string;
-    url?: string;
-    lastVerified: string;
-  };
 }
 
 export interface KnowledgeBaseChunk {

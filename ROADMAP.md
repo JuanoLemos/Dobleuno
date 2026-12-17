@@ -75,17 +75,16 @@ que hoy da un dato equivocado, después lo que otras olas necesitan.
 - [x] Distinguir en la búsqueda las reglas de los escenarios y consejos de organización, y mostrar
   primero las reglas.
 
-### Ola 14 — Listas para todos los ejércitos ⏳
+### Ola 14 — Listas para todos los ejércitos ✅
 
-- [ ] **Bug: sumar miniaturas no actualiza los puntos.** `UnitRow` cambia la cantidad y deja el costo
-  inicial. Es chico: se puede adelantar.
-- [ ] Todos los ejércitos; hoy sólo Imperio y Bretonia. El corpus trae 17 listas `*-army-list`.
-- [ ] Condiciones de cada ejército según su lista: porcentajes por categoría, mínimos y máximos,
-  unidades que habilitan a otras, objetos y opciones permitidos.
-- [ ] Elegir unidades agrupadas por categoría (personajes, básicas, especiales, singulares…) en vez
-  de una sola lista alfabética. La categoría sale de las mismas listas de ejército.
-- [ ] Al tocar una unidad, la tarjeta se agranda con perfil, equipo, opciones y reglas. Cada regla se
-  abre en una ventana, sin salir de la lista.
+- [x] **Bug: sumar miniaturas no actualizaba los puntos.** Se guarda el costo por miniatura, y las
+  listas viejas se recalculan al abrirlas.
+- [x] Los 17 ejércitos del corpus.
+- [x] Condiciones de cada ejército según su lista: porcentajes, mínimos y máximos, unidades que
+  habilitan a otras, objetos y opciones. Quedan 26 entradas con una condición que controla el
+  jugador; la app lo avisa.
+- [x] Unidades agrupadas por categoría.
+- [x] La tarjeta se agranda con perfil, equipo, opciones y reglas, y cada regla se abre en una ventana.
 
 ### Ola 15 — Navegación y marca ⏳
 

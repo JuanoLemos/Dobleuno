@@ -27,7 +27,7 @@ import type { Citation } from '@dobleuno/shared';
 
 export interface AskInput {
   question: string;
-  faction?: 'empire' | 'bretonnia';
+  faction?: string;
   limit?: number; // default LIMITE_CONTEXTO
   /** Idioma de la respuesta y de las citas. Default: español. */
   lang?: Idioma;

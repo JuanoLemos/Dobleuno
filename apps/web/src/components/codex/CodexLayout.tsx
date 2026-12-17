@@ -6,12 +6,12 @@
  * app es dark forge y no se tiene que mover cuando el usuario entra al Codex y
  * vuelve a /listas. Todas las reglas de codex.css cuelgan de ese atributo.
  */
-import { useEffect, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 
 import { Sigil } from '../Sigil.js';
 import { MetaCodex } from './MetaCodex.js';
-import '../../styles/codex.css';
+import { usePielCodex } from '../../lib/piel-codex.js';
 import { SelectorDeIdioma } from '../SelectorDeIdioma.js';
 import { tx } from '../../lib/idioma.js';
 
@@ -31,14 +31,7 @@ function secciones(): Array<{ to: string; label: string }> {
 }
 
 export function CodexLayout({ titulo, descripcion, children }: CodexLayoutProps) {
-  useEffect(() => {
-    const previo = document.body.dataset.skin;
-    document.body.dataset.skin = 'codex';
-    return () => {
-      if (previo) document.body.dataset.skin = previo;
-      else delete document.body.dataset.skin;
-    };
-  }, []);
+  usePielCodex();
 
   return (
     <div className="codex-surface">

@@ -4,7 +4,13 @@
  * - text: lista legible, una unidad por línea
  */
 
-import type { List } from '@dobleuno/shared';
+import {
+  categoriaDe,
+  CATEGORIAS_DE_LISTA,
+  puntosDeLista,
+  puntosDeUnidad,
+  type List,
+} from '@dobleuno/shared';
 import { etiqueta } from './etiquetas.js';
 
 export type ExportFormat = 'json' | 'text';
@@ -21,26 +27,17 @@ export function exportList(list: List, format: ExportFormat): string {
 function exportAsText(list: List): string {
   const lines: string[] = [];
   lines.push(`# ${list.name}`);
-  lines.push(`# ${etiqueta(list.faction)} · ${list.totalPoints} pts`);
+  lines.push(`# ${etiqueta(list.faction)} · ${list.totalPoints} / ${list.pointsLimit ?? list.totalPoints} pts`);
   lines.push('');
-  const byCategory: Record<string, typeof list.units> = {
-    lord: [],
-    hero: [],
-    core: [],
-    special: [],
-    rare: [],
-  };
-  for (const u of list.units) {
-    byCategory[u.category]!.push(u);
-  }
-  for (const [cat, units] of Object.entries(byCategory)) {
+  for (const cat of CATEGORIAS_DE_LISTA) {
+    const units = list.units.filter((u) => categoriaDe(u.category) === cat);
     if (units.length === 0) continue;
-    lines.push(`## ${etiqueta(cat)}`);
+    lines.push(`## ${etiqueta(cat)} (${puntosDeLista(units)} pts)`);
     for (const u of units) {
-      const optText = u.options.map((o) => `${o.name} (+${o.points})`).join(', ');
-      const itemsText = u.magicItems.length ? ` [${u.magicItems.join(', ')}]` : '';
-      const modelText = u.models ? ` × ${u.models}` : '';
-      lines.push(`- ${u.name}${modelText} — ${u.points} pts${optText ? ` (${optText})` : ''}${itemsText}`);
+      const modelos = u.models && u.models > 1 ? `${u.models} ` : '';
+      lines.push(`- ${modelos}${u.name}, ${puntosDeUnidad(u)} pts`);
+      const extras = [...u.options, ...(u.items ?? [])].map((x) => x.name).concat(u.magicItems);
+      if (extras.length > 0) lines.push(`  ${extras.join(', ')}`);
     }
     lines.push('');
   }

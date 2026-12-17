@@ -2,26 +2,23 @@
  * ListaEdit route — editor de lista (nueva o existente).
  * Wrapper de ArmyEditor.
  */
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
-import type { List, FactionId } from '@dobleuno/shared';
+import { PUNTOS_POR_DEFECTO, type List } from '@dobleuno/shared';
 
 import { ArmyEditor } from '../components/listas/ArmyEditor.js';
 import { listsApi } from '../lib/lists-api.js';
-import { Button } from '../components/ui/Button.js';
-import { etiqueta } from '../lib/etiquetas.js';
 import { mensajeDeError } from '../lib/errores.js';
 import { tx } from '../lib/idioma.js';
 import { useUIStore } from '../lib/store.js';
-import { unitsApi } from '../lib/units-api.js';
 
-function newList(faction: FactionId): List {
+function newList(): List {
   return {
     id: 'new',
     userId: 'dev-user-1',
     name: tx('Nueva lista', 'New list'),
-    faction,
+    faction: 'empire-of-man',
+    pointsLimit: PUNTOS_POR_DEFECTO,
     totalPoints: 0,
     units: [],
     createdAt: new Date().toISOString(),
@@ -34,7 +31,7 @@ export function ListaEdit() {
   const navigate = useNavigate();
   const showToast = useUIStore((s) => s.showToast);
   const isNew = id === 'nueva' || !id;
-  const [list, setList] = useState<List | null>(isNew ? newList('empire') : null);
+  const [list, setList] = useState<List | null>(isNew ? newList() : null);
   const [loading, setLoading] = useState(!isNew);
 
   useEffect(() => {
@@ -43,8 +40,8 @@ export function ListaEdit() {
     void (async () => {
       try {
         const res = await listsApi.get(id);
-        const units = await unitsApi.conNombreVisible(res.data.units);
-        if (!cancelled) setList({ ...res.data, units });
+        // Manda el id de la fila: las listas viejas guardaron uno provisorio.
+        if (!cancelled) setList({ ...res.data, id: res.id });
       } catch (err) {
         // Nada de mostrar una lista vacía: guardarla taparía la que no cargó.
         if (!cancelled) {
@@ -66,28 +63,10 @@ export function ListaEdit() {
   if (!list) return null;
 
   return (
-    <div className="flex flex-col gap-3 animate-fade-in">
-      <div className="flex items-center gap-2">
-        <Button variant="ghost" size="sm" onClick={() => navigate('/listas')}>
-          <ArrowLeft size={16} /> {tx('Listas', 'Lists')}
-        </Button>
-        {isNew && (
-          <div className="ml-auto flex gap-1 text-xs">
-            {(['empire', 'bretonnia'] as FactionId[]).map((f) => (
-              <button
-                key={f}
-                onClick={() => setList(newList(f))}
-                className={`rounded-full px-3 py-1 ${
-                  list.faction === f ? 'bg-blood-500 text-parchment-50' : 'bg-forge-2 text-parchment-300'
-                }`}
-              >
-                {etiqueta(f)}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-
+    <div className="flex flex-col animate-fade-in">
+      <Link to="/listas" className="codex-volver self-start">
+        ← {tx('Mis listas', 'My lists')}
+      </Link>
       <ArmyEditor
         key={list.id}
         initialList={list}

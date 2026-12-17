@@ -17,7 +17,7 @@ export interface AskResponse {
 export const askApi = {
   async question(input: {
     question: string;
-    faction?: 'empire' | 'bretonnia';
+    faction?: string;
     limit?: number;
   }): Promise<AskResponse> {
     return api('/api/ask', { method: 'POST', body: { ...input, lang: lang() } });

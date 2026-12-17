@@ -15,6 +15,8 @@
  *   GET /api/units            ?q= &army= &association= &category= &page= &limit=
  *   GET /api/units/facets     ejércitos y tipos de tropa, con conteo
  *   GET /api/units/:id
+ *   GET /api/armies           ejércitos con lista de composición
+ *   GET /api/armies/:army     lista, unidades y objetos, para armar
  *   GET /api/kb/search        búsqueda combinada
  *   GET /api/kb/stats
  *
@@ -37,6 +39,7 @@ import { CAPITULOS_DE_GUIA, LARGO_DE_REGLA_CORTA } from '@dobleuno/shared';
 
 import { db, isDbHealthy } from '../db/client.js';
 import { units, specialRules, magicItems } from '../db/schema/kb.js';
+import { cargarEjercito, listarEjercitos } from '../lib/ejercitos.js';
 import { log } from '../lib/logger.js';
 import { IdiomaSchema, sinAcentos, type Idioma } from '../lib/texto.js';
 import { composicionDe, enlazarReglas, esEjercito, indexarReglas } from '../lib/unidades.js';
@@ -87,6 +90,12 @@ const UnidadesSchema = PaginaSchema.extend({
    */
   association: z.string().max(60).optional(),
   category: z.string().max(60).optional(),
+  /** Ids sueltos, separados por coma: los de una lista o una batalla guardada. */
+  ids: z
+    .string()
+    .max(6000)
+    .transform((v) => v.split(',').filter(Boolean).slice(0, 100))
+    .optional(),
 });
 
 /**
@@ -402,6 +411,36 @@ async function conEnlaces(filas: FilaUnidad[]) {
 }
 
 // Va antes de /units/:id, o "facets" se lee como un id.
+rulesRouter.get('/armies', async (_req, res) => {
+  if (!(await exigirDb(res))) return;
+  try {
+    res.json({ armies: await listarEjercitos() });
+  } catch (err) {
+    log.error('Armies list failed', { error: (err as Error).message });
+    res.status(500).json({ error: 'Failed to list armies' });
+  }
+});
+
+rulesRouter.get('/armies/:army', async (req, res) => {
+  if (!(await exigirDb(res))) return;
+  try {
+    const ejercito = await cargarEjercito(req.params.army);
+    if (!ejercito) {
+      res.status(404).json({ error: 'Army not found' });
+      return;
+    }
+    res.json({
+      army: ejercito.lista.ejercito,
+      list: ejercito.lista,
+      units: await conEnlaces(ejercito.unidades),
+      items: ejercito.objetos,
+    });
+  } catch (err) {
+    log.error('Army fetch failed', { error: (err as Error).message });
+    res.status(500).json({ error: 'Failed to fetch army' });
+  }
+});
+
 rulesRouter.get('/units/facets', async (_req, res) => {
   if (!(await exigirDb(res))) return;
   try {
@@ -435,11 +474,12 @@ rulesRouter.get('/units', async (req, res) => {
   }
   if (!(await exigirDb(res))) return;
 
-  const { q, army, association, category, page, limit, lang } = parsed.data;
+  const { q, army, association, category, page, limit, lang, ids } = parsed.data;
   const where = combinar([
     filtroTexto(units.searchText, q),
     army ? eq(units.army, army) : undefined,
     association ? arrayContains(units.associations, [association]) : undefined,
+    ids ? inArray(units.id, ids) : undefined,
     category ? eq(units.unitCategory, category) : undefined,
   ]);
 

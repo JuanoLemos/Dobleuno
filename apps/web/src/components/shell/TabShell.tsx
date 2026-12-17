@@ -14,6 +14,7 @@ import { clubApi, type ClubInfo } from '../../lib/club-api.js';
 import { mensajeDeError } from '../../lib/errores.js';
 import { SelectorDeIdioma } from '../SelectorDeIdioma.js';
 import { tx } from '../../lib/idioma.js';
+import { usePielCodex } from '../../lib/piel-codex.js';
 
 /**
  * TabShell — layout raíz para todas las rutas autenticadas y públicas.
@@ -36,6 +37,7 @@ import { tx } from '../../lib/idioma.js';
  * del usuario en replan 2026-07-10).
  */
 export function TabShell() {
+  usePielCodex();
   const online = useUIStore((s) => s.online);
   const session = authClient.useSession();
   const { formatMessage } = useIntl();

@@ -12,7 +12,7 @@ import type { AskResponse } from '../../lib/ask-api.js';
 import { tx } from '../../lib/idioma.js';
 
 interface OraclePanelProps {
-  faction?: 'empire' | 'bretonnia';
+  faction?: string;
 }
 
 export function OraclePanel({ faction }: OraclePanelProps) {

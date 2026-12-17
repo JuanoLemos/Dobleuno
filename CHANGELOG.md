@@ -8,6 +8,11 @@ Cada versión lista los cambios técnicos. Donde existe, se anida abajo la **bit
 ## [Unreleased]
 
 ### Added
+- **Listas para los 17 ejércitos**, con las condiciones de cada uno: puntos acordados, porcentajes,
+  máximos por cada 1.000 puntos, unidades atadas al General, opciones y objetos mágicos.
+- Al armar una lista, las unidades van agrupadas por categoría. La tarjeta se agranda con perfil,
+  opciones y reglas, y cada regla se abre en una ventana.
+- `GET /api/armies` y `GET /api/armies/:army`.
 - **Una regla corta muestra la que la desarrolla.** "Orden Cerrado" trae el texto de "Formación en
   Orden Cerrado" y enlaza "Orden de Combate". Sale de los enlaces del propio texto. Migración `0009`.
 - En la búsqueda, las reglas van antes que los escenarios y los consejos para organizar partidas.
@@ -20,6 +25,9 @@ Cada versión lista los cambios técnicos. Donde existe, se anida abajo la **bit
 - La búsqueda encuentra en los dos idiomas y sin acentos, también en el oráculo.
 
 ### Fixed
+- Sumar miniaturas a una unidad ahora cambia sus puntos.
+- Los porcentajes de una lista se calculan sobre los puntos de la partida, con las categorías de The Old
+  World: "Señores" y "Héroes" eran de otra edición.
 - **Mesas quedaba en blanco**: el cliente de mesas y reservas pedía las direcciones sin `/api`.
 - **Sólo se podía guardar una lista nueva**: todas se creaban con el id `new`, y la segunda chocaba.
 - **Reabrir una lista guardada la mostraba vacía**: el cliente leía la respuesta con otra forma.

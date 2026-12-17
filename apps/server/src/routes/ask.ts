@@ -3,10 +3,11 @@
  * Ola 5.
  *
  * POST /api/ask
- * Body: { question: string, faction?: 'empire'|'bretonnia', limit?: number, lang?: 'es'|'en' }
+ * Body: { question: string, faction?: 'empire-of-man'|…, limit?: number, lang?: 'es'|'en' }
  * Respuesta: { answer: string, citations: Citation[], chunksUsed, provider, fallback }
  */
 import { Router } from 'express';
+import { ejercitoDe } from '@dobleuno/shared';
 import { z } from 'zod';
 import { ask, type AskInput } from '../lib/rag.js';
 import { log } from '../lib/logger.js';
@@ -16,7 +17,7 @@ export const askRouter: Router = Router();
 
 const AskSchema = z.object({
   question: z.string().min(3).max(500),
-  faction: z.enum(['empire', 'bretonnia']).optional(),
+  faction: z.string().regex(/^[a-z][a-z-]{1,59}$/).transform(ejercitoDe).optional(),
   limit: z.number().int().min(1).max(10).optional(),
   lang: IdiomaSchema,
 });

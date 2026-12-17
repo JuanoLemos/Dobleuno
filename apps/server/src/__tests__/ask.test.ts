@@ -42,7 +42,7 @@ describe('Ask endpoint — schema validation', () => {
   it('POST /api/ask con faction inválida devuelve 400', async () => {
     const res = await request(app)
       .post('/api/ask')
-      .send({ question: '¿Cuándo aplica Killing Blow?', faction: 'chaos' });
+      .send({ question: '¿Cuándo aplica Killing Blow?', faction: 'No es un slug' });
     expect(res.status).toBe(400);
   });
 

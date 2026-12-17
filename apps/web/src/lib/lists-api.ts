@@ -14,11 +14,11 @@ export const listsApi = {
     return api(`/api/lists/${id}`);
   },
 
-  async create(list: Omit<List, 'id' | 'userId' | 'createdAt' | 'updatedAt'>): Promise<{ list: { id: string }; validation: { valid: boolean; errors: unknown[] } }> {
+  async create(list: Omit<List, 'id' | 'userId' | 'createdAt' | 'updatedAt'>): Promise<{ list: { id: string } }> {
     return api('/api/lists', { method: 'POST', body: list });
   },
 
-  async update(id: string, list: Partial<List>): Promise<{ list: unknown; validation: { valid: boolean; errors: unknown[] } }> {
+  async update(id: string, list: Partial<List>): Promise<{ list: unknown }> {
     return api(`/api/lists/${id}`, { method: 'PATCH', body: list });
   },
 

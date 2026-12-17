@@ -139,18 +139,15 @@ const ES: Record<string, string> = {
   'weapon-runes': 'Runas de Armas',
 
   // Categorías de una lista de ejército
-  lord: 'Señores',
-  hero: 'Héroes',
   core: 'Básicas',
   special: 'Especiales',
   rare: 'Singulares',
+  mercenaries: 'Mercenarios',
   empire: 'Imperio',
   bretonnia: 'Bretonia',
 };
 
 const EN: Record<string, string> = {
-  lord: 'Lords',
-  hero: 'Heroes',
   core: 'Core',
   special: 'Special',
   rare: 'Rare',

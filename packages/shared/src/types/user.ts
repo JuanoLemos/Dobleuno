@@ -12,6 +12,6 @@ export interface UserPreferences {
   userId: string;
   language: 'es-AR' | 'en';
   theme: 'dark' | 'light' | 'system';
-  faction: 'empire' | 'bretonnia' | null;
+  faction: string | null;
   notificationsEnabled: boolean;
 }

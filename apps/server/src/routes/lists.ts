@@ -20,22 +20,31 @@ import { db, isDbHealthy } from '../db/client.js';
 import { lists } from '../db/schema/lists.js';
 import { requireAuth } from '../middleware/auth.js';
 import { log } from '../lib/logger.js';
-import { validateList } from '../lib/list-validator.js';
-import type { List } from '@dobleuno/shared';
+import { juzgarLista } from '../lib/ejercitos.js';
+import { CATEGORIAS_DE_LISTA, type List, type UnitCategory } from '@dobleuno/shared';
 
 export const listsRouter: Router = Router();
 
 // ─── Schemas ──────────────────────────────────────────────────────────────
 
-const FactionEnum = z.enum(['empire', 'bretonnia']);
+/** Un slug: si el ejército no existe, la lista se guarda sin juzgar. */
+const FactionEnum = z.string().regex(/^[a-z][a-z0-9-]{1,59}$/);
+
+const CATEGORIAS_GUARDADAS: [UnitCategory, ...UnitCategory[]] = [
+  'lord',
+  'hero',
+  ...CATEGORIAS_DE_LISTA,
+];
 
 const ListUnitSchema = z.object({
   id: z.string(),
   ref: z.string(),
   name: z.string(),
-  category: z.enum(['lord', 'hero', 'core', 'special', 'rare']),
+  category: z.enum(CATEGORIAS_GUARDADAS),
   points: z.number().int().nonnegative(),
-  models: z.number().int().positive().optional(),
+  models: z.number().int().positive().max(500).optional(),
+  partes: z.array(z.number().int().nonnegative().max(500)).max(4).optional(),
+  general: z.boolean().optional(),
   commandGroup: z
     .object({
       champion: z.boolean().optional(),
@@ -49,9 +58,22 @@ const ListUnitSchema = z.object({
         name: z.string(),
         points: z.number().int().nonnegative(),
         description: z.string().optional(),
+        line: z.number().int().nonnegative().optional(),
+        perModel: z.boolean().optional(),
       }),
     )
     .default([]),
+  items: z
+    .array(
+      z.object({
+        slug: z.string().max(120),
+        name: z.string().max(200),
+        points: z.number().int().nonnegative(),
+        line: z.number().int().nonnegative(),
+      }),
+    )
+    .max(30)
+    .optional(),
   magicItems: z.array(z.string()).default([]),
   notes: z.string().optional(),
 });
@@ -60,6 +82,7 @@ const ListSchema = z.object({
   id: z.string(),
   name: z.string().min(1).max(100),
   faction: FactionEnum,
+  pointsLimit: z.number().int().min(100).max(20000).optional(),
   totalPoints: z.number().int().nonnegative().default(0),
   units: z.array(ListUnitSchema).default([]),
 });
@@ -115,8 +138,8 @@ listsRouter.post('/', requireAuth, async (req, res) => {
   const id = parsed.data.id ?? crypto.randomUUID();
   const list: List = { ...parsed.data, id, userId: userId } as List;
   // Server-side validation
-  const validation = validateList(list);
   try {
+    const validation = await juzgarLista(list);
     const [row] = await db
       .insert(lists)
       .values({
@@ -201,7 +224,7 @@ listsRouter.patch('/:id', requireAuth, async (req, res) => {
       totalPoints: updates.totalPoints ?? (current.data).totalPoints,
       units: updates.units ?? (current.data).units,
     };
-    const validation = validateList(merged);
+    const validation = await juzgarLista(merged);
     const [row] = await db
       .update(lists)
       .set({

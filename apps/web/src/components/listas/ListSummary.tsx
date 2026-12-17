@@ -1,12 +1,9 @@
-/**
- * ListSummary — footer con total de puntos y acciones (export, save).
- */
-import { Save, Download, Share2 } from 'lucide-react';
-import { FormattedMessage } from 'react-intl';
-
-import { Button } from '../ui/Button.js';
-import { downloadList, type ExportFormat } from '../../lib/list-export.js';
+/** La barra de abajo: total de puntos, guardar y compartir. */
+import { Download, Save, Share2 } from 'lucide-react';
 import type { List } from '@dobleuno/shared';
+
+import { downloadList, exportList } from '../../lib/list-export.js';
+import { useUIStore } from '../../lib/store.js';
 import { tx } from '../../lib/idioma.js';
 
 interface ListSummaryProps {
@@ -14,32 +11,61 @@ interface ListSummaryProps {
   canSave: boolean;
   saving: boolean;
   onSave: () => void;
-  onExport: (format: ExportFormat) => void;
 }
 
-export function ListSummary({ list, canSave, saving, onSave, onExport }: ListSummaryProps) {
+export function ListSummary({ list, canSave, saving, onSave }: ListSummaryProps) {
+  const showToast = useUIStore((s) => s.showToast);
+  const limite = list.pointsLimit ?? 0;
+
+  async function compartir(): Promise<void> {
+    const text = exportList(list, 'text');
+    // Compartir y copiar piden https: por wifi no están, y se baja el archivo.
+    const nav = navigator as Partial<Navigator>;
+    try {
+      if (nav.share) await nav.share({ title: list.name, text });
+      else if (nav.clipboard) {
+        await nav.clipboard.writeText(text);
+        showToast(tx('Lista copiada', 'List copied'), 'success');
+      } else downloadList(list, 'text');
+    } catch (err) {
+      // Cerrar el menú de compartir no es un error.
+      if ((err as Error).name !== 'AbortError') downloadList(list, 'text');
+    }
+  }
+
   return (
-    <div className="sticky bottom-16 z-20 border-t border-forge-3 bg-forge-1/95 p-3 backdrop-blur">
-      <div className="mb-2 flex items-center justify-between">
-        <span className="text-xs text-parchment-300">
-          <FormattedMessage id="listas.total" defaultMessage="Total" />
+    <div className="codex-barra-total">
+      <p className="mr-auto leading-tight">
+        <span className={`font-serif text-2xl ${list.totalPoints > limite ? 'codex-mal' : ''}`}>
+          {list.totalPoints}
         </span>
-        <span className="font-serif text-2xl text-parchment-50">
-          {list.totalPoints} <span className="text-sm text-bronze-400">pts</span>
-        </span>
-      </div>
-      <div className="grid grid-cols-3 gap-2">
-        <Button variant="primary" size="sm" onClick={onSave} loading={saving} disabled={!canSave}>
-          <Save size={14} /> {tx('Guardar', 'Save')}
-        </Button>
-        <Button variant="secondary" size="sm" onClick={() => onExport('json')}>
-          <Download size={14} /> JSON
-        </Button>
-        <Button variant="secondary" size="sm" onClick={() => downloadList(list, 'text')}>
-          <Share2 size={14} /> TXT
-        </Button>
-      </div>
+        <span className="codex-muted whitespace-nowrap text-sm"> / {limite} pts</span>
+      </p>
+      <button
+        type="button"
+        className="codex-boton"
+        onClick={() => downloadList(list, 'json')}
+        aria-label={tx('Descargar respaldo', 'Download backup')}
+      >
+        <Download size={18} />
+      </button>
+      <button
+        type="button"
+        className="codex-boton"
+        onClick={() => void compartir()}
+        aria-label={tx('Compartir como texto', 'Share as text')}
+      >
+        <Share2 size={18} />
+      </button>
+      <button
+        type="button"
+        className="codex-boton"
+        data-principal
+        onClick={onSave}
+        disabled={!canSave || saving}
+      >
+        <Save size={18} /> {saving ? tx('Guardando…', 'Saving…') : tx('Guardar', 'Save')}
+      </button>
     </div>
   );
 }
-

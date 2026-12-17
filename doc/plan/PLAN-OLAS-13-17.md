@@ -123,3 +123,9 @@ dispositivo, que no pide cuenta y anda sin señal.
   listas de ejército salen del mismo paso del parser.
 - **"Ambientación" se decide por capítulo, no por regla:** escenarios, campañas, juego equilibrado y
   organización van después. Marcar ficha por ficha pedía leer las 1.796.
+- **Ola 14.** Hecha. El tope de "una unidad no pasa el 50 %" no figura en el reglamento: se sacó.
+- **Personajes con nombre:** las listas de composición no los mencionan. Se ofrecen en Personajes, una
+  vez cada uno.
+- **Monturas con entrada propia** (Altar de Guerra de Sigmar, Caldero de Sangre): se eligen en las opciones de su
+  personaje, no como unidad.
+- **El ejército no se cambia si la lista ya tiene unidades:** cambiarlo las invalidaría todas.

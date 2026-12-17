@@ -1,98 +1,115 @@
 /**
- * ArmyEditor — el editor principal de la lista.
- * Maneja: agregar/quitar unidades, ajustar modelos, ver validación.
+ * ArmyEditor — armar una lista: nombre, ejército, puntos acordados, unidades
+ * por categoría y lo que falta para que cumpla las reglas de composición.
  */
-import { useState, useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
-import type { KBUnit, List, ListUnit } from '@dobleuno/shared';
+import {
+  generalDe,
+  puntosDeLista,
+  PUNTOS_POR_DEFECTO,
+  slugDe,
+  validarLista,
+  type IdDeCategoria,
+  type List,
+  type ListUnit,
+} from '@dobleuno/shared';
 
-import { Button } from '../ui/Button.js';
-import { UnitRow } from './UnitRow.js';
-import { UnitPickerModal } from './UnitPickerModal.js';
 import { CompositionValidator } from './CompositionValidator.js';
 import { ListSummary } from './ListSummary.js';
-import { validateList, computeListTotal } from '../../lib/list-validation.js';
-import { downloadList } from '../../lib/list-export.js';
+import { UnitPickerModal } from './UnitPickerModal.js';
+import { UnitRow } from './UnitRow.js';
+import { ejercitosApi, nuevaUnidad, ponerAlDia, type Ejercito } from '../../lib/ejercitos.js';
 import { listsApi } from '../../lib/lists-api.js';
 import { useUIStore } from '../../lib/store.js';
 import { mensajeDeError } from '../../lib/errores.js';
-import { tx } from '../../lib/idioma.js';
 import { etiqueta } from '../../lib/etiquetas.js';
+import { localeActual, tx } from '../../lib/idioma.js';
 
 interface ArmyEditorProps {
   initialList: List;
   onSaved?: (id: string) => void;
 }
 
+const copiaDe = (u: ListUnit): ListUnit => ({
+  ...u,
+  id: `${u.ref}-${Math.random().toString(36).slice(2, 9)}`,
+  general: false,
+});
+
 export function ArmyEditor({ initialList, onSaved }: ArmyEditorProps) {
   const [list, setList] = useState<List>(initialList);
-  const [pickerOpen, setPickerOpen] = useState(false);
+  const [ejercito, setEjercito] = useState<Ejercito | null>(null);
+  const [ejercitos, setEjercitos] = useState<string[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [eligiendo, setEligiendo] = useState<IdDeCategoria | null>(null);
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
   const showToast = useUIStore((s) => s.showToast);
 
   useEffect(() => {
-    const total = computeListTotal(list);
-    if (total !== list.totalPoints) {
-      setList((prev) => ({ ...prev, totalPoints: total }));
-    }
-  }, [list.units, list.totalPoints]);
+    void ejercitosApi
+      .list()
+      .then(setEjercitos)
+      .catch(() => setEjercitos([]));
+  }, []);
 
-  const validation = useMemo(() => validateList(list), [list]);
-
-  function addUnit(unit: KBUnit): void {
-    const lu: ListUnit = {
-      id: `${unit.id}-${Math.random().toString(36).slice(2, 7)}`,
-      ref: unit.id,
-      name: unit.name,
-      category: unit.category,
-      points: unit.pointsPerModel
-        ? unit.pointsPerModel * (unit.minSize || 1)
-        : unit.pointsFixed ?? 0,
-      models: unit.minSize,
-      commandGroup: {},
-      options: [],
-      magicItems: [],
+  useEffect(() => {
+    let cancelado = false;
+    setError(null);
+    void ejercitosApi
+      .get(list.faction)
+      .then((e) => {
+        if (cancelado) return;
+        setEjercito(e);
+        setList((l) => ponerAlDia(l, e));
+      })
+      .catch((err: unknown) => {
+        if (!cancelado) setError(mensajeDeError(err));
+      });
+    return () => {
+      cancelado = true;
     };
-    setList((prev) => ({ ...prev, units: [...prev.units, lu] }));
-    setDirty(true);
-    setPickerOpen(false);
-  }
+  }, [list.faction]);
 
-  function updateUnit(u: ListUnit): void {
-    setList((prev) => ({ ...prev, units: prev.units.map((x) => (x.id === u.id ? u : x)) }));
-    setDirty(true);
-  }
+  const resultado = useMemo(
+    () =>
+      ejercito ? validarLista(list, ejercito.list, ejercito.datos, ejercito.objetos) : null,
+    [list, ejercito],
+  );
+  const posibles = ejercito ? generalDe(list.units, ejercito.datos).masLiderazgo : [];
+  const conProblema = new Set(resultado?.problemas.flatMap((p) => p.unidades));
 
-  function removeUnit(id: string): void {
-    setList((prev) => ({ ...prev, units: prev.units.filter((u) => u.id !== id) }));
+  function cambiar(f: (l: List) => Partial<List>): void {
+    setList((l) => {
+      const nueva = { ...l, ...f(l) };
+      return { ...nueva, totalPoints: puntosDeLista(nueva.units) };
+    });
     setDirty(true);
   }
+  const cambiarUnidades = (f: (units: ListUnit[]) => ListUnit[]): void =>
+    cambiar((l) => ({ units: f(l.units) }));
 
   async function save(): Promise<void> {
     setSaving(true);
     try {
-      let res;
-      if (list.id && list.id !== 'new') {
-        res = await listsApi.update(list.id, list);
+      let creada: string | null = null;
+      if (list.id !== 'new') {
+        await listsApi.update(list.id, list);
       } else {
         // El id lo pone el server: con el provisorio se pisarían todas las nuevas.
         const { id: _provisorio, ...nueva } = list;
-        const created = await listsApi.create(nueva);
-        res = created;
-        if (onSaved && 'list' in created && (created as { list: { id: string } }).list?.id) {
-          onSaved((created as { list: { id: string } }).list.id);
-        }
+        creada = (await listsApi.create(nueva)).list.id;
       }
-      if ('validation' in res && !res.validation.valid) {
-        showToast(tx(
-            `Guardada, con ${res.validation.errors.length} errores de composición`,
-            `Saved, with ${res.validation.errors.length} composition errors`,
-          ), 'error');
-      } else {
-        showToast(tx('Lista guardada', 'List saved'), 'success');
-        setDirty(false);
-      }
+      setDirty(false);
+      const faltan = resultado?.problemas.length ?? 0;
+      showToast(
+        faltan === 0
+          ? tx('Lista guardada', 'List saved')
+          : tx(`Lista guardada. Por corregir: ${faltan}`, `List saved. Left to fix: ${faltan}`),
+        'success',
+      );
+      if (creada) onSaved?.(creada);
     } catch (err) {
       showToast(mensajeDeError(err), 'error');
     } finally {
@@ -100,63 +117,124 @@ export function ArmyEditor({ initialList, onSaved }: ArmyEditorProps) {
     }
   }
 
-  const byCategory = {
-    lord: list.units.filter((u) => u.category === 'lord'),
-    hero: list.units.filter((u) => u.category === 'hero'),
-    core: list.units.filter((u) => u.category === 'core'),
-    special: list.units.filter((u) => u.category === 'special'),
-    rare: list.units.filter((u) => u.category === 'rare'),
-  };
+  const paraElegir = [...new Set([...ejercitos, list.faction])].sort((a, b) =>
+    etiqueta(a).localeCompare(etiqueta(b), localeActual()),
+  );
 
   return (
-    <div className="flex flex-col gap-4 pb-20">
-      <div className="flex items-center justify-between">
-        <input
-          type="text"
-          value={list.name}
-          onChange={(e) => {
-            setList((prev) => ({ ...prev, name: e.target.value }));
-            setDirty(true);
-          }}
-          className="flex-1 rounded-lg bg-forge-2 px-3 py-2 font-serif text-xl text-parchment-50 focus:outline-none focus:ring-2 focus:ring-blood-500/40"
-        />
+    <div className="pb-24">
+      <div className="codex-lista-datos">
+        <label>
+          <span>{tx('Nombre', 'Name')}</span>
+          <input
+            type="text"
+            maxLength={100}
+            value={list.name}
+            onChange={(ev) => cambiar(() => ({ name: ev.target.value }))}
+          />
+        </label>
+        <label>
+          <span>{tx('Ejército', 'Army')}</span>
+          <select
+            value={list.faction}
+            disabled={list.units.length > 0}
+            onChange={(ev) => {
+              setEjercito(null);
+              cambiar(() => ({ faction: ev.target.value }));
+            }}
+          >
+            {paraElegir.map((a) => (
+              <option key={a} value={a}>
+                {etiqueta(a)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <span>{tx('Puntos de la partida', 'Game points')}</span>
+          <input
+            type="number"
+            inputMode="numeric"
+            step={50}
+            min={100}
+            max={20000}
+            defaultValue={list.pointsLimit ?? PUNTOS_POR_DEFECTO}
+            onBlur={(ev) => {
+              const escrito = Math.round(Number(ev.target.value)) || PUNTOS_POR_DEFECTO;
+              const pointsLimit = Math.max(100, Math.min(20000, escrito));
+              ev.target.value = String(pointsLimit);
+              if (pointsLimit !== list.pointsLimit) cambiar(() => ({ pointsLimit }));
+            }}
+          />
+        </label>
       </div>
 
-      {(['lord', 'hero', 'core', 'special', 'rare'] as const).map((cat) => (
-        <section key={cat} className="space-y-2">
-          <header className="flex items-center justify-between">
-            <h2 className="text-xs uppercase tracking-widest text-parchment-300">
-              {etiqueta(cat)} ({byCategory[cat].length})
-            </h2>
-          </header>
-          {byCategory[cat].map((u) => (
-            <UnitRow key={u.id} unit={u} onUpdate={updateUnit} onRemove={() => removeUnit(u.id)} />
-          ))}
-        </section>
-      ))}
+      {error && (
+        <p className="codex-mal mt-4">
+          {tx('No se pudo traer el ejército', 'Could not load the army')}: {error}
+        </p>
+      )}
+      {!ejercito && !error && <p className="codex-muted mt-4">{tx('Cargando…', 'Loading…')}</p>}
 
-      <Button variant="primary" size="lg" fullWidth onClick={() => setPickerOpen(true)}>
-        <Plus size={18} /> {tx('Agregar unidad', 'Add unit')}
-      </Button>
+      {ejercito &&
+        resultado?.categorias.map((c) => (
+          <section key={c.id} className="codex-seccion">
+            <header className="flex items-center justify-between gap-3">
+              <h2>{etiqueta(c.id)}</h2>
+              <button
+                type="button"
+                className="codex-boton"
+                onClick={() => setEligiendo(c.id)}
+                aria-label={`${tx('Sumar a', 'Add to')} ${etiqueta(c.id)}`}
+              >
+                <Plus size={18} /> {tx('Sumar', 'Add')}
+              </button>
+            </header>
+            {list.units
+              .filter((u) => u.category === c.id)
+              .map((u) => (
+                <UnitRow
+                  key={u.id}
+                  unit={u}
+                  datos={ejercito.datos.get(slugDe(u))}
+                  ejercito={ejercito}
+                  esGeneral={resultado.general === u.id}
+                  puedeSerGeneral={posibles.includes(u.id)}
+                  conProblema={conProblema.has(u.id)}
+                  onUpdate={(n) => cambiarUnidades((us) => us.map((x) => (x.id === n.id ? n : x)))}
+                  onRemove={() => cambiarUnidades((us) => us.filter((x) => x.id !== u.id))}
+                  onDuplicate={() =>
+                    cambiarUnidades((us) =>
+                      us.flatMap((x) => (x.id === u.id ? [x, copiaDe(x)] : [x])),
+                    )
+                  }
+                  onGeneral={() =>
+                    cambiarUnidades((us) => us.map((x) => ({ ...x, general: x.id === u.id })))
+                  }
+                />
+              ))}
+          </section>
+        ))}
 
-      <div className="rounded-xl border border-forge-3 bg-forge-1 p-3">
-        <h3 className="mb-2 text-xs uppercase tracking-widest text-parchment-300">{tx('Composición', 'Composition')}</h3>
-        <CompositionValidator validation={validation} totalPoints={list.totalPoints} />
-      </div>
+      {ejercito && resultado && <CompositionValidator {...{ resultado, list, ejercito }} />}
 
       <ListSummary
         list={list}
-        canSave={dirty}
+        canSave={dirty && list.name.trim() !== ''}
         saving={saving}
-        onSave={save}
-        onExport={() => downloadList(list, 'json')}
+        onSave={() => void save()}
       />
 
-      {pickerOpen && (
+      {eligiendo && ejercito && (
         <UnitPickerModal
-          faction={list.faction}
-          onSelect={addUnit}
-          onClose={() => setPickerOpen(false)}
+          ejercito={ejercito}
+          units={list.units}
+          categoria={eligiendo}
+          onClose={() => setEligiendo(null)}
+          onSelect={(o, categoria) => {
+            const nueva = nuevaUnidad(o.unidad, categoria);
+            cambiarUnidades((us) => [...us, nueva]);
+          }}
         />
       )}
     </div>
