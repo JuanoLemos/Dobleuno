@@ -118,7 +118,8 @@ dispositivo, que no pide cuenta y anda sin señal.
 
 ## Decisiones tomadas durante la ejecución
 
-- **Ola 13.** Hecha, salvo retraducir: DeepSeek sigue sin saldo.
+- **Ola 13.** Hecha. La retraducción se corrió el 2026-12-17, ya con saldo. Respaldo de los textos
+  anteriores en `data/translated/respaldo-2026-12-17/`.
 - **Una sola migración (`0009`) para las olas 13, 14 y 16:** enlaces del texto, orden del libro, figuras y
   listas de ejército salen del mismo paso del parser.
 - **"Ambientación" se decide por capítulo, no por regla:** escenarios, campañas, juego equilibrado y
@@ -139,7 +140,8 @@ dispositivo, que no pide cuenta y anda sin señal.
 - Los 58 epígrafes se tradujeron a mano (`data/images/epigrafes.es.json`, fuera de git). Los de la
   Fig. 126 decían 162 en el original; en español van con el número correcto.
 - La regla "Turn" figuraba como "Turno"; ahora es "Giro".
-- **Ola 17.** Hecha, salvo probar las respuestas: DeepSeek seguía sin saldo (402) el 2026-12-17.
+- **Ola 17.** Hecha. Con saldo, el oráculo contestó bien 11 de las 13 dudas; la búsqueda con el modelo
+  encuentra la regla entre las 5 primeras en 49 de 58 preguntas (sin él, 24).
 - Los favoritos y las reglas elegidas quedan en el dispositivo. No pasan a otros dispositivos.
 - Se pueden elegir hasta 6 reglas: más texto encarece la consulta y dispersa la respuesta.
 - Dudas de foros: las de Bugman's Brewery se leyeron en el tema. DakkaDakka no respondía, así que de sus

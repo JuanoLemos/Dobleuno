@@ -37,6 +37,10 @@ describe('RAG — extractCitations', () => {
     expect(citations[1]?.ref).toBe('rule-killing-blow');
   });
 
+  it('conserva el número con que el texto la cita', () => {
+    expect(extractCitations('Uno [cita:3] y otro [cita:1].', chunks).map((c) => c.n)).toEqual([3, 1]);
+  });
+
   it('ignora citas duplicadas', () => {
     const text = '[cita:1] otra vez [cita:1] y otra [cita:1]';
     const citations = extractCitations(text, chunks);

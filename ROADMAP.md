@@ -63,12 +63,12 @@ para abrirla a un club están en [`doc/legal/`](doc/legal/ANALISIS-LICENCIAS-COM
 Pedidas el 2026-12-17, después de usar la app en el celular. El orden es una propuesta: primero lo
 que hoy da un dato equivocado, después lo que otras olas necesitan.
 
-### Ola 13 — Textos del reglamento confiables ⏳ (falta retraducir)
+### Ola 13 — Textos del reglamento confiables ✅
 
 - [x] **Paréntesis repetidos**: "Orden Cerrado (Orden Cerrado (…". Eran 53 fichas. Corregidos el
   normalizador y los textos; `validate-corpus.ts` corta si vuelve a aparecer uno.
-- [ ] Retraducir reglas y objetos con DeepSeek. Depende de cargar saldo (previsto para el
-  2026-12-18) y del punto anterior.
+- [x] Retraducir reglas y objetos con DeepSeek. Las 2.547 fichas, ninguna en inglés. El unificador de
+  nombres ya no reemplaza por parecido: pisaba traducciones buenas.
 - [x] **Que una regla explique qué hace en la batalla.** Una ficha corta muestra abajo, enteras, las
   reglas que nombra su texto, y enlaza las que siguen: "Orden Cerrado" trae "Formación en Orden
   Cerrado" y lleva a "Orden de Combate".
@@ -103,13 +103,15 @@ que hoy da un dato equivocado, después lo que otras olas necesitan.
 - [x] **Imágenes y diagramas.** 115 figuras en su regla, con el epígrafe en español o en inglés. Se bajan
   con `npm run mirror:images` a `data/images/`, fuera de git: sólo uso local.
 
-### Ola 17 — Favoritos y consultas al oráculo ⏳
+### Ola 17 — Favoritos y consultas al oráculo ✅
 
 - [x] Marcar reglas como favoritas. Quedan en el dispositivo, con su filtro en Reglas.
 - [x] Elegir hasta 6 reglas y mandarlas al oráculo con un pedido ("¿cómo se combinan?").
 - [x] Juntar dudas reales de foros de The Old World, reescritas y con el enlace a su origen, y anotar qué
   regla las responde según el reglamento. Son 13, en `apps/server/src/dudas-de-foros.ts`.
-- [ ] Probar las respuestas del oráculo a esas dudas y a las reglas elegidas. Necesita saldo en DeepSeek.
+- [x] Probar las respuestas del oráculo: 11 de 13 dudas bien, y las 3 consultas con reglas elegidas.
+- [ ] Las dos que no: un general en dragón que quiere unirse a infantería (acierta, pero como deducción:
+  no encuentra "Pesado") y el choque con otra unidad al seguir al enemigo (contesta con la persecución).
 
 ### Idea a evaluar — Consultar al oráculo con una foto 💡
 

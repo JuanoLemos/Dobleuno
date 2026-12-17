@@ -48,6 +48,8 @@ export interface KBFAQ {
  * Lo que el LLM "citó" en su respuesta con el formato [cita:N].
  */
 export interface Citation {
+  /** El número con que el texto de la respuesta la cita: `[cita:N]`. */
+  n?: number;
   ref: string;
   title: string;
   text: string; // preview (200 chars máx)

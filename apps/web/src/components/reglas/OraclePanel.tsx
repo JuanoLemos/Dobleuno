@@ -6,6 +6,7 @@
 import { useState } from 'react';
 import { AskBox } from './AskBox.js';
 import { CitationList } from './CitationList.js';
+import { TextoDeRespuesta } from './TextoDeRespuesta.js';
 import { Card } from '../ui/Card.js';
 import type { AskResponse } from '../../lib/ask-api.js';
 import { tx } from '../../lib/idioma.js';
@@ -36,7 +37,9 @@ export function OraclePanel({ faction }: OraclePanelProps) {
               {tx('Pregunta:', 'Question:')} <span className="text-parchment-50">{lastQuestion}</span>
             </p>
           )}
-          <p className="whitespace-pre-wrap text-sm text-parchment-50">{result.answer}</p>
+          <p className="whitespace-pre-wrap text-sm text-parchment-50">
+            <TextoDeRespuesta texto={result.answer} citas={result.citations} />
+          </p>
           <p className="mt-2 text-[10px] uppercase tracking-wide text-parchment-300/60">
             {result.chunksUsed}{' '}
             {result.chunksUsed === 1

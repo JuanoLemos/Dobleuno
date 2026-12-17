@@ -122,13 +122,14 @@ export async function ask(input: AskInput): Promise<AskOutput> {
   const userPrompt = buildUserPrompt(input.question, chunks, lang, recuperado.elegidas);
 
   // 4. Llamar al LLM
-  const llmResponse = await callLLM({
+  const llmResponse = conCorchetes(await callLLM({
     system: DOBLEUNO_SYSTEM_PROMPT,
     user: userPrompt,
     temperature: 0.3,
     // Los tokens de razonamiento salen de acá: ver MAX_TOKENS_DEFAULT.
-    maxTokens: 2000,
-  });
+    // Con 2000, una pregunta que pide cruzar varias reglas volvía vacía.
+    maxTokens: 4000,
+  }));
 
   // 5. Extraer y validar citations
   const citations = extractCitations(llmResponse, chunks);
@@ -507,8 +508,14 @@ ${context}
 Pregunta del usuario: ${question}
 ${eligio}
 Citá con el formato [cita:N], donde N es el número del fragmento, en cualquier idioma. Si el contexto no alcanza, decilo.
+Que ninguna regla del contexto hable de algo no prueba que esté prohibido ni permitido. Si los fragmentos no resuelven la duda, el veredicto es que el reglamento cargado no la aclara; después podés decir qué es lo más probable, avisando que es una deducción.
 
 ${IDIOMA_DE_LA_RESPUESTA[lang]}`;
+}
+
+/** El modelo a veces cita sin corchetes ("cita:4 — cita:6") o junta dos en uno. */
+function conCorchetes(texto: string): string {
+  return texto.replace(/\[?\bcita:\s*(\d+)\]?/g, '[cita:$1]');
 }
 
 /**
@@ -529,6 +536,7 @@ export function extractCitations(text: string, chunks: KBChunk[]): Citation[] {
     const chunk = chunks[n - 1];
     if (!chunk) continue;
     citations.push({
+      n,
       ref: chunk.ref,
       title: chunk.title,
       text: chunk.text.slice(0, 200) + (chunk.text.length > 200 ? '…' : ''),

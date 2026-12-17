@@ -38,6 +38,14 @@ Cada versión lista los cambios técnicos. Donde existe, se anida abajo la **bit
   Se fueron las pestañas, el banner del club y el escudo repetido.
 
 ### Fixed
+- **Reglas y objetos retraducidos** con un glosario común: las 2.547 fichas, ninguna en inglés.
+- El unificador de nombres pisaba traducciones buenas que empezaban igual que otra regla ("Puntos de
+  Victoria" pasaba a "Puntos de Referencia"). Ahora sólo reemplaza variantes revisadas.
+- Las maniobras "Wheel" y "Turn" se llamaban "Rueda" y "Turno": ahora son "Viraje" y "Giro".
+- El oráculo volvía vacío en dudas que cruzan varias reglas, y daba por prohibido lo que el reglamento
+  no menciona. Ahora lo dice, y separa lo que deduce.
+- La respuesta del oráculo mostraba los asteriscos del formato, y el número de cada cita no era el de la
+  lista de abajo.
 - Sumar miniaturas a una unidad ahora cambia sus puntos.
 - Los porcentajes de una lista se calculan sobre los puntos de la partida, con las categorías de The Old
   World: "Señores" y "Héroes" eran de otra edición.

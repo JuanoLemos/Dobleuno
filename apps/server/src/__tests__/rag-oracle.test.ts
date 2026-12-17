@@ -128,11 +128,12 @@ describe('Oráculo — armado del prompt', () => {
     // test verde depende de la máquina donde corre.
     expect(body.model).toBe(process.env.DEEPSEEK_MODEL ?? DEEPSEEK_DEFAULT_MODEL);
     expect(body.temperature).toBe(0.3);
-    // 2000, no 600: los modelos de razonamiento de DeepSeek descuentan los
+    // 4000, no 600: los modelos de razonamiento de DeepSeek descuentan los
     // tokens de pensar del mismo presupuesto, y en una consulta de reglas eso
     // son 850-1200 antes de escribir una palabra de la respuesta. Medido
-    // contra la API: con 600, `content` vuelve vacío.
-    expect(body.max_tokens).toBe(2000);
+    // contra la API: con 600, `content` vuelve vacío. Con 2000 pasaba
+    // lo mismo en una duda que cruza varias reglas (2026-12-17).
+    expect(body.max_tokens).toBe(4000);
     expect(body.messages[0]?.role).toBe('system');
     expect(body.messages[0]?.content).toBe(DOBLEUNO_SYSTEM_PROMPT);
     expect(body.messages[1]?.content).toContain('[1] Fuente: unit');
@@ -177,6 +178,16 @@ describe('Oráculo — validación de citas', () => {
 
     expect(res.citations).toEqual([]);
     expect(res.answer).toContain('[cita:7]');
+  });
+
+  it('reconoce las citas sin corchetes o juntas en uno', async () => {
+    dbExecute.mockResolvedValue(queryResult([chunkRow(), chunkRow({ ref: 'otro' })]));
+    llmAnswers('*cita:1 — cita:2* y [cita:1, cita:2]');
+
+    const res = await ask({ question: '¿Y si el modelo se olvida los corchetes?' });
+
+    expect(res.citations.map((c) => c.n)).toEqual([1, 2]);
+    expect(res.answer).toBe('*[cita:1] — [cita:2]* y [cita:1], [cita:2]');
   });
 
   it('deduplica la misma cita repetida', async () => {
