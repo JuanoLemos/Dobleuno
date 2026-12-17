@@ -7,6 +7,12 @@ Cada versión lista los cambios técnicos. Donde existe, se anida abajo la **bit
 
 ## [Unreleased]
 
+_Nada sin versionar todavía._
+
+---
+
+## [2.1.0] — 2026-12-16
+
 ### Fixed
 - **El oráculo devolvía respuestas vacías con HTTP 200.** Los modelos de razonamiento de DeepSeek
   descuentan los tokens de pensar del mismo `max_tokens`, y en una consulta de reglas eso son
@@ -67,7 +73,6 @@ Cada versión lista los cambios técnicos. Donde existe, se anida abajo la **bit
   embeddings real; el candidato que no obliga a migrar la columna es un modelo multilingüe local de
   384 dims. Ver `status-salud.md`.
 
----
 
 ## [2.0.0] — 2026-09-14
 

@@ -4,7 +4,7 @@ INSTRUCCIÓN: NO modificar este archivo sin entender el catálogo. CONTIENE el m
 
 Catálogo de documentación del proyecto. Mantenido por /version y /updoc.
 
-Última actualización global: 2026-09-14 (v2.0.0)
+Última actualización global: 2026-12-16 (v2.1.0)
 
 ## Docs críticos
 
@@ -12,8 +12,8 @@ Gestionados por /version. La versión se actualiza al cerrar sesión.
 
 | Archivo | Versión | Última actualización | Resumen (L0) |
 |---|---|---|---|
-| ROADMAP.md | v2.0.0 | 2026-09-14 | Olas 0–12 cerradas |
-| CHANGELOG.md | v2.0.0 | 2026-09-14 | Historial de versiones + bitácora por ola |
+| ROADMAP.md | v2.1.0 | 2026-12-16 | Olas 0–12 cerradas; uso privado, sin publicar |
+| CHANGELOG.md | v2.1.0 | 2026-12-16 | Historial de versiones + bitácora por ola |
 | DILIGENCIA.md | v4.3.1 | 2026-09-14 | Sello de metodología del proyecto |
 | CLAUDE.md | v1.0.1 | 2026-09-14 | SSOT: variables de ruta, stack, reglas |
 | doc/MODULES.md | v1.2.0 | 2026-09-14 | Qué ve el usuario en cada módulo |
@@ -26,7 +26,7 @@ Gestionadas por /updoc. La versión se actualiza tras sync exitoso.
 |---|---|---|---|
 | doc/guias/deploy.md | v2.0.0 | 2026-09-14 | Un VPS, un compose: configurar, levantar, cargar el corpus, backups |
 | doc/guias/identidad.md | template | 2026-09-14 | Identidad del sistema (canónica de Diligencia) |
-| doc/RELEASING.md | v2.0.0 | 2026-09-14 | Convención de versionado, tabla de releases y fundamento del major |
+| doc/RELEASING.md | v2.1.0 | 2026-12-16 | Convención de versionado, tabla de releases y fundamento del major |
 | doc/Sources.md | v1.2.0 | 2026-09-14 | Atribución de fuentes y qué se almacena del corpus |
 
 ## Mecánicas
@@ -62,7 +62,7 @@ vía `diligencia-lock.json`; las de dominio (TOW) son del proyecto.
 | doc/arch/incidentes.md | template | 2026-09-14 | Incidentes runtime y crashes |
 | doc/arch/backups.md | template | 2026-09-14 | Estado de backups y pruning |
 | doc/arch/status-salud.md | v2.0.0 | 2026-09-14 | Diagnóstico de salud y deuda técnica conocida |
-| doc/arch/bitacora.md | template | 2026-09-14 | Índice de sesiones (append-only) |
+| doc/arch/bitacora.md | v2.1.0 | 2026-12-16 | Índice de sesiones (append-only) |
 | doc/arch/walkthrough/_template.md | template | 2026-09-14 | Plantilla de detalle por sesión |
 
 ## Plan y QA
@@ -77,7 +77,7 @@ vía `diligencia-lock.json`; las de dominio (TOW) son del proyecto.
 
 | Archivo | Versión | Última actualización | Resumen (L0) |
 |---|---|---|---|
-| doc/legal/ANALISIS-LICENCIAS-COMPLIANCE.md | v2.0.0 | 2026-12-16 | Licencias, derechos de GW, datos personales y pendientes antes de publicar |
+| doc/legal/ANALISIS-LICENCIAS-COMPLIANCE.md | v2.1.0 | 2026-12-16 | Licencias, derechos de GW, datos personales y pendientes antes de publicar |
 | LICENSE.md | — | 2026-12-16 | CC BY 4.0 + atribución de fuentes; excluye las reglas de GW |
 
 ## Archivos relacionados

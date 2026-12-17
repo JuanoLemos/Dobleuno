@@ -1,6 +1,6 @@
 # Dobleuno — Roadmap
 
-> Roadmap vivo. Se actualiza al cerrar cada ola. Última: 2026-09-14 (v2.0.0).
+> Roadmap vivo. Se actualiza al cerrar cada ola. Última: 2026-12-16 (v2.1.0).
 >
 > **Mapa de módulos visibles:** [`MODULES.md`](doc/MODULES.md). El "qué ve el usuario" vive ahí. Este doc es el "qué se construye" (técnico).
 
@@ -11,13 +11,17 @@
 **Ola 12 — Deploy consolidado** ✅ cerrada (v2.0.0). Con el roadmap original completo, lo que sigue
 se decide con el proyecto andando, no desde el plan de julio.
 
-**Post-v2.0.0 (2026-09-14 al 19), sin bump de versión:** el corpus se tradujo y se verificó contra
+**v2.1.0 (2026-12-16), con el trabajo del 14 al 19 de septiembre:** el corpus se tradujo y se verificó contra
 Postgres real, y el retrieval del oráculo pasó de **0/15 a 9/15** en recall@5 — antes devolvía ruido
 con HTTP 200. Los dos arreglos salieron de medir algo que hasta entonces nadie medía: leer 20
 entradas traducidas a ojo, y `eval-retrieval.ts`. Ver CHANGELOG y `doc/arch/status-salud.md`.
 
 El release v1.0.0 se cerró el 2026-09-13, arrastrando también trabajo temprano de Olas 10–11 que
 estaba en el árbol sin commitear (Home cream editorial y SPA fallback del server). Ver CHANGELOG.
+
+**Decisión vigente (2026-12-16): uso privado, sin publicar.** El Codex muestra el texto completo de
+las reglas de Games Workshop y no hay permiso para publicarlo. Las condiciones y lo que haría falta
+para abrirla a un club están en [`doc/legal/`](doc/legal/ANALISIS-LICENCIAS-COMPLIANCE.md).
 
 ### Ola 0.6 — UI v2 + Branding IA (post-v0.8.0, pre-Ola 8)
 
