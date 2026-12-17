@@ -235,6 +235,7 @@ Reglas:
 - Traducí todo, también los nombres de armas, reglas, hechizos, objetos y unidades. No dejes palabras en inglés ni las repitas entre paréntesis. La única excepción son los nombres propios inventados de personajes, lugares y dioses (Galrauch, Nuln, Khorne, Waaagh!).
 - El glosario que acompaña cada pedido es obligatorio: usá esos términos, adaptando género, número y mayúsculas.
 - Abreviaturas de atributos: WS=HA, BS=HP, S=F, T=R, W=H, Ld=L, AP=PA. M, I y A no cambian. En los perfiles de armas, "Range Combat" es "Alcance Combate" y "Strength S" es "Fuerza F".
+- Maniobras: "wheel" es "virar" o "viraje"; "turn", cuando una unidad cambia de frente, es "girar" o "giro"; "pivot" es "pivotar".
 - No cambies ningún número, signo ni dado (D6, 2D3). Las pulgadas siguen con comillas (8").
 - Conservá los saltos de línea del original: separan el perfil del arma de su texto.
 - Devolvés únicamente el JSON estructurado, sin comentarios ni markdown.`;
@@ -322,6 +323,16 @@ interface Traducible {
   text: string;
   [k: string]: unknown;
 }
+
+/**
+ * Nombres que dependen de la ficha y no de la palabra: "Turn" es casi siempre el
+ * turno, pero esta ficha es la maniobra de girar 90°. Con "Turno" y "Rueda" el
+ * oráculo no encontraba la regla y contestaba otra cosa.
+ */
+const NOMBRE_POR_FICHA: Readonly<Record<string, string>> = {
+  'rule-turn': 'Giro',
+  'rule-wheel': 'Viraje',
+};
 
 const ETIQUETA: Record<Tipo, string> = {
   rule: 'reglas especiales',
@@ -598,7 +609,7 @@ async function traducirArchivo(
     if (sirve) rescatadas++;
     return {
       ...e,
-      nameEs: nombres.get(e.name) ?? t?.nameEs ?? e.name,
+      nameEs: NOMBRE_POR_FICHA[e.id] ?? nombres.get(e.name) ?? t?.nameEs ?? e.name,
       textEs: t?.textEs ?? (sirve ? pasarAlGlosario(previa.textEs, e.text, glosario) : e.text),
     };
   });

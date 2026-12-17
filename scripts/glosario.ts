@@ -10,6 +10,9 @@
 
 /** Términos de juego con traducción fija. La clave va como aparece en inglés. */
 export const TERMINOS: Record<string, string> = {
+  // Como en el nombre de sus unidades: "Guardia del Mar de Lothern", "Tiradores Grulla".
+  'Sea Guard': 'Guardia del Mar',
+  'Crane Gun': 'Cañón Grulla',
   // Atributos
   Movement: 'Movimiento',
   'Weapon Skill': 'Habilidad de Armas',

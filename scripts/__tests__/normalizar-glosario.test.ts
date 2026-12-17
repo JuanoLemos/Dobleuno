@@ -164,11 +164,30 @@ describe('normalizar', () => {
     expect(dragon?.textEs).not.toContain('Flaming Attacks');
   });
 
-  it('unifica la variante traducida distinto', () => {
-    const { entradas } = normalizar(CORPUS, glosario);
+  it('reporta la variante que nadie revisó, sin tocarla', () => {
+    const { entradas, sinResolver } = normalizar(CORPUS, glosario);
     const ulric = entradas.find((e) => e.id === 'rule-blessings-of-ulric');
-    expect(ulric?.textEs).toContain('Ataques Ígneos');
-    expect(ulric?.textEs).not.toContain('Ataques Flamígeros');
+    expect(ulric?.textEs).toContain('Ataques Flamígeros');
+    expect(sinResolver.map((s) => s.motivo)).toContain('variante-sin-revisar');
+  });
+
+  it('no pisa una traducción buena que empieza igual que otra regla', () => {
+    // Caso real: compartir la primera palabra alcanzaba para pisarla.
+    const corpus: EntradaTraducida[] = [
+      ficha({ id: 'rule-lance', name: 'Lance', nameEs: 'Lanza de caballería', text: 'A Lance.', textEs: 'Una Lanza de caballería.' }),
+      ficha({ id: 'item-star', name: 'Star Lance', nameEs: 'Lanza Estelar', text: 'The Star Lance is a Lance.', textEs: 'La Lanza Estelar es única.' }),
+    ];
+    const { entradas } = normalizar(corpus, construirGlosario(corpus));
+    expect(entradas.find((e) => e.id === 'item-star')?.textEs).toBe('La Lanza Estelar es única.');
+  });
+
+  it('unifica la variante que una persona confirmó', () => {
+    const corpus: EntradaTraducida[] = [
+      ficha({ id: 'rule-sea-guard', name: 'Sea Guard', nameEs: 'Guardia del Mar', text: 'Sea Guard.', textEs: 'Guardia del Mar.' }),
+      ficha({ id: 'item-amulet', name: 'Amulet', nameEs: 'Amuleto', text: 'Only for Sea Guard.', textEs: 'Sólo para la Guardia Marina.' }),
+    ];
+    const { entradas } = normalizar(corpus, construirGlosario(corpus));
+    expect(entradas.find((e) => e.id === 'item-amulet')?.textEs).toBe('Sólo para la Guardia del Mar.');
   });
 
   it('NO colapsa dos reglas distintas', () => {

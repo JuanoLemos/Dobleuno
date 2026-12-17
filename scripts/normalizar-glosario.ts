@@ -86,8 +86,28 @@ export interface SinResolver {
   entradaId: string;
   termino: string;
   canonico: string;
-  motivo: 'sin-candidata' | 'ambigua' | 'canonico-en-ingles' | 'parte-de-nombre-mas-largo';
+  motivo:
+    | 'sin-candidata'
+    | 'ambigua'
+    | 'variante-sin-revisar'
+    | 'canonico-en-ingles'
+    | 'parte-de-nombre-mas-largo';
 }
+
+/**
+ * Variantes que una persona confirmó: nombre escrito → la cita en inglés a la
+ * que corresponde. Ninguna otra variante se reemplaza.
+ *
+ * Antes alcanzaba con que la frase compartiera la primera palabra con el nombre
+ * canónico. Medido sobre la retraducción del 2026-12-17, que ya recibe el
+ * glosario en el prompt, de unas 60 citas "unificadas" casi todas eran un error:
+ * "Puntos de Victoria" pasaba a "Puntos de Referencia", "Lanza Estelar" a
+ * "Lanza de caballería", y cuatro engendros se fundían en uno.
+ */
+const VARIANTES_REVISADAS: ReadonlyMap<string, string> = new Map([
+  ['Guardia Marina', 'Sea Guard'],
+  ['Maestro de Saber', 'Loremaster'],
+]);
 
 /**
  * Nombres demasiado genéricos para buscarlos como palabra suelta en un texto
@@ -246,10 +266,9 @@ function cabeza(es: string): string {
  *       Fue el 77% de los casos medidos.
  *
  *   B · El nombre se tradujo, pero distinto que en su ficha. Acá hay que
- *       identificar cuál de las frases del texto es la cita, así que sólo se
- *       acepta una candidata que comparta la palabra cabeza con el canónico y
- *       venga en mayúsculas — las dos señales juntas de que es un nombre de
- *       regla y no prosa. Todo lo demás se reporta sin tocar.
+ *       identificar cuál de las frases del texto es la cita, y parecerse no
+ *       alcanza: sólo se reemplazan las de `VARIANTES_REVISADAS`. Todo lo
+ *       demás se reporta sin tocar.
  *
  * El guardarraíl central es `ajenos`: nunca se pisa una frase que sea el
  * nombre canónico de OTRA regla. Si una ficha cita "Flaming Attacks" y su
@@ -359,7 +378,14 @@ export function normalizarEntrada(
     );
 
     const unica = candidatas.length === 1 ? candidatas[0] : undefined;
-    if (unica !== undefined) {
+    if (unica !== undefined && VARIANTES_REVISADAS.get(unica) !== termino.en) {
+      sinResolver.push({
+        entradaId: entrada.id,
+        termino: termino.en,
+        canonico: termino.es,
+        motivo: 'variante-sin-revisar',
+      });
+    } else if (unica !== undefined) {
       texto = texto.replace(new RegExp(escaparRegex(unica), 'g'), termino.es);
       reemplazos.push({
         entradaId: entrada.id,
