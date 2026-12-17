@@ -13,7 +13,7 @@ se decide con el proyecto andando, no desde el plan de julio.
 
 **v2.2.0 (2026-12-17):** el Codex se diseña primero para celular y suma las 577 unidades, con perfil,
 reglas enlazadas y opciones. El oráculo entiende preguntas que describen un efecto sin nombrar la
-regla. Sigue: validar Core/Special/Rare en el armador, con las listas de composición del corpus.
+regla. Lo que sigue está en [Próximas olas](#próximas-olas).
 
 **v2.1.0 (2026-12-16), con el trabajo del 14 al 19 de septiembre:** el corpus se tradujo y se verificó contra
 Postgres real, y el retrieval del oráculo pasó de **0/15 a 9/15** en recall@5 — antes devolvía ruido
@@ -57,6 +57,72 @@ para abrirla a un club están en [`doc/legal/`](doc/legal/ANALISIS-LICENCIAS-COM
 | **11** | **Codex en React** | ✅ Cerrado | 2-3 | Pipeline arreglado (3124 entradas reales) + Codex React con piel propia + `noindex` + portal retirado | v1.2.0 |
 | **12** | **Deploy consolidado** | ✅ Cerrado | 2-3 | Un contenedor sirve API + cliente · imagen verificada en CI · config de producción endurecida | v2.0.0 |
 | 7+ | Fase 2 | ⏳ Diferido | +3-4 sem | Historial, stats agregadas, coaching, +facciones, multiplayer | — |
+
+## Próximas olas
+
+Pedidas el 2026-12-17, después de usar la app en el celular. El orden es una propuesta: primero lo
+que hoy da un dato equivocado, después lo que otras olas necesitan.
+
+### Ola 13 — Textos del reglamento confiables ⏳
+
+- [ ] **Paréntesis repetidos**: "Orden Cerrado (Orden Cerrado (…". Afecta al menos a 53 fichas. Viene
+  de pasar el glosario varias veces sobre el mismo texto: corregir `normalizar-glosario.ts` para que
+  repetirlo no cambie nada, y que `validate-corpus.ts` corte si encuentra uno.
+- [ ] Retraducir reglas y objetos con DeepSeek. Depende de cargar saldo (previsto para el
+  2026-12-18) y del punto anterior.
+- [ ] **Que una regla explique qué hace en la batalla.** "Orden Cerrado" abre la ficha de la regla
+  especial, que es una línea; el efecto está en "Formación en Orden Cerrado" y "Orden de Combate".
+  La ficha corta tiene que mostrar o enlazar la que desarrolla la regla. Hay 277 fichas de menos de
+  130 caracteres para revisar; muchas son cortas con razón.
+- [ ] Distinguir en la búsqueda las reglas de los textos de ambientación y consejos, y mostrar
+  primero las reglas.
+
+### Ola 14 — Listas para todos los ejércitos ⏳
+
+- [ ] **Bug: sumar miniaturas no actualiza los puntos.** `UnitRow` cambia la cantidad y deja el costo
+  inicial. Es chico: se puede adelantar.
+- [ ] Todos los ejércitos; hoy sólo Imperio y Bretonia. El corpus trae 17 listas `*-army-list`.
+- [ ] Condiciones de cada ejército según su lista: porcentajes por categoría, mínimos y máximos,
+  unidades que habilitan a otras, objetos y opciones permitidos.
+- [ ] Elegir unidades agrupadas por categoría (personajes, básicas, especiales, singulares…) en vez
+  de una sola lista alfabética. La categoría sale de las mismas listas de ejército.
+- [ ] Al tocar una unidad, la tarjeta se agranda con perfil, equipo, opciones y reglas. Cada regla se
+  abre en una ventana, sin salir de la lista.
+
+### Ola 15 — Navegación y marca ⏳
+
+- [ ] La app con cuenta usa el estilo visual del Codex; hoy al ingresar parece otra app.
+- [ ] Sacar el escudo duplicado: lo muestran el encabezado y el banner del club.
+- [ ] Menú de tres líneas en lugar de las pestañas, con todas las secciones, ingresar/salir y la
+  configuración general (idioma incluido).
+- [ ] Bola de cristal como ícono del oráculo, en todos los lugares donde aparece.
+
+### Ola 16 — Reglamento en modo libro ⏳
+
+- [ ] Leer el reglamento de corrido, con índice y el orden del libro. El origen trae página y orden de
+  cada regla (`pageReference`, `order`); `order` todavía no pasa por el parser.
+- [ ] Mejorar ese orden donde ayude a encontrar algo, sin perder la referencia a la página.
+- [ ] **Imágenes y diagramas.** Las páginas ya bajadas enlazan 116 imágenes, y hay 46 menciones a
+  figuras que hoy no se ven. Falta bajarlas y ubicarlas en su regla. Son material de Games Workshop:
+  sólo uso local, en `data/` (fuera de git), como el resto del corpus.
+
+### Ola 17 — Favoritos y consultas al oráculo ⏳
+
+- [ ] Marcar reglas como favoritas.
+- [ ] Elegir una o varias reglas y mandarlas al oráculo con un pedido ("¿cómo se combinan?").
+- [ ] Practicar con dudas reales de foros de The Old World: juntar las preguntas, reescritas con
+  palabras propias y con el enlace a su origen, anotar qué regla las responde según el reglamento y
+  sumarlas a `eval-retrieval.ts`. Juntarlas no necesita saldo; probar las respuestas, sí.
+
+### Idea a evaluar — Consultar al oráculo con una foto 💡
+
+Fuera de las olas 13 a 17: no se implementa sin decisión del usuario.
+
+- [ ] Sacarle una foto a la mesa y preguntar sobre esa situación. Primero, confirmar si el modelo de
+  DeepSeek que usamos acepta imágenes.
+- [ ] Si no acepta: otro modelo describe la foto, el jugador corrige esa descripción y DeepSeek
+  responde con el reglamento. Pide otra clave, otro costo y avisar a quién se manda la foto.
+- [ ] Límite a probar: una foto no da distancias ni ángulos confiables, y muchas dudas dependen de eso.
 
 ## Métricas acumuladas (al 2026-09-19, post-v2.0.0)
 

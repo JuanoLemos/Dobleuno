@@ -90,7 +90,8 @@ export function makeLog(
   category: 'movement' | 'magic' | 'shooting' | 'combat' | 'psychology' | 'command' | 'system'
 ): BattleState['log'][number] {
   return {
-    id: crypto.randomUUID(),
+    // `crypto.randomUUID` no existe sin https, y por wifi la app se abre por http.
+    id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`,
     turn,
     phase,
     timestamp: new Date().toISOString(),

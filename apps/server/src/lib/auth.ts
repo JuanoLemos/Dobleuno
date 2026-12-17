@@ -3,6 +3,8 @@
  * Email/pass por default, con verification flow.
  * Ola 1: configurado pero email verification se loguea en consola (no SMTP real).
  */
+import { networkInterfaces } from 'node:os';
+
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { eq } from 'drizzle-orm';
@@ -11,6 +13,18 @@ import { env } from '../env.js';
 import * as schema from '../db/schema/users.js';
 import { user as userTable } from '../db/schema/users.js';
 import { log } from './logger.js';
+
+/**
+ * El dev server de Vite, por localhost y por las direcciones de esta máquina en
+ * la red: así se puede ingresar desde el celular. Sólo las propias, sin comodines.
+ */
+function origenesDeDesarrollo(): string[] {
+  const direcciones = Object.values(networkInterfaces())
+    .flatMap((red) => red ?? [])
+    .filter((d) => d.family === 'IPv4' && !d.internal)
+    .map((d) => d.address);
+  return ['localhost', ...direcciones].map((host) => `http://${host}:5173`);
+}
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
@@ -45,7 +59,7 @@ export const auth = betterAuth({
   trustedOrigins: [
     new URL(env.BETTER_AUTH_URL).origin,
     ...(env.CORS_ORIGIN ? [new URL(env.CORS_ORIGIN).origin] : []),
-    ...(env.NODE_ENV === 'production' ? [] : ['http://localhost:5173']),
+    ...(env.NODE_ENV === 'production' ? [] : origenesDeDesarrollo()),
   ],
   emailAndPassword: {
     enabled: true,
