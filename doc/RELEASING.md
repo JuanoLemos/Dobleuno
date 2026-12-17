@@ -22,6 +22,7 @@ Dobleuno usa [Semantic Versioning 2.0.0](https://semver.org/). El versionado se 
 | `1.2.0` | ✅ Cerrado | Ola 11: Codex en React + el pipeline por fin baja contenido |
 | `2.0.0` | ✅ Cerrado | Ola 12: deploy consolidado |
 | `2.1.0` | ✅ Cerrado | Corpus en español, glosario unificado, retrieval del oráculo y revisión legal |
+| `2.2.0` | ✅ Cerrado | Codex para celular con las 577 unidades, y el oráculo entiende preguntas que no nombran la regla |
 
 ### Por qué la Ola 12 es un major
 

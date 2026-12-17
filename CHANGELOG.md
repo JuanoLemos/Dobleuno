@@ -7,6 +7,12 @@ Cada versión lista los cambios técnicos. Donde existe, se anida abajo la **bit
 
 ## [Unreleased]
 
+_Nada sin versionar todavía._
+
+---
+
+## [2.2.0] — 2026-12-17
+
 ### Added
 - **Unidades en el Codex** (`/unidades` y `/unidades/:slug`), diseñadas primero para celular: las
   577, con buscador, filtro por ejército y por tipo. La ficha trae todos los perfiles, reglas,
@@ -44,7 +50,6 @@ Cada versión lista los cambios técnicos. Donde existe, se anida abajo la **bit
   efecto combinado con lo léxico, y `paraphrase-multilingual-MiniLM-L12-v2` empeoró las que ya
   andaban.
 
----
 
 ## [2.1.0] — 2026-12-16
 

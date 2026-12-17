@@ -1,6 +1,6 @@
 # Dobleuno — Roadmap
 
-> Roadmap vivo. Se actualiza al cerrar cada ola. Última: 2026-12-16 (v2.1.0).
+> Roadmap vivo. Se actualiza al cerrar cada ola. Última: 2026-12-17 (v2.2.0).
 >
 > **Mapa de módulos visibles:** [`MODULES.md`](doc/MODULES.md). El "qué ve el usuario" vive ahí. Este doc es el "qué se construye" (técnico).
 
@@ -10,6 +10,10 @@
 **Ola 11 — Codex en React** ✅ cerrada (v1.2.0).
 **Ola 12 — Deploy consolidado** ✅ cerrada (v2.0.0). Con el roadmap original completo, lo que sigue
 se decide con el proyecto andando, no desde el plan de julio.
+
+**v2.2.0 (2026-12-17):** el Codex se diseña primero para celular y suma las 577 unidades, con perfil,
+reglas enlazadas y opciones. El oráculo entiende preguntas que describen un efecto sin nombrar la
+regla. Sigue: validar Core/Special/Rare en el armador, con las listas de composición del corpus.
 
 **v2.1.0 (2026-12-16), con el trabajo del 14 al 19 de septiembre:** el corpus se tradujo y se verificó contra
 Postgres real, y el retrieval del oráculo pasó de **0/15 a 9/15** en recall@5 — antes devolvía ruido

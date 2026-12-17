@@ -14,6 +14,7 @@ El detalle de cada sesión vive en `doc/arch/walkthrough/`.
 | 2026-09-14 | `/CBP` | Verificación del seed contra Postgres real: cierra el P1 de la Ola 11 | [post-cierre](walkthrough/2026-09-14_1300_ola-11_codex-react.md#post-cierre--verificación-del-seed-2026-09-14-misma-sesión) | v1.2.0 |
 | 2026-09-14 | Ola 12 | Deploy consolidado: la imagen nunca había construido, y ahora se verifica en CI | [walkthrough](walkthrough/2026-09-14_2000_ola-12_deploy-consolidado.md) | v2.0.0 |
 | 2026-12-16 | `/CBP version` | Revisión legal, decisión de uso privado y release | [walkthrough](walkthrough/2026-12-16_2320_CBP_revision-legal.md) | v2.1.0 |
+| 2026-12-17 | `/CBP version` | Unidades en el Codex, filtros para celular y release | [walkthrough](walkthrough/2026-12-17_0055_CBP_codex-celular.md) | v2.2.0 |
 
 ---
 
