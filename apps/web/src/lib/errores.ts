@@ -24,6 +24,8 @@ function porCodigo(codigo: string): string | null {
       return tx('Esta crónica ya se generó el máximo de veces.', 'This chronicle has already been generated the maximum number of times.');
     case 'Not enough context':
       return tx('La batalla todavía no tiene datos para contar.', 'The battle does not have enough recorded yet.');
+    case 'Oracle has no credit':
+      return tx('El oráculo se quedó sin saldo en DeepSeek.', 'The oracle has run out of DeepSeek credit.');
     default:
       return null;
   }

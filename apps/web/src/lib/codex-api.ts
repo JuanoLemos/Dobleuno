@@ -15,6 +15,7 @@ import { api, ApiError } from './api.js';
 import { db, estaFresco } from './dexie-kb.js';
 import { lang, localeActual } from './idioma.js';
 import { log } from './logger-client.js';
+import type { ReglaGuardada } from './reglas-guardadas.js';
 
 // ─── Tipos (el shape que devuelve la API) ────────────────────────────────
 
@@ -211,6 +212,28 @@ export async function obtenerRegla(slug: string): Promise<CodexRule | null> {
     const local = await db.rules.where('slug').equals(slug).first();
     return local && estaFresco(local.cachedAt) ? local : null;
   }
+}
+
+/** Las favoritas. La que no esté guardada ni se pueda traer aparece sólo con su nombre. */
+export async function traerFavoritas(favoritas: ReglaGuardada[]): Promise<CodexRule[]> {
+  return Promise.all(
+    favoritas.map(async (f) => {
+      const regla = await obtenerRegla(f.slug).catch(() => null);
+      return (
+        regla ?? {
+          ...f,
+          id: `rule-${f.slug}`,
+          description: '',
+          descriptionEs: null,
+          ruleType: '',
+          associations: [],
+          related: [],
+          sourcePage: '',
+          sourceUrl: '',
+        }
+      );
+    }),
+  );
 }
 
 /** Un capítulo entero. Sin señal, lo que haya guardado de él. */

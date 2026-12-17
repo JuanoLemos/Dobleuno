@@ -747,6 +747,59 @@ a.codex-block:hover {
   border-top: 1px solid var(--codex-accent);
 }
 
+/* El pie tiene que poder quedar por encima de la barra. */
+.codex-surface:has(> .codex-barra-total) > footer {
+  padding-bottom: 6rem;
+}
+
+/* ===== Favoritas y consulta ===== */
+
+.codex-regla-fila {
+  display: flex;
+  align-items: flex-start;
+}
+.codex-regla-fila > .codex-block {
+  flex: 1;
+  min-width: 0;
+}
+.codex-acciones {
+  display: flex;
+  flex-direction: column;
+}
+.codex-acciones button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--codex-muted);
+}
+.codex-acciones button[aria-pressed='true'] {
+  color: var(--codex-accent);
+}
+.codex-acciones:not([data-con-texto]) button[aria-pressed='true'] {
+  background: var(--codex-bg-elev);
+  box-shadow: inset 0 0 0 1px var(--codex-accent);
+}
+.codex-acciones button:disabled {
+  opacity: 0.45;
+}
+.codex-acciones[data-con-texto] {
+  flex-flow: row wrap;
+  gap: 0 1.25rem;
+  margin-bottom: 1.5rem;
+}
+.codex-acciones[data-con-texto] button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: auto;
+  font-size: 0.9375rem;
+}
+.codex-boton[aria-pressed='true'] {
+  color: var(--codex-accent);
+  border-color: var(--codex-accent);
+}
+
 /* ===== Hero ===== */
 
 .codex-hero {

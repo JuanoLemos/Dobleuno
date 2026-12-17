@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 
 import { CodexLayout } from '../components/codex/CodexLayout.js';
+import { AccionesDeRegla } from '../components/codex/AccionesDeRegla.js';
 import { Figuras } from '../components/codex/Figuras.js';
 import { FichaCodex } from '../components/codex/FichaCodex.js';
 import {
@@ -88,6 +89,7 @@ export function CodexRegla() {
         fuente={{ page: regla.sourcePage, url: regla.sourceUrl }}
       >
         <Figuras figuras={regla.figures} />
+        <AccionesDeRegla regla={regla} conTexto />
         {(regla.explainedBy ?? []).map((r) => (
           <section key={r.slug} className="codex-seccion mb-6">
             <h2>

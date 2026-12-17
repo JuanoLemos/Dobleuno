@@ -334,3 +334,53 @@ describe('Oráculo — de dónde salen los chunks', () => {
     expect(sqlDeLaLlamada(0)).toContain('Stubborn');
   });
 });
+
+describe('Oráculo — reglas elegidas por el jugador', () => {
+  const regla = (slug: string, title: string) =>
+    chunkRow({ id: `chunk-rule-${slug}`, source: 'rule', ref: `rule-${slug}`, title, text: `Texto de ${title}.`, faction: null });
+
+  function consultas(): string[] {
+    return dbExecute.mock.calls.map((c) =>
+      JSON.stringify((c[0] as { queryChunks?: unknown[] }).queryChunks ?? ''),
+    );
+  }
+
+  beforeEach(() => {
+    dbExecute.mockImplementation((consulta: { queryChunks?: unknown[] }) => {
+      const texto = JSON.stringify(consulta.queryChunks ?? '');
+      if (texto.includes('FROM special_rules')) {
+        return Promise.resolve(queryResult([{ links: ['close-order-formation'] }]));
+      }
+      if (texto.includes('ts_rank_cd')) {
+        // Una coincidencia de palabras sueltas, que no se nombró.
+        return Promise.resolve(queryResult([chunkRow({ nombrado: 0 })]));
+      }
+      return Promise.resolve(
+        queryResult([
+          regla('fear', 'Fear'),
+          regla('close-order', 'Close Order'),
+          regla('close-order-formation', 'Close Order Formation'),
+        ]),
+      );
+    });
+    createCompletion.mockResolvedValue({ choices: [{ message: { content: 'Se suman. [cita:1]' } }] });
+  });
+
+  it('van primero, en el orden elegido, con la que las desarrolla y sin ruido', async () => {
+    const salida = await ask({ question: '¿cómo se combinan?', rules: ['close-order', 'fear'], lang: 'en' });
+
+    const cuerpo = createCompletion.mock.calls.at(-1)?.[0] as { messages: Array<{ content: string }> };
+    const prompt = cuerpo.messages[1]?.content ?? '';
+    expect(prompt).toMatch(/\[1\][^\n]*Close Order\n[\s\S]*\[2\][^\n]*Fear\n[\s\S]*\[3\][^\n]*Close Order Formation/);
+    expect(prompt).toContain('eligió estas reglas para la consulta: [1] Close Order, [2] Fear.');
+    expect(prompt).not.toContain('Greatswords');
+    expect(salida.fallback).toBe('elegidas');
+    expect(salida.citations[0]?.ref).toBe('rule-close-order');
+    expect(consultas().some((c) => c.includes('FROM special_rules'))).toBe(true);
+  });
+
+  it('sin reglas elegidas no las busca ni las nombra', async () => {
+    await ask({ question: '¿cómo se combinan?' });
+    expect(consultas().some((c) => c.includes('FROM special_rules'))).toBe(false);
+  });
+});

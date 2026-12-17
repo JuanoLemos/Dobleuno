@@ -1,4 +1,6 @@
 /** /oraculo — preguntarle al reglamento. */
+import { Link } from 'react-router-dom';
+
 import { CodexLayout } from '../components/codex/CodexLayout.js';
 import { OraclePanel } from '../components/reglas/OraclePanel.js';
 import { BolaDeCristal } from '../components/BolaDeCristal.js';
@@ -16,6 +18,10 @@ export function Oraculo() {
           {tx('Oráculo', 'Oracle')}
         </h1>
         <OraclePanel />
+        <p className="mt-6 text-sm codex-muted">
+          {tx('Para preguntar sobre varias reglas juntas, elegilas con la bola de cristal en ', 'To ask about several rules at once, choose them with the crystal ball in ')}
+          <Link to="/reglas">{tx('Reglas', 'Rules')}</Link>.
+        </p>
       </div>
     </CodexLayout>
   );

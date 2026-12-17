@@ -3,11 +3,12 @@
  * Ola 5.
  *
  * POST /api/ask
- * Body: { question: string, faction?: 'empire-of-man'|…, limit?: number, lang?: 'es'|'en' }
+ * Body: { question: string, faction?: 'empire-of-man'|…, limit?: number, lang?: 'es'|'en',
+ *         rules?: string[] }   // slugs de las reglas que eligió el jugador
  * Respuesta: { answer: string, citations: Citation[], chunksUsed, provider, fallback }
  */
 import { Router } from 'express';
-import { ejercitoDe } from '@dobleuno/shared';
+import { ejercitoDe, MAX_REGLAS_CONSULTA } from '@dobleuno/shared';
 import { z } from 'zod';
 import { ask, type AskInput } from '../lib/rag.js';
 import { log } from '../lib/logger.js';
@@ -20,6 +21,10 @@ const AskSchema = z.object({
   faction: z.string().regex(/^[a-z][a-z-]{1,59}$/).transform(ejercitoDe).optional(),
   limit: z.number().int().min(1).max(10).optional(),
   lang: IdiomaSchema,
+  rules: z
+    .array(z.string().regex(/^[a-z0-9][a-z0-9-]{0,119}$/))
+    .max(MAX_REGLAS_CONSULTA)
+    .optional(),
 });
 
 /**
@@ -63,6 +68,11 @@ askRouter.post('/', async (req, res) => {
       return;
     }
     log.error('Ask pipeline failed', { error: (err as Error).message });
+    // DeepSeek contesta 402 cuando la cuenta no tiene saldo. Reintentar no sirve.
+    if (/\b402\b/.test((err as Error).message)) {
+      res.status(503).json({ error: 'Oracle has no credit' });
+      return;
+    }
     res.status(500).json({ error: 'Failed to process question', detail: (err as Error).message });
   }
 });

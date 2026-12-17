@@ -8,6 +8,7 @@
  */
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { Star } from 'lucide-react';
 
 import { CodexLayout } from '../components/codex/CodexLayout.js';
 import { CodexSearchBox } from '../components/codex/CodexSearchBox.js';
@@ -20,6 +21,9 @@ import { useDebounce } from '../lib/use-debounce.js';
 import {
   listarReglas,
   listarSecciones,
+  nombreVisible,
+  textoVisible,
+  traerFavoritas,
   LIMITE_POR_PAGINA,
   type MotivoDeCache,
   type CodexRule,
@@ -27,12 +31,19 @@ import {
 } from '../lib/codex-api.js';
 import { mensajeDeError } from '../lib/errores.js';
 import { tx } from '../lib/idioma.js';
+import { useReglasGuardadas } from '../lib/reglas-guardadas.js';
 import { BolaDeCristal } from '../components/BolaDeCristal.js';
+
+function sinAcentos(texto: string): string {
+  return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+}
 
 export function CodexReglas() {
   const [params, setParams] = useSearchParams();
   const q = params.get('q') ?? '';
   const cat = params.get('cat');
+  const soloFavoritas = params.get('fav') === '1';
+  const favoritas = useReglasGuardadas((s) => s.favoritas);
   const page = Number.parseInt(params.get('page') ?? '1', 10) || 1;
 
   const [reglas, setReglas] = useState<CodexRule[]>([]);
@@ -51,6 +62,7 @@ export function CodexReglas() {
   }, []);
 
   useEffect(() => {
+    if (soloFavoritas) return;
     let cancelado = false;
     setCargando(true);
     setError(null);
@@ -70,7 +82,29 @@ export function CodexReglas() {
     return () => {
       cancelado = true;
     };
-  }, [qDebounced, cat, page]);
+  }, [qDebounced, cat, page, soloFavoritas]);
+
+  useEffect(() => {
+    if (!soloFavoritas) return;
+    let cancelado = false;
+    setCargando(true);
+    setError(null);
+    setMotivoCache(undefined);
+    void traerFavoritas(favoritas).then((todas) => {
+      if (cancelado) return;
+      const buscado = sinAcentos(qDebounced);
+      const visibles = todas.filter(
+        (r) =>
+          (!cat || r.ruleType === cat) && sinAcentos(`${nombreVisible(r)} ${textoVisible(r)}`).includes(buscado),
+      );
+      setReglas(visibles);
+      setTotal(visibles.length);
+      setCargando(false);
+    });
+    return () => {
+      cancelado = true;
+    };
+  }, [qDebounced, cat, soloFavoritas, favoritas]);
 
   /** Cambiar filtro o búsqueda vuelve a la página 1: si no, queda vacía. */
   function actualizar(cambios: Record<string, string | null>): void {
@@ -112,6 +146,16 @@ export function CodexReglas() {
               value={cat ?? ''}
               onChange={(v) => actualizar({ cat: v })}
             />
+            <button
+              type="button"
+              className="codex-boton"
+              aria-pressed={soloFavoritas}
+              onClick={() => actualizar({ fav: soloFavoritas ? null : '1' })}
+            >
+              <Star size={18} fill={soloFavoritas ? 'currentColor' : 'none'} aria-hidden />
+              {tx('Favoritas', 'Favourites')}
+              {favoritas.length > 0 && ` (${favoritas.length})`}
+            </button>
           </div>
         </div>
       </section>
@@ -143,14 +187,18 @@ export function CodexReglas() {
         {!error && !cargando && reglas.length === 0 && (
           <div className="codex-block">
             <p className="font-serif text-xl codex-accent">
-              {q || cat
+              {soloFavoritas && favoritas.length === 0
+                ? tx('Todavía no guardaste ninguna regla.', 'You have not saved any rules yet.')
+                : q || cat
                 ? tx('Nada coincide con esa búsqueda.', 'Nothing matches that search.')
                 : motivoCache
                   ? tx('Todavía no hay reglas en este dispositivo.', 'There are no rules on this device yet.')
                   : tx('No hay reglas cargadas todavía.', 'No rules have been loaded yet.')}
             </p>
             <p className="mt-1 text-sm codex-muted">
-              {q || cat ? (
+              {soloFavoritas && favoritas.length === 0 ? (
+                tx('Tocá la estrella de una regla para tenerla acá.', 'Tap the star on a rule to keep it here.')
+              ) : q || cat ? (
                 tx('Probá con otro término o sacá el filtro de sección.', 'Try another term or clear the section filter.')
               ) : motivoCache === 'sin-red' ? (
                 tx('Volvé a entrar con conexión una vez y el Codex queda disponible sin señal.', 'Come back once with a connection and the Codex stays available offline.')
@@ -176,12 +224,14 @@ export function CodexReglas() {
                 <CodexRuleCard key={r.id} rule={r} />
               ))}
             </div>
-            <Paginador
-              page={page}
-              limit={LIMITE_POR_PAGINA}
-              total={total}
-              onChange={(p) => actualizar({ page: String(p) })}
-            />
+            {!soloFavoritas && (
+              <Paginador
+                page={page}
+                limit={LIMITE_POR_PAGINA}
+                total={total}
+                onChange={(p) => actualizar({ page: String(p) })}
+              />
+            )}
           </>
         )}
       </section>

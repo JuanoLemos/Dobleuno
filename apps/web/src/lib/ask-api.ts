@@ -11,7 +11,7 @@ export interface AskResponse {
   citations: Citation[];
   chunksUsed: number;
   provider: string;
-  fallback: 'seleccion' | 'lexico' | 'pgvector' | 'none';
+  fallback: 'elegidas' | 'seleccion' | 'lexico' | 'pgvector' | 'none';
 }
 
 export const askApi = {
@@ -19,6 +19,8 @@ export const askApi = {
     question: string;
     faction?: string;
     limit?: number;
+    /** Slugs de las reglas elegidas. */
+    rules?: string[];
   }): Promise<AskResponse> {
     return api('/api/ask', { method: 'POST', body: { ...input, lang: lang() } });
   },

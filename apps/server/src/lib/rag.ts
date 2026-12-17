@@ -3,7 +3,7 @@
  *
  * Flujo:
  *   1. Embed la pregunta del usuario (embeddings provider swappable).
- *   2. Juntar el contexto: las reglas que el LLM elige de la lista de nombres
+ *   2. Juntar el contexto: las reglas que mandó el jugador, las que el LLM elige de la lista de nombres
  *      (selector-reglas.ts) y lo que encuentra la búsqueda full-text.
  *   3. Construir prompt con esos chunks como "contexto citado".
  *   4. Mandar a DeepSeek con system prompt v0.1.
@@ -23,7 +23,7 @@ import { MAX_REGLAS, seleccionarReglas } from './selector-reglas.js';
 import { DOBLEUNO_SYSTEM_PROMPT } from '../prompts/system.js';
 import { log } from './logger.js';
 import type { Idioma } from './texto.js';
-import type { Citation } from '@dobleuno/shared';
+import { LARGO_DE_REGLA_CORTA, type Citation } from '@dobleuno/shared';
 
 export interface AskInput {
   question: string;
@@ -31,6 +31,8 @@ export interface AskInput {
   limit?: number; // default LIMITE_CONTEXTO
   /** Idioma de la respuesta y de las citas. Default: español. */
   lang?: Idioma;
+  /** Slugs de las reglas que eligió el jugador. Van primero en el contexto. */
+  rules?: string[];
 }
 
 export interface AskOutput {
@@ -60,7 +62,7 @@ export const LIMITE_CONTEXTO = 8;
  * informativo — pero es exactamente el tipo de dato que después se usa para
  * diagnosticar, y mentía.
  */
-export type OrigenDelContexto = 'seleccion' | 'lexico' | 'pgvector' | 'none';
+export type OrigenDelContexto = 'elegidas' | 'seleccion' | 'lexico' | 'pgvector' | 'none';
 
 /**
  * ¿Este provider produce vectores con significado, o es el stub de dev?
@@ -100,6 +102,7 @@ export async function ask(input: AskInput): Promise<AskOutput> {
     providerSemantico: esSemantico(provider),
     seleccionar: true,
     lang,
+    reglas: input.rules,
   });
   const { via } = recuperado;
   const chunks = recuperado.chunks.map((c) => enIdioma(c, lang));
@@ -116,7 +119,7 @@ export async function ask(input: AskInput): Promise<AskOutput> {
   }
 
   // 3. Construir prompt con contexto
-  const userPrompt = buildUserPrompt(input.question, chunks, lang);
+  const userPrompt = buildUserPrompt(input.question, chunks, lang, recuperado.elegidas);
 
   // 4. Llamar al LLM
   const llmResponse = await callLLM({
@@ -168,6 +171,8 @@ export interface RetrieveInput {
   /** Pedirle al LLM que elija reglas por nombre. Cuesta ~1 s y una llamada. */
   seleccionar?: boolean;
   lang?: Idioma;
+  /** Slugs de las reglas que eligió el jugador. */
+  reglas?: string[];
 }
 
 /**
@@ -285,6 +290,40 @@ async function buscarSeleccion(pregunta: string, limit: number): Promise<KBChunk
   }
 }
 
+/** Cuántas de las que nombra una regla corta se suman para entenderla. */
+const MAX_DESARROLLO = 2;
+
+/**
+ * Las reglas que eligió el jugador, y después las que las desarrollan.
+ *
+ * "Orden Cerrado" es una línea que manda a "Formación en Orden Cerrado": con
+ * esa línea sola el oráculo no puede explicar nada.
+ */
+async function buscarElegidas(slugs: string[]): Promise<{ elegidas: KBChunk[]; desarrollo: KBChunk[] }> {
+  if (slugs.length === 0) return { elegidas: [], desarrollo: [] };
+  const lista = sql.join(
+    slugs.map((s) => sql`${s}`),
+    sql`, `,
+  );
+  const cortas = toRows(
+    await db.execute(sql`
+      SELECT links FROM special_rules
+      WHERE slug IN (${lista}) AND length(description) < ${LARGO_DE_REGLA_CORTA}
+    `),
+  );
+  const nombradas = cortas.flatMap((f) =>
+    Array.isArray(f.links) ? f.links.slice(0, MAX_DESARROLLO).map(String) : [],
+  );
+  const chunkDe = (slug: string): string => `chunk-rule-${slug}`;
+  const unicas = [...new Set(slugs)];
+  const extra = [...new Set(nombradas)].filter((s) => !unicas.includes(s));
+  const [elegidas, desarrollo] = await Promise.all([
+    buscarPorId(unicas.map(chunkDe)),
+    buscarPorId(extra.map(chunkDe)),
+  ]);
+  return { elegidas, desarrollo };
+}
+
 async function buscarPorVector(input: RetrieveInput): Promise<KBChunk[]> {
   const vecLiteral = `[${input.questionVec.join(',')}]`;
   const factionFilter = input.faction ? sql`AND faction = ${input.faction}` : sql``;
@@ -334,10 +373,20 @@ export interface Recuperacion {
   chunks: KBChunk[];
   /** Qué camino los trajo. Se reporta tal cual en `/api/ask`. */
   via: OrigenDelContexto;
+  /** Cuántos de los primeros chunks eligió el jugador. */
+  elegidas?: number;
 }
+
+/** Lugares para lo que no eligió el jugador, cuando eligió. */
+const RESERVA_CON_ELEGIDAS = 3;
 
 export async function retrieveChunks(input: RetrieveInput): Promise<Recuperacion> {
   if (!(await isDbHealthy())) return { chunks: [], via: 'none' };
+
+  if (input.reglas?.length) {
+    const { elegidas, desarrollo } = await buscarElegidas(input.reglas);
+    if (elegidas.length > 0) return completarElegidas(input, elegidas, desarrollo);
+  }
 
   if (input.pregunta) {
     // En paralelo: la selección tarda ~1 s y lo léxico, milisegundos.
@@ -379,6 +428,33 @@ export async function retrieveChunks(input: RetrieveInput): Promise<Recuperacion
   }
 }
 
+/**
+ * Lo elegido va entero y primero. Se completa sólo con lo que la pregunta nombra
+ * o lo que el LLM deduce: con "¿cómo se combinan?", buscar palabras sueltas trae
+ * cualquier cosa.
+ */
+async function completarElegidas(
+  input: RetrieveInput,
+  elegidas: KBChunk[],
+  desarrollo: KBChunk[],
+): Promise<Recuperacion> {
+  const pregunta = input.pregunta ?? '';
+  const conNombres = `${pregunta} (${elegidas.map((c) => c.title).join(', ')})`;
+  const [encontrados, deducidas] = await Promise.all([
+    buscarLexico(pregunta, input).catch((err: unknown) => {
+      log.error('búsqueda léxica falló', { error: (err as Error).message });
+      return [];
+    }),
+    input.seleccionar ? buscarSeleccion(conNombres, input.limit) : [],
+  ]);
+  const nombrados = encontrados.filter((e) => e.nombrado).map((e) => e.chunk);
+  const porId = new Map(
+    [...elegidas, ...desarrollo, ...nombrados, ...deducidas].map((c) => [c.id, c] as const),
+  );
+  const tope = Math.max(input.limit, elegidas.length + desarrollo.length + RESERVA_CON_ELEGIDAS);
+  return { chunks: [...porId.values()].slice(0, tope), via: 'elegidas', elegidas: elegidas.length };
+}
+
 function rowToChunk(row: Record<string, unknown>): KBChunk {
   return {
     id: String(row.id),
@@ -406,13 +482,21 @@ const IDIOMA_DE_LA_RESPUESTA: Record<Idioma, string> = {
     'and end with "*Source: …*" instead of "*Fuente: …*".',
 };
 
-function buildUserPrompt(question: string, chunks: KBChunk[], lang: Idioma): string {
+function buildUserPrompt(question: string, chunks: KBChunk[], lang: Idioma, elegidas = 0): string {
   const context = chunks
     .map(
       (c, i) =>
         `[${i + 1}] Fuente: ${c.source} | ${c.title}\n${c.text}`,
     )
     .join('\n\n---\n\n');
+
+  const eligio =
+    elegidas > 0
+      ? `\nEl usuario eligió estas reglas para la consulta: ${chunks
+          .slice(0, elegidas)
+          .map((c, i) => `[${i + 1}] ${c.title}`)
+          .join(', ')}. La respuesta tiene que tratar sobre ellas.\n`
+      : '';
 
   return `Contexto de la base de conocimiento de TOW:
 
@@ -421,7 +505,7 @@ ${context}
 ---
 
 Pregunta del usuario: ${question}
-
+${eligio}
 Citá con el formato [cita:N], donde N es el número del fragmento, en cualquier idioma. Si el contexto no alcanza, decilo.
 
 ${IDIOMA_DE_LA_RESPUESTA[lang]}`;

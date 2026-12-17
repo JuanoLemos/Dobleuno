@@ -17,3 +17,6 @@ export function esGuia(ruleType: string): boolean {
 
 /** Una regla así de corta suele decir "ver tal otra": se muestra también esa. */
 export const LARGO_DE_REGLA_CORTA = 200;
+
+/** Cuántas reglas se le pueden mandar juntas al oráculo. */
+export const MAX_REGLAS_CONSULTA = 6;

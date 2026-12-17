@@ -45,6 +45,7 @@
 import 'dotenv/config';
 
 import { getEmbeddingProvider } from './lib/embeddings.js';
+import { DUDAS_DE_FOROS } from './dudas-de-foros.js';
 import { LIMITE_CONTEXTO, retrieveChunks } from './lib/rag.js';
 import { pool } from './db/client.js';
 
@@ -57,8 +58,9 @@ interface Caso {
    * `pregunta` el nombre adentro de una frase
    * `efecto`   describe qué hace, sin nombrarla — acá se ve si entiende
    * `objeto`   un item o una unidad, que el selector de reglas no conoce
+   * `foro`     una duda real de un foro (dudas-de-foros.ts)
    */
-  forma: 'exacta' | 'pregunta' | 'efecto' | 'objeto';
+  forma: 'exacta' | 'pregunta' | 'efecto' | 'objeto' | 'foro';
 }
 
 const CASOS: Caso[] = [
@@ -258,6 +260,8 @@ const CASOS: Caso[] = [
     esperado: 'chunk-unit-empire-greatswords-reglas',
     forma: 'objeto',
   },
+
+  ...DUDAS_DE_FOROS.map(({ pregunta, esperado }) => ({ pregunta, esperado, forma: 'foro' as const })),
 ];
 
 const SIN_LLM = process.argv.includes('--sin-llm');
@@ -329,7 +333,7 @@ async function main(): Promise<void> {
   // orienta el arreglo. Un retrieval léxico acierta las exactas y falla las
   // de efecto; uno semántico roto falla las tres por igual.
   console.log('\n  por forma de pregunta:');
-  for (const forma of ['exacta', 'pregunta', 'efecto', 'objeto'] as const) {
+  for (const forma of ['exacta', 'pregunta', 'efecto', 'objeto', 'foro'] as const) {
     const grupo = resultados.filter((r) => r.caso.forma === forma);
     const aciertos = grupo.filter((r) => r.posicion > 0 && r.posicion <= 5).length;
     console.log(

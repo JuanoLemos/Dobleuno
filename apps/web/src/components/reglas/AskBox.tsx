@@ -3,12 +3,14 @@
  * Ola 5.
  */
 import { useState } from 'react';
-import { Loader2 } from 'lucide-react';
+import { Loader2, X } from 'lucide-react';
 import { Card } from '../ui/Card.js';
 import { Button } from '../ui/Button.js';
 import { askApi, type AskResponse } from '../../lib/ask-api.js';
 import { mensajeDeError } from '../../lib/errores.js';
+import { nombreVisible } from '../../lib/codex-api.js';
 import { tx } from '../../lib/idioma.js';
+import { useReglasGuardadas } from '../../lib/reglas-guardadas.js';
 import { BolaDeCristal } from '../BolaDeCristal.js';
 
 interface AskBoxProps {
@@ -17,7 +19,21 @@ interface AskBoxProps {
   onResult?: (result: AskResponse, question: string) => void;
 }
 
+/** Pedidos para no tener que escribir en el celular. */
+function pedidos(cuantas: number): string[] {
+  return cuantas === 1
+    ? [
+        tx('Explicámela con un ejemplo', 'Explain it with an example'),
+        tx('¿Cuándo no se aplica?', 'When does it not apply?'),
+      ]
+    : [
+        tx('¿Cómo se combinan?', 'How do they work together?'),
+        tx('¿Cuál se resuelve primero?', 'Which one is resolved first?'),
+      ];
+}
+
 export function AskBox({ faction, placeholder, onResult }: AskBoxProps) {
+  const { consulta, alternarConsulta } = useReglasGuardadas();
   const [question, setQuestion] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -29,7 +45,11 @@ export function AskBox({ faction, placeholder, onResult }: AskBoxProps) {
     setLoading(true);
     setError(null);
     try {
-      const res = await askApi.question({ question: q, faction });
+      const res = await askApi.question({
+        question: q,
+        faction,
+        ...(consulta.length > 0 ? { rules: consulta.map((r) => r.slug) } : {}),
+      });
       onResult?.(res, q);
     } catch (err) {
       setError(mensajeDeError(err));
@@ -41,14 +61,56 @@ export function AskBox({ faction, placeholder, onResult }: AskBoxProps) {
   return (
     <Card>
       <form onSubmit={submit} className="space-y-2">
+        {consulta.length > 0 && (
+          <div>
+            <p className="text-sm text-parchment-300">
+              {tx('La pregunta es sobre:', 'The question is about:')}
+            </p>
+            <ul className="flex flex-wrap gap-x-2">
+              {consulta.map((r) => (
+                <li key={r.slug}>
+                  <button
+                    type="button"
+                    className="flex min-h-11 items-center gap-1.5 text-left text-sm text-parchment-50"
+                    onClick={() => alternarConsulta(r)}
+                    aria-label={tx(`Sacar ${nombreVisible(r)}`, `Remove ${nombreVisible(r)}`)}
+                  >
+                    <span className="flex items-center gap-1.5 rounded border border-forge-3 px-2 py-1">
+                      {nombreVisible(r)}
+                      <X size={14} aria-hidden />
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <textarea
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
-          placeholder={placeholder ?? tx('Preguntá algo sobre las reglas…', 'Ask something about the rules…')}
+          placeholder={
+            consulta.length > 0
+              ? tx('¿Qué querés saber?', 'What do you want to know?')
+              : (placeholder ?? tx('Preguntá algo sobre las reglas…', 'Ask something about the rules…'))
+          }
           rows={2}
           className="w-full rounded-xl border border-forge-3 bg-forge-1 px-3 py-2 text-sm text-parchment-50 placeholder:text-parchment-300/50 focus:border-bronze-400 focus:outline-none"
           aria-label={tx('Pregunta al oráculo', 'Question for the oracle')}
         />
+        {consulta.length > 0 && (
+          <div className="flex flex-wrap gap-x-4">
+            {pedidos(consulta.length).map((p) => (
+              <button
+                key={p}
+                type="button"
+                className="min-h-11 text-sm text-bronze-400 underline underline-offset-4"
+                onClick={() => setQuestion(p)}
+              >
+                {p}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="flex items-center justify-between gap-2">
           <p className="text-[10px] text-parchment-300/70">
             {tx('Las respuestas citan las fichas del Codex.', 'Answers cite the Codex entries.')}

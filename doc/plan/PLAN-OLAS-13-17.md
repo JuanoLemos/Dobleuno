@@ -139,3 +139,11 @@ dispositivo, que no pide cuenta y anda sin señal.
 - Los 58 epígrafes se tradujeron a mano (`data/images/epigrafes.es.json`, fuera de git). Los de la
   Fig. 126 decían 162 en el original; en español van con el número correcto.
 - La regla "Turn" figuraba como "Turno"; ahora es "Giro".
+- **Ola 17.** Hecha, salvo probar las respuestas: DeepSeek seguía sin saldo (402) el 2026-12-17.
+- Los favoritos y las reglas elegidas quedan en el dispositivo. No pasan a otros dispositivos.
+- Se pueden elegir hasta 6 reglas: más texto encarece la consulta y dispersa la respuesta.
+- Dudas de foros: las de Bugman's Brewery se leyeron en el tema. DakkaDakka no respondía, así que de sus
+  4 temas se usó el título y el resumen del buscador. Ulthuan pedía pasar un control antibots y se dejó.
+- Una de las dudas (salir de un combate en la fase de movimiento) no la cierra el reglamento cargado.
+- Medición sin LLM: la búsqueda por palabras encuentra la regla entre las 5 primeras en 3 de las 13 dudas.
+  Es lo esperado cuando no se nombra la regla; con el LLM eligiendo reglas falta medirlo.

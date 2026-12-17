@@ -8,6 +8,10 @@ Cada versión lista los cambios técnicos. Donde existe, se anida abajo la **bit
 ## [Unreleased]
 
 ### Added
+- **Reglas favoritas** y **consulta al oráculo con hasta 6 reglas elegidas**: van primero en lo que lee
+  el modelo, y si una es muy corta se suma la que la desarrolla. `POST /api/ask` acepta `rules`.
+- El oráculo avisa cuando la cuenta de DeepSeek no tiene saldo, en vez de pedir que se reintente.
+- 13 dudas de foros en `eval-retrieval.ts`, con su origen y la respuesta según el reglamento.
 - **Modo libro** (`/libro`): el reglamento por capítulos, en el orden impreso y con las figuras en su
   regla. Recuerda dónde quedó la lectura y anda sin señal con lo ya leído. `GET /api/book/:chapter`.
 - `npm run mirror:images` baja las figuras a `data/images/`, fuera de git.

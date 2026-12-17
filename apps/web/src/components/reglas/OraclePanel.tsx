@@ -48,7 +48,7 @@ export function OraclePanel({ faction }: OraclePanelProps) {
             encuentra lo que la pregunta nombra. Conviene que el usuario lo sepa,
             en vez de concluir que la regla no está en el Codex.
           */}
-          {result.provider === 'deterministic' && result.fallback !== 'seleccion' && (
+          {result.provider === 'deterministic' && !['seleccion', 'elegidas'].includes(result.fallback) && (
             <p className="mt-2 rounded-lg border border-bronze-500/30 bg-bronze-500/5 p-2 text-[11px] text-bronze-200">
               {tx('Esta vez el oráculo buscó sólo por palabras, así que puede no encontrar la regla aunque esté en el Codex. Probá nombrándola, o buscala a mano en Reglas.', 'This time the oracle only searched by words, so it may miss the rule even if it is in the Codex. Try naming it, or look it up in Rules.')}
             </p>

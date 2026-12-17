@@ -53,6 +53,14 @@ describe('Ask endpoint — schema validation', () => {
     expect(res.status).toBe(400);
   });
 
+  it('POST /api/ask con demasiadas reglas, o un slug inválido, devuelve 400', async () => {
+    const question = '¿Cómo se combinan?';
+    for (const rules of [Array.from({ length: 7 }, (_, i) => `regla-${i}`), ["x' OR 1=1"]]) {
+      const res = await request(app).post('/api/ask').send({ question, rules });
+      expect(res.status).toBe(400);
+    }
+  });
+
   it('POST /api/ask con question válida devuelve la forma esperada', async () => {
     createCompletion.mockResolvedValueOnce({
       choices: [{ message: { content: 'Killing Blow aplica con un 6 natural al herir. [1]' } }],

@@ -3,8 +3,10 @@
  * pie con la fuente. La piel la pone `usePielCodex`.
  */
 import type { ReactNode } from 'react';
+import { useLocation } from 'react-router-dom';
 
 import { Encabezado } from '../shell/Encabezado.js';
+import { BarraDeConsulta } from './BarraDeConsulta.js';
 import { MetaCodex } from './MetaCodex.js';
 import { usePielCodex } from '../../lib/piel-codex.js';
 import { tx } from '../../lib/idioma.js';
@@ -17,6 +19,7 @@ interface CodexLayoutProps {
 
 export function CodexLayout({ titulo, descripcion, children }: CodexLayoutProps) {
   usePielCodex();
+  const { pathname } = useLocation();
 
   return (
     <div className="codex-surface">
@@ -39,6 +42,7 @@ export function CodexLayout({ titulo, descripcion, children }: CodexLayoutProps)
           </p>
         </div>
       </footer>
+      {/^\/(reglas|libro)(\/|$)/.test(pathname) && <BarraDeConsulta />}
     </div>
   );
 }

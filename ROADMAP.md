@@ -105,11 +105,11 @@ que hoy da un dato equivocado, después lo que otras olas necesitan.
 
 ### Ola 17 — Favoritos y consultas al oráculo ⏳
 
-- [ ] Marcar reglas como favoritas.
-- [ ] Elegir una o varias reglas y mandarlas al oráculo con un pedido ("¿cómo se combinan?").
-- [ ] Practicar con dudas reales de foros de The Old World: juntar las preguntas, reescritas con
-  palabras propias y con el enlace a su origen, anotar qué regla las responde según el reglamento y
-  sumarlas a `eval-retrieval.ts`. Juntarlas no necesita saldo; probar las respuestas, sí.
+- [x] Marcar reglas como favoritas. Quedan en el dispositivo, con su filtro en Reglas.
+- [x] Elegir hasta 6 reglas y mandarlas al oráculo con un pedido ("¿cómo se combinan?").
+- [x] Juntar dudas reales de foros de The Old World, reescritas y con el enlace a su origen, y anotar qué
+  regla las responde según el reglamento. Son 13, en `apps/server/src/dudas-de-foros.ts`.
+- [ ] Probar las respuestas del oráculo a esas dudas y a las reglas elegidas. Necesita saldo en DeepSeek.
 
 ### Idea a evaluar — Consultar al oráculo con una foto 💡
 
