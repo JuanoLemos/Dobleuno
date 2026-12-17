@@ -33,6 +33,8 @@ import { z } from 'zod';
 
 import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 
+import { CAPITULOS_DE_GUIA, LARGO_DE_REGLA_CORTA } from '@dobleuno/shared';
+
 import { db, isDbHealthy } from '../db/client.js';
 import { units, specialRules, magicItems } from '../db/schema/kb.js';
 import { log } from '../lib/logger.js';
@@ -132,6 +134,23 @@ function ordenar(nombres: Nombres, lang: Idioma, q?: string): SQL[] {
   ];
 }
 
+/**
+ * En las reglas, además, lo que se juega va antes que los escenarios y los
+ * consejos para organizar partidas. Salvo que se busque uno por su nombre.
+ */
+function ordenarReglas(lang: Idioma, q?: string): SQL[] {
+  const orden = ordenar(NOMBRES.reglas, lang, q);
+  const termino = q && sinAcentos(q.trim());
+  if (!termino) return orden;
+  const guia = sql`case
+      when ${plano(sql`${NOMBRES.reglas.en}`)} = ${termino} then 0
+      when ${plano(sql`coalesce(${NOMBRES.reglas.es}, '')`)} = ${termino} then 0
+      when ${inArray(specialRules.ruleType, [...CAPITULOS_DE_GUIA])} then 2
+      else 1
+    end`;
+  return [guia, ...orden];
+}
+
 interface Nombres {
   en: AnyPgColumn;
   /** null en la fila = sin traducir. */
@@ -196,7 +215,7 @@ rulesRouter.get('/rules', async (req, res) => {
       .select()
       .from(specialRules)
       .where(where)
-      .orderBy(...ordenar(NOMBRES.reglas, lang, q))
+      .orderBy(...ordenarReglas(lang, q))
       .limit(limit)
       .offset((page - 1) * limit);
     res.json({ total: total?.n ?? 0, page, limit, rules: filas });
@@ -205,6 +224,9 @@ rulesRouter.get('/rules', async (req, res) => {
     res.status(500).json({ error: 'Failed to list rules' });
   }
 });
+
+/** Cuántas reglas se muestran enteras dentro de una corta. */
+const MAX_DESARROLLADAS = 3;
 
 rulesRouter.get('/rules/:slug', async (req, res) => {
   if (!(await exigirDb(res))) return;
@@ -220,8 +242,37 @@ rulesRouter.get('/rules/:slug', async (req, res) => {
       return;
     }
     // Con el slug solo, el cliente mostraba "Close Order" en una ficha en español.
-    const relacionadas =
-      regla.related.length > 0
+    const corta = regla.description.length < LARGO_DE_REGLA_CORTA;
+    const desarrollan = corta ? regla.links.slice(0, MAX_DESARROLLADAS) : [];
+    const citadas = [...new Set([...regla.links, ...regla.related])];
+    const fichas = new Map(
+      citadas.length > 0
+        ? (
+            await db
+              .select({
+                slug: specialRules.slug,
+                name: specialRules.name,
+                nameEs: specialRules.nameEs,
+                description: specialRules.description,
+                descriptionEs: specialRules.descriptionEs,
+                ruleType: specialRules.ruleType,
+                links: specialRules.links,
+                related: specialRules.related,
+              })
+              .from(specialRules)
+              .where(inArray(specialRules.slug, citadas))
+          ).map((f) => [f.slug, f] as const)
+        : [],
+    );
+    const enteras = desarrollan.map((s) => fichas.get(s)).filter((f) => f !== undefined);
+
+    // Lo que sigue de las que se muestran enteras: de "Formación en Orden
+    // Cerrado" se sale a "Orden de Combate", que es donde está el bono.
+    const siguientes = enteras
+      .flatMap((f) => [...f.related, ...f.links])
+      .filter((s) => !fichas.has(s) && s !== regla.slug);
+    const deSeguido =
+      siguientes.length > 0
         ? await db
             .select({
               slug: specialRules.slug,
@@ -229,9 +280,27 @@ rulesRouter.get('/rules/:slug', async (req, res) => {
               nameEs: specialRules.nameEs,
             })
             .from(specialRules)
-            .where(inArray(specialRules.slug, regla.related))
+            .where(inArray(specialRules.slug, siguientes))
         : [];
-    res.json({ ...regla, relatedRules: relacionadas });
+    res.json({
+      ...regla,
+      relatedRules: [
+        ...citadas
+          .filter((s) => !desarrollan.includes(s))
+          .map((s) => fichas.get(s))
+          .filter((f) => f !== undefined)
+          .map(({ slug, name, nameEs }) => ({ slug, name, nameEs })),
+        ...deSeguido,
+      ],
+      explainedBy: enteras.map(({ slug, name, nameEs, description, descriptionEs, ruleType }) => ({
+        slug,
+        name,
+        nameEs,
+        description,
+        descriptionEs,
+        ruleType,
+      })),
+    });
   } catch (err) {
     log.error('Rule fetch failed', { error: (err as Error).message });
     res.status(500).json({ error: 'Failed to fetch rule' });
@@ -445,7 +514,7 @@ rulesRouter.get('/kb/search', async (req, res) => {
         .select()
         .from(specialRules)
         .where(filtroTexto(specialRules.searchText, q))
-        .orderBy(...ordenar(NOMBRES.reglas, lang, q))
+        .orderBy(...ordenarReglas(lang, q))
         .limit(limit),
       db
         .select()

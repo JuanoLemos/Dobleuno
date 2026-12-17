@@ -7,6 +7,9 @@
  */
 import { Link } from 'react-router-dom';
 
+import { esGuia } from '@dobleuno/shared';
+
+import { tx } from '../../lib/idioma.js';
 import { nombreVisible, textoVisible, type CodexRule } from '../../lib/codex-api.js';
 
 const LARGO_EXTRACTO = 200;
@@ -26,6 +29,9 @@ export function CodexRuleCard({ rule }: { rule: CodexRule }) {
   return (
     <Link to={`/reglas/${rule.slug}`} className="codex-block">
       <h3 className="font-serif text-lg leading-snug">{nombre}</h3>
+      {esGuia(rule.ruleType) && (
+        <p className="text-xs codex-accent">{tx('Escenarios y organización', 'Scenarios and organising')}</p>
+      )}
       <p className="mt-1 text-sm leading-relaxed codex-muted">{extracto(textoVisible(rule))}</p>
     </Link>
   );

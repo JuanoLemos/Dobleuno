@@ -9,6 +9,8 @@
 import { describe, it, expect } from 'vitest';
 import {
   construirGlosario,
+  desanidar,
+  nombreAnidado,
   normalizar,
   normalizarEntrada,
   unificarEtiquetasDePerfil,
@@ -324,5 +326,23 @@ describe('normalizar', () => {
       expect(e.nameEs).toBe(original?.nameEs);
       expect(e.text).toBe(original?.text);
     }
+  });
+});
+
+describe('nombres metidos adentro de sí mismos', () => {
+  it('deshace la cadena y conserva la aclaración', () => {
+    const roto = 'una formación Formación Cerrada (Formación Cerrada (Formación Cerrada (Orden Cerrado))) suma 1';
+    expect(desanidar(roto)).toBe('una formación Formación Cerrada (Orden Cerrado) suma 1');
+  });
+
+  it('saca la aclaración idéntica, una o varias veces', () => {
+    expect(desanidar('Fuego de Cañón (Fuego de Cañón) (Fuego de Cañón)')).toBe('Fuego de Cañón');
+    expect(desanidar('Miedo (Miedo (Miedo)) y Odio (Skaven)')).toBe('Miedo y Odio (Skaven)');
+  });
+
+  it('una segunda pasada no cambia nada', () => {
+    const bien = 'Una unidad en Formación Cerrada (Orden Cerrado) suma 1.';
+    expect(desanidar(desanidar(bien))).toBe(bien);
+    expect(nombreAnidado(bien)).toBeUndefined();
   });
 });

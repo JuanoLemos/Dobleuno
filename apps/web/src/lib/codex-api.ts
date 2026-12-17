@@ -28,8 +28,19 @@ export interface CodexRule {
   related: string[];
   /** Las de `related` que tienen ficha, con su nombre. Sólo en el detalle. */
   relatedRules?: Array<{ slug: string; name: string; nameEs: string | null }>;
+  /** Si la regla es corta, las que nombra y la desarrollan, con su texto. */
+  explainedBy?: ReglaCitada[];
   sourcePage: string;
   sourceUrl: string;
+}
+
+export interface ReglaCitada {
+  slug: string;
+  name: string;
+  nameEs: string | null;
+  description: string;
+  descriptionEs: string | null;
+  ruleType: string;
 }
 
 export interface CodexItem {

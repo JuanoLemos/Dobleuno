@@ -26,11 +26,12 @@ import { fileURLToPath } from 'node:url';
 import { sql } from 'drizzle-orm';
 
 import { db, isDbHealthy, toRows } from './db/client.js';
-import { kbChunks, specialRules, magicItems, units } from './db/schema/kb.js';
+import { armyLists, kbChunks, specialRules, magicItems, units } from './db/schema/kb.js';
 import { getEmbeddingProvider } from './lib/embeddings.js';
 import { log } from './lib/logger.js';
 import { sinAcentos } from './lib/texto.js';
 import { separarReglas } from './lib/unidades.js';
+import type { Figura, ListaDeEjercito } from '@dobleuno/shared';
 import type { NewKBChunk, UnidadEnEspanol } from './db/schema/kb.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -132,6 +133,26 @@ function leerCorpus<T>(archivo: string): T[] | null {
   return JSON.parse(readFileSync(ruta, 'utf-8')) as T[];
 }
 
+/** Lo que el parser saca del original y no depende del idioma. */
+interface Estructura {
+  slug: string;
+  links?: string[];
+  sectionOrder?: number | null;
+  order?: number | null;
+  figures?: Figura[];
+}
+
+/**
+ * Enlaces, orden y figuras salen siempre de `data/processed`.
+ *
+ * `data/translated` es una copia que se hizo al traducir: agregarle un campo al
+ * parser no lo agrega ahí, y volver a traducir por eso cuesta plata.
+ */
+function leerProcesado<T>(archivo: string): T[] {
+  const ruta = join(DATA_PROCESSED, archivo);
+  return existsSync(ruta) ? (JSON.parse(readFileSync(ruta, 'utf-8')) as T[]) : [];
+}
+
 /** El español, o null si no se tradujo. Nunca el inglés disfrazado. */
 function es(traducido: string | undefined, original: string): string | null {
   const v = traducido?.trim();
@@ -213,6 +234,9 @@ async function main(): Promise<void> {
   await db.delete(specialRules);
   await db.delete(magicItems);
   await db.delete(units);
+  await db.delete(armyLists);
+
+  const estructura = new Map(leerProcesado<Estructura>('rules.json').map((r) => [r.slug, r]));
 
   await insertarEnTandas(
     specialRules,
@@ -226,6 +250,10 @@ async function main(): Promise<void> {
       ruleType: r.ruleType,
       associations: r.associations,
       related: r.related,
+      links: estructura.get(r.slug)?.links ?? [],
+      sectionOrder: estructura.get(r.slug)?.sectionOrder ?? null,
+      bookOrder: estructura.get(r.slug)?.order ?? null,
+      figures: estructura.get(r.slug)?.figures ?? [],
       sourcePage: r.source.page,
       sourceUrl: r.source.url,
       searchText: paraBuscar(r.name, r.nameEs, r.text, r.textEs),
@@ -287,6 +315,13 @@ async function main(): Promise<void> {
     })),
   );
   log.info(`✓ units: ${unidades.length}`);
+
+  const listas = leerProcesado<ListaDeEjercito>('army-lists.json');
+  await insertarEnTandas(
+    armyLists,
+    listas.map((l) => ({ army: l.ejercito, slug: l.slug, name: l.nombre, data: l })),
+  );
+  log.info(`✓ army_lists: ${listas.length}`);
 
   // ─── Chunks para el oráculo ─────────────────────────────────────────────
   await db.delete(kbChunks);

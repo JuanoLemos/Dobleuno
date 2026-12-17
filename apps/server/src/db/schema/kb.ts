@@ -16,6 +16,7 @@
  * lo haga con un mapeo explícito y visible, no con un enum en la DB.
  */
 
+import type { Figura, ListaDeEjercito } from '@dobleuno/shared';
 import { pgTable, text, integer, timestamp, jsonb, index, pgEnum } from 'drizzle-orm/pg-core';
 
 // ─── Enums ────────────────────────────────────────────────────────────────
@@ -115,6 +116,13 @@ export const specialRules = pgTable(
     associations: text('associations').array().notNull().default([]),
     /** Slugs de reglas relacionadas, para navegación cruzada. */
     related: text('related').array().notNull().default([]),
+    /** Reglas que el propio texto enlaza, en orden. */
+    links: text('links').array().notNull().default([]),
+    /** Lugar del capítulo en el libro y de la regla en el capítulo. */
+    sectionOrder: integer('section_order'),
+    bookOrder: integer('book_order'),
+    /** Figuras del texto. Los archivos están en data/images, fuera del repo. */
+    figures: jsonb('figures').$type<Figura[]>().notNull().default([]),
     sourcePage: text('source_page').notNull(),
     sourceUrl: text('source_url').notNull().default(''),
     lastVerified: timestamp('last_verified').notNull().defaultNow(),
@@ -127,6 +135,18 @@ export const specialRules = pgTable(
     slugIdx: index('rules_slug_idx').on(t.slug),
   }),
 );
+
+// ─── Listas de composición ────────────────────────────────────────────────
+
+/** Qué puede llevar cada ejército. Ver scripts/parse-listas.ts. */
+export const armyLists = pgTable('army_lists', {
+  /** 'empire-of-man'. */
+  army: text('army').primaryKey(),
+  /** Slug de la regla de la que sale. */
+  slug: text('slug').notNull(),
+  name: text('name').notNull(),
+  data: jsonb('data').$type<ListaDeEjercito>().notNull(),
+});
 
 // ─── Magic items ───────────────────────────────────────────────────────────
 

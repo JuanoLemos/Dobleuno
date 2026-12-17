@@ -8,6 +8,9 @@ Cada versión lista los cambios técnicos. Donde existe, se anida abajo la **bit
 ## [Unreleased]
 
 ### Added
+- **Una regla corta muestra la que la desarrolla.** "Orden Cerrado" trae el texto de "Formación en
+  Orden Cerrado" y enlaza "Orden de Combate". Sale de los enlaces del propio texto. Migración `0009`.
+- En la búsqueda, las reglas van antes que los escenarios y los consejos para organizar partidas.
 - **Idioma de la app: español o inglés.** El selector está en el encabezado de todas las pantallas,
   se recuerda en el dispositivo y cambia todo: interfaz, contenido del Codex, siglas del perfil,
   orden alfabético, respuestas del oráculo y crónicas. La API acepta `lang=es|en`.

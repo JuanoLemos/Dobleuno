@@ -63,18 +63,16 @@ para abrirla a un club están en [`doc/legal/`](doc/legal/ANALISIS-LICENCIAS-COM
 Pedidas el 2026-12-17, después de usar la app en el celular. El orden es una propuesta: primero lo
 que hoy da un dato equivocado, después lo que otras olas necesitan.
 
-### Ola 13 — Textos del reglamento confiables ⏳
+### Ola 13 — Textos del reglamento confiables ⏳ (falta retraducir)
 
-- [ ] **Paréntesis repetidos**: "Orden Cerrado (Orden Cerrado (…". Afecta al menos a 53 fichas. Viene
-  de pasar el glosario varias veces sobre el mismo texto: corregir `normalizar-glosario.ts` para que
-  repetirlo no cambie nada, y que `validate-corpus.ts` corte si encuentra uno.
+- [x] **Paréntesis repetidos**: "Orden Cerrado (Orden Cerrado (…". Eran 53 fichas. Corregidos el
+  normalizador y los textos; `validate-corpus.ts` corta si vuelve a aparecer uno.
 - [ ] Retraducir reglas y objetos con DeepSeek. Depende de cargar saldo (previsto para el
   2026-12-18) y del punto anterior.
-- [ ] **Que una regla explique qué hace en la batalla.** "Orden Cerrado" abre la ficha de la regla
-  especial, que es una línea; el efecto está en "Formación en Orden Cerrado" y "Orden de Combate".
-  La ficha corta tiene que mostrar o enlazar la que desarrolla la regla. Hay 277 fichas de menos de
-  130 caracteres para revisar; muchas son cortas con razón.
-- [ ] Distinguir en la búsqueda las reglas de los textos de ambientación y consejos, y mostrar
+- [x] **Que una regla explique qué hace en la batalla.** Una ficha corta muestra abajo, enteras, las
+  reglas que nombra su texto, y enlaza las que siguen: "Orden Cerrado" trae "Formación en Orden
+  Cerrado" y lleva a "Orden de Combate".
+- [x] Distinguir en la búsqueda las reglas de los escenarios y consejos de organización, y mostrar
   primero las reglas.
 
 ### Ola 14 — Listas para todos los ejércitos ⏳

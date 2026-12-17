@@ -29,6 +29,7 @@
 import { readdirSync, readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseListaDeEjercito } from './parse-listas.js';
 import { z } from 'zod';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -45,6 +46,15 @@ const FuenteSchema = z.object({
   lastVerified: z.string(),
 });
 
+const FiguraSchema = z.object({
+  archivo: z.string(),
+  url: z.string(),
+  titulo: z.string(),
+  epigrafe: z.string(),
+  ancho: z.number(),
+  alto: z.number(),
+});
+
 const ParsedRuleSchema = z.object({
   id: z.string(),
   slug: z.string(),
@@ -57,6 +67,12 @@ const ParsedRuleSchema = z.object({
   text: z.string(),
   /** Slugs de reglas relacionadas, para navegación cruzada. */
   related: z.array(z.string()).default([]),
+  /** Reglas que el propio texto enlaza, en el orden en que aparecen. */
+  links: z.array(z.string()).default([]),
+  /** Lugar del capítulo en el libro, y de la regla en el capítulo. */
+  sectionOrder: z.number().nullable().default(null),
+  order: z.number().nullable().default(null),
+  figures: z.array(FiguraSchema).default([]),
   source: FuenteSchema,
 });
 
@@ -367,6 +383,76 @@ function pagina(fields: Record<string, unknown>): string {
 /** `forces-of-fantasy` y `ravening-hordes` son publicaciones, no ejércitos. */
 const NO_ES_EJERCITO = new Set(['forces-of-fantasy', 'ravening-hordes']);
 
+/** El capítulo del libro al que pertenece la regla. */
+function primerCapitulo(fields: Record<string, unknown>): Record<string, unknown> | undefined {
+  const tipos = fields.ruleType;
+  if (!Array.isArray(tipos)) return undefined;
+  return (tipos[0] as { fields?: Record<string, unknown> } | undefined)?.fields;
+}
+
+interface NodoConDestino extends RichNode {
+  content?: NodoConDestino[];
+  data?: {
+    target?: {
+      sys?: { contentType?: { sys?: { id?: string } } };
+      fields?: Record<string, unknown>;
+    };
+  };
+}
+
+/**
+ * Recorre los nodos del texto sin meterse en lo enlazado: el destino de un link
+ * trae su propio texto adentro, con sus propios links y figuras.
+ */
+function recorrerCuerpo(node: unknown, ver: (n: NodoConDestino) => void): void {
+  if (!node || typeof node !== 'object') return;
+  const n = node as NodoConDestino;
+  ver(n);
+  for (const h of n.content ?? []) recorrerCuerpo(h, ver);
+}
+
+/**
+ * Las reglas que el texto enlaza.
+ *
+ * `relatedLinks` es otra cosa: son las que el sitio sugiere al pie, y en la
+ * mitad del corpus está vacío. "Close Order" es una sola línea que manda a
+ * "Close Order Formation", y ese enlace sólo está en el texto.
+ */
+function reglasEnlazadas(body: unknown, propia: string): string[] {
+  const salida = new Set<string>();
+  recorrerCuerpo(body, (n) => {
+    const destino = n.nodeType === 'entry-hyperlink' ? n.data?.target : undefined;
+    if (destino?.sys?.contentType?.sys?.id !== 'rule') return;
+    const slug = texto(destino.fields?.slug);
+    if (slug && slug !== propia) salida.add(slug);
+  });
+  return [...salida];
+}
+
+/** Las figuras del texto, en orden. El id de la imagen hace único al archivo. */
+function figuras(body: unknown): z.infer<typeof FiguraSchema>[] {
+  const salida = new Map<string, z.infer<typeof FiguraSchema>>();
+  recorrerCuerpo(body, (n) => {
+    if (n.nodeType !== 'embedded-asset-block') return;
+    const f = n.data?.target?.fields;
+    const file = f?.file as
+      | { url?: string; details?: { image?: { width?: number; height?: number } } }
+      | undefined;
+    if (!f || !file?.url) return;
+    const partes = file.url.split('/');
+    const archivo = `${partes.at(-3) ?? 'figura'}-${partes.at(-1)}`.replace(/[^\w.-]/g, '_');
+    salida.set(archivo, {
+      archivo,
+      url: file.url.startsWith('//') ? `https:${file.url}` : file.url,
+      titulo: texto(f.title),
+      epigrafe: texto(f.description),
+      ancho: file.details?.image?.width ?? 0,
+      alto: file.details?.image?.height ?? 0,
+    });
+  });
+  return [...salida.values()];
+}
+
 // ─── Parsers por tipo ─────────────────────────────────────────────────────
 
 function parseRule(raw: RawFile): ParsedRule {
@@ -381,6 +467,10 @@ function parseRule(raw: RawFile): ParsedRule {
     // embebidas, y con ellas el perfil de las armas. Son 742 reglas del corpus.
     text: richTextToPlain(f.body) || texto(f.bodyIndex) || richTextToPlain(f.description),
     related: slugs(f.relatedLinks),
+    links: reglasEnlazadas(f.body, raw.slug),
+    sectionOrder: numero(primerCapitulo(f)?.order),
+    order: numero(f.order),
+    figures: figuras(f.body),
     source: { page: pagina(f), url: raw.url, lastVerified: raw.fetchedAt.slice(0, 10) },
   });
 }
@@ -518,6 +608,27 @@ export async function parseAll(
     writeFileSync(join(outDir, t.salida), JSON.stringify(salida, null, 2), 'utf-8');
     stats[t.campo] = salida.length;
     log(`[parse] ${t.salida}: ${salida.length} entradas`);
+  }
+
+  if (args.kind === 'all' || args.kind === 'rule') {
+    const unidadPorNombre = new Map(
+      leerCrudos('unit', dataDir).map((u) => [texto(u.entry?.fields?.name).toLowerCase(), u.slug]),
+    );
+    const listas = leerCrudos('rule', dataDir)
+      .filter((r) => r.slug.endsWith('-army-list'))
+      .map((r) => {
+        const f = r.entry?.fields ?? {};
+        return parseListaDeEjercito(
+          r.slug,
+          texto(f.name),
+          r.slug.replace(/(-legacy)?-army-list$/, ''),
+          f.body,
+          unidadPorNombre,
+        );
+      })
+      .filter((l) => l !== null);
+    writeFileSync(join(outDir, 'army-lists.json'), JSON.stringify(listas, null, 2), 'utf-8');
+    log(`[parse] army-lists.json: ${listas.length} entradas`);
   }
 
   if (stats.failed > 0) log(`[parse] ${stats.failed} entradas fallaron el schema`);

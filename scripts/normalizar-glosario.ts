@@ -120,6 +120,61 @@ function escaparRegex(s: string): string {
 }
 
 /**
+ * El término como palabra entera. `\b` no sirve: después de un paréntesis no hay
+ * límite de palabra, así que "Formación Cerrada (Orden Cerrado)" nunca se
+ * encontraba a sí misma y se reemplazaba de nuevo en cada pasada.
+ */
+function comoPalabra(termino: string, marcas: string): RegExp {
+  return new RegExp(`(?<![\\p{L}\\d])${escaparRegex(termino)}(?![\\p{L}\\d])`, `u${marcas}`);
+}
+
+/**
+ * Saca la aclaración que repite el nombre: "Miedo (Miedo)" → "Miedo".
+ *
+ * El modelo traduce y deja el inglés entre paréntesis, "Miedo (Fear)"; al pasar
+ * "Fear" al castellano queda dos veces lo mismo.
+ */
+export function sinRepetir(texto: string): string {
+  const repetido = /(?<![\p{L}\d])(\p{Lu}[\p{L}\d'’-]*(?: [\p{L}\d'’-]+){0,6}) \(\1\)/gu;
+  let antes = '';
+  let salida = texto;
+  while (salida !== antes) {
+    antes = salida;
+    salida = salida.replace(repetido, '$1');
+  }
+  return salida;
+}
+
+/**
+ * Deshace un nombre metido adentro de sí mismo: "X (X (X (Y)))" → "X (Y)".
+ *
+ * Repara lo que dejaron las pasadas viejas: la traducción anterior se reutiliza,
+ * así que sin esto el daño sobrevive aunque el reemplazo ya esté corregido.
+ */
+export function desanidar(texto: string): string {
+  const anidado = /(?<![\p{L}\d])(\p{Lu}[\p{L}\d'’-]*(?: [\p{L}\d'’-]+){0,6}) \((?=\1 \()/u;
+  let salida = texto;
+  for (let m = anidado.exec(salida); m; m = anidado.exec(salida)) {
+    const abre = m.index + m[0].length;
+    let nivel = 1;
+    let cierra = abre;
+    while (cierra < salida.length && nivel > 0) {
+      if (salida[cierra] === '(') nivel++;
+      if (salida[cierra] === ')') nivel--;
+      cierra++;
+    }
+    const fin = nivel === 0 ? cierra - 1 : salida.length;
+    salida = salida.slice(0, m.index) + salida.slice(abre, fin) + salida.slice(fin + 1);
+  }
+  return sinRepetir(salida);
+}
+
+/** ¿Quedó un nombre metido adentro de sí mismo? "Fuego (Fuego (Fuego…" */
+export function nombreAnidado(texto: string): string | undefined {
+  return /(?<![\p{L}\d])(\p{Lu}[\p{L}\d'’-]*(?: [\p{L}\d'’-]+){0,6}) \(\1(?![\p{L}\d])/u.exec(texto)?.[1];
+}
+
+/**
  * ¿La ocurrencia es un nombre completo, o el pedazo de uno más largo?
  *
  * El corpus tiene nombres de regla que empiezan con otro nombre de regla, y el
@@ -168,7 +223,7 @@ export function construirGlosario(entradas: EntradaTraducida[]): Termino[] {
     .filter((c) => vecesEn.get(c.en.toLowerCase()) === 1)
     .filter((c) => !DEMASIADO_GENERICOS.has(c.en.toLowerCase()))
     .filter((c) => {
-      const patron = new RegExp(`\\b${escaparRegex(c.en)}\\b`, 'i');
+      const patron = comoPalabra(c.en, 'i');
       return textoIngles.some((t) => t.id !== c.id && patron.test(t.text));
     })
     // Primero los nombres largos: "Flaming Attacks" antes que "Attacks", para
@@ -223,16 +278,17 @@ export function normalizarEntrada(
     // Que el ORIGINAL cite el término es lo que prueba que la mención es real.
     // Sin este chequeo, cualquier coincidencia de palabras en castellano
     // dispararía un reemplazo.
-    if (!new RegExp(`\\b${escaparRegex(termino.en)}\\b`, 'i').test(ingles)) continue;
+    if (!comoPalabra(termino.en, 'i').test(ingles)) continue;
 
     const esTraducido = termino.es.toLowerCase() !== termino.en.toLowerCase();
 
     // ── Pasada A: quedó en inglés ──
-    if (esTraducido) {
+    // Si el castellano contiene al inglés, reemplazar lo metería adentro de sí mismo.
+    if (esTraducido && !comoPalabra(termino.en, '').test(termino.es)) {
       let hubo = false;
       let saltadas = 0;
       texto = texto.replace(
-        new RegExp(`\\b${escaparRegex(termino.en)}\\b`, 'g'),
+        comoPalabra(termino.en, 'g'),
         (match, desplazamiento: number, completo: string) => {
           if (!esNombreCompleto(completo, desplazamiento, desplazamiento + match.length)) {
             saltadas++;
@@ -263,7 +319,7 @@ export function normalizarEntrada(
       }
     }
 
-    if (new RegExp(`\\b${escaparRegex(termino.es)}\\b`, 'i').test(texto)) continue;
+    if (comoPalabra(termino.es, 'i').test(texto)) continue;
 
     // ── Pasada B: se tradujo distinto ──
     const cab = cabeza(termino.es);
@@ -324,7 +380,7 @@ export function normalizarEntrada(
     }
   }
 
-  return { textoEs: texto, reemplazos, sinResolver };
+  return { textoEs: desanidar(texto), reemplazos, sinResolver };
 }
 
 export interface Resultado {

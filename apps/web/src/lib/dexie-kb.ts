@@ -32,6 +32,15 @@ export interface CachedRule extends Cacheado {
   ruleType: string;
   associations: string[];
   related: string[];
+  relatedRules?: Array<{ slug: string; name: string; nameEs: string | null }>;
+  explainedBy?: Array<{
+    slug: string;
+    name: string;
+    nameEs: string | null;
+    description: string;
+    descriptionEs: string | null;
+    ruleType: string;
+  }>;
   sourcePage: string;
   sourceUrl: string;
 }

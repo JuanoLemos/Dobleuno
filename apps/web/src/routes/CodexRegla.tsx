@@ -86,6 +86,14 @@ export function CodexRegla() {
         original={textoOriginal(regla) ? { nombre: regla.name, texto: regla.description } : null}
         fuente={{ page: regla.sourcePage, url: regla.sourceUrl }}
       >
+        {(regla.explainedBy ?? []).map((r) => (
+          <section key={r.slug} className="codex-seccion mb-6">
+            <h2>
+              <Link to={`/reglas/${r.slug}`}>{nombreVisible(r)}</Link>
+            </h2>
+            <p className="mt-2 whitespace-pre-line leading-relaxed">{textoVisible(r)}</p>
+          </section>
+        ))}
         {relacionadas.length > 0 && (
           <section className="codex-no-print mb-8">
             <p className="codex-label mb-2">{tx('Reglas relacionadas', 'Related rules')}</p>

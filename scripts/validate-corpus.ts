@@ -17,6 +17,7 @@
  *   tsx scripts/validate-corpus.ts --min-rules=500
  */
 
+import { nombreAnidado } from './normalizar-glosario.js';
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -179,6 +180,15 @@ export function validarArchivo(
       } else if (sinTraducir > 0) {
         aviso(`${sinTraducir} entradas con textEs idéntico al inglés`);
       }
+    }
+  }
+
+  // 8. Un nombre metido adentro de sí mismo: "Fuego (Fuego (Fuego…". Lo produce un
+  // reemplazo del glosario que no reconoce lo que ya reemplazó.
+  if (opts.traducido && !esUnidad) {
+    const anidadas = entradas.filter((e) => typeof e.textEs === 'string' && nombreAnidado(e.textEs));
+    if (anidadas.length > 0) {
+      err(`${anidadas.length} textos con un nombre repetido adentro de sí mismo (ej: ${anidadas.slice(0, 3).map((e) => e.slug).join(', ')})`);
     }
   }
 
