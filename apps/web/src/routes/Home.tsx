@@ -6,7 +6,7 @@
 import { Link } from 'react-router-dom';
 import { FormattedMessage } from 'react-intl';
 import type { LucideIcon } from 'lucide-react';
-import { BookOpen, ScrollText, CalendarDays, ArrowRight } from 'lucide-react';
+import { BookOpen, ScrollText, Swords, ArrowRight } from 'lucide-react';
 
 import { BolaDeCristal } from '../components/BolaDeCristal.js';
 import { Encabezado } from '../components/shell/Encabezado.js';
@@ -122,11 +122,11 @@ export function Home() {
             isLoggedIn={isLoggedIn}
           />
           <FeatureCard
-            to="/mesas"
-            icon={CalendarDays}
-            titleId="home.feature.mesas.title"
-            descId="home.feature.mesas.desc"
-            ctaId="home.feature.mesas.cta"
+            to="/batalla"
+            icon={Swords}
+            titleId="home.feature.batallas.title"
+            descId="home.feature.batallas.desc"
+            ctaId="home.feature.batallas.cta"
             iconColor="text-bronze-400"
             requiresAuth
             isLoggedIn={isLoggedIn}
@@ -212,8 +212,6 @@ export function Home() {
         <ol className="space-y-4">
           {[
             { texto: tx('Listas de ejército, seguimiento de batalla y oráculo de reglas.', 'Army lists, battle tracking and the rules oracle.'), done: true },
-            { texto: tx('Cuentas e información del club.', 'Accounts and club information.'), done: true },
-            { texto: tx('Mesas y reservas del club.', 'Club tables and bookings.'), done: true },
             { texto: tx('Crónicas: el relato de la partida, con fotos.', 'Chronicles: the story of the game, with photos.'), done: true },
             { texto: tx('Codex: reglas, objetos y unidades, también sin señal.', 'Codex: rules, items and units, offline too.'), current: true },
             { texto: tx('Estadísticas y consejos de juego.', 'Stats and game advice.') },

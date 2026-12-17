@@ -51,6 +51,8 @@ Cada versión lista los cambios técnicos. Donde existe, se anida abajo la **bit
 - La búsqueda encuentra en los dos idiomas y sin acentos, también en el oráculo.
 
 ### Changed
+- Mesas e información del club salen del menú y de la portada: la app la usa una sola persona. No se borró
+  nada; vuelven con `CON_CLUB` en `lib/modules.ts`.
 - **Una sola estética, la del Codex**, también en la portada, el ingreso y las pantallas con cuenta.
   Se fueron las pestañas, el banner del club y el escudo repetido.
 

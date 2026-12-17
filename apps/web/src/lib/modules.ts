@@ -34,6 +34,12 @@ export interface GrupoDeSecciones {
   secciones: Seccion[];
 }
 
+/**
+ * Las mesas y los datos del club, fuera del menú: hoy la app la usa una sola
+ * persona. Las pantallas y los datos siguen; con `true` vuelven a aparecer.
+ */
+export const CON_CLUB: boolean = false;
+
 export const MENU: GrupoDeSecciones[] = [
   {
     titulo: () => tx('Reglamento', 'Rulebook'),
@@ -52,7 +58,9 @@ export const MENU: GrupoDeSecciones[] = [
     secciones: [
       { label: () => tx('Ejércitos', 'Armies'), route: '/listas', icon: ScrollText, requiresAuth: true },
       { label: () => tx('Batallas', 'Battles'), route: '/batalla', icon: Swords, requiresAuth: true },
-      { label: () => tx('Mesas del club', 'Club tables'), route: '/mesas', icon: CalendarDays, requiresAuth: true },
+      ...(CON_CLUB
+        ? [{ label: () => tx('Mesas del club', 'Club tables'), route: '/mesas', icon: CalendarDays, requiresAuth: true }]
+        : []),
       { label: () => tx('Crónicas', 'Chronicles'), route: '/cronicas', icon: Images, requiresAuth: true },
     ],
   },

@@ -158,7 +158,8 @@ el oráculo, no.
 
 - [ ] **Ingreso.** Propuesta: entrar directo con la cuenta existente, sin contraseña. Conserva lo guardado.
   El riesgo es que cualquiera en el mismo wifi podría ver y cambiar esos datos.
-- [ ] **Mesas y datos del club.** Propuesta: ocultarlos del menú sin borrar nada, para poder volver.
+- [x] **Mesas y datos del club.** Fuera del menú y de la portada, sin borrar nada. Vuelven con `CON_CLUB`
+  en `apps/web/src/lib/modules.ts`.
 
 ### Idea a evaluar — Consultar al oráculo con una foto 💡
 

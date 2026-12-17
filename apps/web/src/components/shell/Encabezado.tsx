@@ -17,7 +17,7 @@ import { Sigil } from '../Sigil.js';
 import { Ventana } from '../codex/Ventana.js';
 import { authClient } from '../../lib/auth-client.js';
 import { tx } from '../../lib/idioma.js';
-import { MENU } from '../../lib/modules.js';
+import { CON_CLUB, MENU } from '../../lib/modules.js';
 import { useUIStore } from '../../lib/store.js';
 
 export function Encabezado() {
@@ -95,7 +95,7 @@ function MenuPrincipal({ onClose, onClub }: { onClose: () => void; onClub: () =>
                 )}
               </NavLink>
             ))}
-            {g === MENU[1] && (
+            {CON_CLUB && g === MENU[1] && (
               <button type="button" onClick={onClub}>
                 <MapPin size={20} />
                 {tx('Información del club', 'Club information')}

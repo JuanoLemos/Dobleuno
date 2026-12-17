@@ -120,11 +120,11 @@ describe('Smoke — portada', () => {
     expect(screen.getByText(/Empezar a armar mi lista/i)).toBeInTheDocument();
   });
 
-  it('Renderiza las 3 cards de features (Codex, Ejércitos, Mesas)', () => {
+  it('Renderiza las 3 cards de features (Codex, Ejércitos, Batallas)', () => {
     wrap(<Home />, '/');
     expect(screen.getByText('Reglamento')).toBeInTheDocument();
     expect(screen.getByText('Ejércitos')).toBeInTheDocument();
-    expect(screen.getByText('Mesas del club')).toBeInTheDocument();
+    expect(screen.getByText('Batallas')).toBeInTheDocument();
   });
 
   it('Renderiza la sección del oráculo con bubble preview', () => {
@@ -151,10 +151,10 @@ describe('encabezado y menú', () => {
     expect(menu.getByRole('link', { name: 'Ingresar o crear cuenta' })).toBeInTheDocument();
   });
 
-  it('abre la información del club', async () => {
+  it('no ofrece lo del club: la app la usa una sola persona', () => {
     wrap(<TabShell />);
     fireEvent.click(screen.getByRole('button', { name: 'Abrir el menú' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Información del club' }));
-    expect(await screen.findByRole('dialog', { name: 'Test Club' })).toBeInTheDocument();
+    expect(screen.queryByText('Mesas del club')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Información del club' })).toBeNull();
   });
 });
