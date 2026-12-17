@@ -16,9 +16,12 @@
 import Dexie, { type Table } from 'dexie';
 import type { Figura, KBFAQ } from '@dobleuno/shared';
 
+import type { Aclaracion } from './aclaraciones-api.js';
+
 /** Campos comunes a todo lo cacheado. */
 interface Cacheado {
   cachedAt: number;
+  rulings?: Aclaracion[];
 }
 
 export interface CachedRule extends Cacheado {

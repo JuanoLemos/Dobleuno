@@ -26,7 +26,7 @@ import { fileURLToPath } from 'node:url';
 import { sql } from 'drizzle-orm';
 
 import { db, isDbHealthy, toRows } from './db/client.js';
-import { armyLists, kbChunks, specialRules, magicItems, units } from './db/schema/kb.js';
+import { armyLists, kbChunks, rulings, specialRules, magicItems, units } from './db/schema/kb.js';
 import { getEmbeddingProvider } from './lib/embeddings.js';
 import { log } from './lib/logger.js';
 import { sinAcentos } from './lib/texto.js';
@@ -100,6 +100,17 @@ interface CorpusUnit {
   es?: UnidadEnEspanol;
 }
 
+interface CorpusAclaracion {
+  id: string;
+  kind: 'faq' | 'errata';
+  title: string;
+  text: string;
+  document: string;
+  section: string;
+  order: number;
+  refs: string[];
+}
+
 /**
  * `--allow-missing` hace que la ausencia del corpus no sea un error.
  *
@@ -157,6 +168,14 @@ function leerProcesado<T>(archivo: string): T[] {
 function leerEpigrafes(): Record<string, string> {
   const ruta = join(DATA_PROCESSED, '..', 'images', 'epigrafes.es.json');
   return existsSync(ruta) ? (JSON.parse(readFileSync(ruta, 'utf-8')) as Record<string, string>) : {};
+}
+
+/** Las traducciones de las aclaraciones, por id. */
+function leerAclaracionesEs(): Record<string, { titulo: string; texto: string }> {
+  const ruta = join(DATA_TRANSLATED, 'aclaraciones.es.json');
+  return existsSync(ruta)
+    ? (JSON.parse(readFileSync(ruta, 'utf-8')) as Record<string, { titulo: string; texto: string }>)
+    : {};
 }
 
 /** El español, o null si no se tradujo. Nunca el inglés disfrazado. */
@@ -241,6 +260,7 @@ async function main(): Promise<void> {
   await db.delete(magicItems);
   await db.delete(units);
   await db.delete(armyLists);
+  await db.delete(rulings);
 
   const estructura = new Map(leerProcesado<Estructura>('rules.json').map((r) => [r.slug, r]));
 
@@ -336,6 +356,29 @@ async function main(): Promise<void> {
   );
   log.info(`✓ army_lists: ${listas.length}`);
 
+  const aclaraciones = leerProcesado<CorpusAclaracion>('aclaraciones.json');
+  const aclaracionesEs = leerAclaracionesEs();
+  await insertarEnTandas(
+    rulings,
+    aclaraciones.map((a) => {
+      const t = aclaracionesEs[a.id];
+      return {
+        id: a.id,
+        kind: a.kind,
+        title: a.title,
+        body: a.text,
+        titleEs: es(t?.titulo, a.title),
+        bodyEs: es(t?.texto, a.text),
+        document: a.document,
+        section: a.section,
+        sortOrder: a.order,
+        refs: a.refs,
+        searchText: paraBuscar(a.title, t?.titulo, a.text, t?.texto),
+      };
+    }),
+  );
+  log.info(`✓ rulings: ${aclaraciones.length}`);
+
   // ─── Chunks para el oráculo ─────────────────────────────────────────────
   await db.delete(kbChunks);
 
@@ -372,6 +415,21 @@ async function main(): Promise<void> {
 
   for (const r of reglas) await agregar({ ...entrada(r, 0), source: 'rule' });
   for (const i of items) await agregar({ ...entrada(i, i.cost), source: 'item' });
+
+  for (const a of aclaraciones) {
+    const t = aclaracionesEs[a.id];
+    const titulo = t?.titulo ?? a.title;
+    const esErrata = a.kind === 'errata';
+    await agregar({
+      id: `chunk-${a.id}`,
+      source: 'faq',
+      ref: a.id,
+      title: esErrata ? `Errata: ${a.title}` : a.title,
+      titleEs: esErrata ? `Errata: ${titulo}` : titulo,
+      text: `${titulo}\n${t?.texto ?? a.text}`,
+      textEn: `${a.title}\n${a.text}`,
+    });
+  }
 
   for (const u of unidades) {
     const nombres = u.es && u.es.name !== u.name ? `${u.es.name} (${u.name})` : u.name;

@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 
 import { CodexLayout } from '../components/codex/CodexLayout.js';
+import { Aclaraciones } from '../components/codex/Aclaraciones.js';
 import { FichaCodex } from '../components/codex/FichaCodex.js';
 import {
   obtenerItem,
@@ -87,6 +88,7 @@ export function CodexItem() {
         original={textoOriginal(item) ? { nombre: item.name, texto: item.description } : null}
         fuente={{ page: item.sourcePage, url: item.sourceUrl }}
       >
+        <Aclaraciones aclaraciones={item.rulings} />
         {item.itemTypes.length > 0 && (
           <section className="codex-no-print mb-8">
             <p className="codex-label mb-2">{tx('Disponible en las listas de', 'Available to the lists of')}</p>

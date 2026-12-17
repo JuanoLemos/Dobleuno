@@ -7,6 +7,7 @@ import type { ComponentType } from 'react';
 import {
   BookOpen,
   CalendarDays,
+  FileCheck,
   Gem,
   Images,
   Info,
@@ -40,6 +41,7 @@ export const MENU: GrupoDeSecciones[] = [
       { label: () => tx('Buscar una regla', 'Look up a rule'), route: '/reglas', icon: Search },
       { label: () => tx('Unidades', 'Units'), route: '/unidades', icon: Users },
       { label: () => tx('Objetos', 'Items'), route: '/items', icon: Gem },
+      { label: () => tx('Erratas y preguntas', 'Errata and FAQ'), route: '/aclaraciones', icon: FileCheck },
       { label: () => tx('Oráculo', 'Oracle'), route: '/oraculo', icon: BolaDeCristal },
     ],
   },

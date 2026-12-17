@@ -38,6 +38,9 @@ const Libro = lazy(() => import('./routes/Libro.js').then((m) => ({ default: m.L
 const LibroCapitulo = lazy(() =>
   import('./routes/LibroCapitulo.js').then((m) => ({ default: m.LibroCapitulo })),
 );
+const Aclaraciones = lazy(() =>
+  import('./routes/Aclaraciones.js').then((m) => ({ default: m.Aclaraciones })),
+);
 const Oraculo = lazy(() => import('./routes/Oraculo.js').then((m) => ({ default: m.Oraculo })));
 const Sobre = lazy(() => import('./routes/Sobre.js').then((m) => ({ default: m.Sobre })));
 const Legal = lazy(() => import('./routes/Legal.js').then((m) => ({ default: m.Legal })));
@@ -110,6 +113,7 @@ export default function App() {
           { path: '/unidades/:slug', element: <CodexUnidad /> },
           { path: '/libro', element: <Libro /> },
           { path: '/libro/:capitulo', element: <LibroCapitulo /> },
+          { path: '/aclaraciones', element: <Aclaraciones /> },
           { path: '/oraculo', element: <Oraculo /> },
           { path: '/sobre', element: <Sobre /> },
         ].map((r) => (

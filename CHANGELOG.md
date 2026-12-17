@@ -8,6 +8,10 @@ Cada versión lista los cambios técnicos. Donde existe, se anida abajo la **bit
 ## [Unreleased]
 
 ### Added
+- **Erratas y preguntas oficiales** (577, en los dos idiomas): en la ficha de cada regla, objeto o unidad,
+  en `/aclaraciones` con buscador, y en el oráculo, que las cita y les da prioridad. Se bajan con
+  `npm run mirror:faq`. `GET /api/rulings`. Migración `0010`.
+- **Los 139 hechizos**, que faltaban en el Codex: capítulo propio, enlazados desde su saber.
 - **Reglas favoritas** y **consulta al oráculo con hasta 6 reglas elegidas**: van primero en lo que lee
   el modelo, y si una es muy corta se suma la que la desarrolla. `POST /api/ask` acepta `rules`.
 - El oráculo avisa cuando la cuenta de DeepSeek no tiene saldo, en vez de pedir que se reintente.

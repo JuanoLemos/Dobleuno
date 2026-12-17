@@ -320,7 +320,7 @@ function esReferencia(tipo: string | undefined): boolean {
 // ─── Helpers de lectura ───────────────────────────────────────────────────
 
 interface RawFile {
-  kind: 'rule' | 'item' | 'unit';
+  kind: 'rule' | 'item' | 'unit' | 'spell';
   slug: string;
   url: string;
   fetchedAt: string;
@@ -422,11 +422,34 @@ function reglasEnlazadas(body: unknown, propia: string): string[] {
   const salida = new Set<string>();
   recorrerCuerpo(body, (n) => {
     const destino = n.nodeType === 'entry-hyperlink' ? n.data?.target : undefined;
-    if (destino?.sys?.contentType?.sys?.id !== 'rule') return;
-    const slug = texto(destino.fields?.slug);
+    const tipo = destino?.sys?.contentType?.sys?.id;
+    if (tipo !== 'rule' && tipo !== 'spell') return;
+    const suyo = texto(destino?.fields?.slug);
+    const slug = tipo === 'spell' ? slugDeHechizo(suyo) : suyo;
     if (slug && slug !== propia) salida.add(slug);
   });
   return [...salida];
+}
+
+/**
+ * Los hechizos se guardan como reglas del capítulo `spells`. Dos se llaman
+ * igual que una regla especial: ésos llevan sufijo para no pisarla.
+ */
+const HECHIZOS_HOMONIMOS = new Set(['soul-eater', 'storm-call']);
+
+export function slugDeHechizo(slug: string): string {
+  return HECHIZOS_HOMONIMOS.has(slug) ? `${slug}-spell` : slug;
+}
+
+/** Los saberes cuya lista de hechizos muestra el texto ("Battle Magic Lore"). */
+function saberesEmbebidos(body: unknown): string[] {
+  const salida: string[] = [];
+  recorrerCuerpo(body, (n) => {
+    if (n.data?.target?.sys?.contentType?.sys?.id !== 'magicLore') return;
+    const slug = texto(n.data.target.fields?.slug);
+    if (slug) salida.push(slug);
+  });
+  return salida;
 }
 
 /** Las figuras del texto, en orden. El id de la imagen hace único al archivo. */
@@ -474,6 +497,53 @@ function parseRule(raw: RawFile): ParsedRule {
     source: { page: pagina(f), url: raw.url, lastVerified: raw.fetchedAt.slice(0, 10) },
   });
 }
+
+/**
+ * Un hechizo: la ambientación, su ficha (saber, tipo, valor, alcance) y el
+ * efecto. La tabla del cuerpo repite la ficha sin etiquetas legibles en texto
+ * plano, así que se reescribe en líneas "Campo: valor".
+ */
+export function parseSpell(raw: RawFile): ParsedRule {
+  const f = raw.entry?.fields ?? {};
+  const bloques = (f.body as RichNode | undefined)?.content ?? [];
+  const ficha = bloques
+    .filter((b) => b.nodeType === 'table')
+    .flatMap((b) => b.content ?? [])
+    .map((fila) => (fila.content ?? []).map((c) => richTextToPlain(c).trim()))
+    .filter((celdas) => celdas[0] && celdas[1])
+    .map(([campo, ...valor]) => `${campo}: ${valor.join(' ')}`);
+  const saberes = nombres(f.magicLore).map((n) => n.replace(/ Lore$/, ''));
+  const efecto = bloques
+    .filter((b) => b.nodeType !== 'table')
+    .map(richTextToPlain)
+    .filter((t) => t.trim());
+  const slug = slugDeHechizo(raw.slug);
+
+  return ParsedRuleSchema.parse({
+    id: `rule-${slug}`,
+    slug,
+    name: texto(f.name),
+    ruleType: 'spells',
+    associations: slugs(f.association),
+    text: [
+      richTextToPlain(f.description),
+      ...(saberes.length > 0 ? [`Lore: ${saberes.join(', ')}`] : []),
+      ...ficha,
+      ...efecto,
+    ]
+      .filter(Boolean)
+      .join('\n'),
+    related: [],
+    links: reglasEnlazadas(f.body, slug),
+    sectionOrder: CAPITULO_HECHIZOS,
+    order: numero(f.order),
+    figures: figuras(f.body),
+    source: { page: pagina(f), url: raw.url, lastVerified: raw.fetchedAt.slice(0, 10) },
+  });
+}
+
+/** Justo después de "The Lores of Magic", que es el 290. */
+const CAPITULO_HECHIZOS = 291;
 
 function parseItem(raw: RawFile): ParsedItem {
   const f = raw.entry?.fields ?? {};
@@ -550,7 +620,7 @@ function parseArgs(argv: string[]): CliArgs {
   return args;
 }
 
-function leerCrudos(kind: 'rule' | 'item' | 'unit', dir: string): RawFile[] {
+function leerCrudos(kind: RawFile['kind'], dir: string): RawFile[] {
   const sub = join(dir, kind);
   if (!existsSync(sub)) return [];
   return readdirSync(sub)
@@ -601,6 +671,25 @@ export async function parseAll(
         stats.failed++;
         if (args.verbose) console.error(`  [fail] ${t.kind}/${raw.slug}: ${(err as Error).message}`);
       }
+    }
+
+    if (t.kind === 'rule') {
+      const hechizos = leerCrudos('spell', dataDir);
+      const porSaber = new Map<string, string[]>();
+      for (const h of hechizos) {
+        for (const s of slugs(h.entry?.fields?.magicLore)) {
+          porSaber.set(s, [...(porSaber.get(s) ?? []), slugDeHechizo(h.slug)]);
+        }
+      }
+      // La regla de cada saber enlaza sus hechizos, que el sitio lista aparte.
+      const cuerpos = new Map(crudos.map((r) => [r.slug, r.entry?.fields?.body]));
+      for (const regla of salida as ParsedRule[]) {
+        const suyos = saberesEmbebidos(cuerpos.get(regla.slug)).flatMap(
+          (s) => porSaber.get(s) ?? [],
+        );
+        if (suyos.length > 0) regla.links = [...new Set([...regla.links, ...suyos])];
+      }
+      salida.push(...hechizos.map(parseSpell));
     }
 
     // Orden estable: el diff entre corridas tiene que ser legible.

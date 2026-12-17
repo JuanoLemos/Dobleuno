@@ -5,6 +5,7 @@
  *   1. Embed la pregunta del usuario (embeddings provider swappable).
  *   2. Juntar el contexto: las reglas que mandó el jugador, las que el LLM elige de la lista de nombres
  *      (selector-reglas.ts) y lo que encuentra la búsqueda full-text.
+ *      Se suman las erratas y preguntas oficiales que hablen de eso.
  *   3. Construir prompt con esos chunks como "contexto citado".
  *   4. Mandar a DeepSeek con system prompt v0.1.
  *   5. Validar que las citas en la respuesta correspondan a chunks reales.
@@ -105,7 +106,8 @@ export async function ask(input: AskInput): Promise<AskOutput> {
     reglas: input.rules,
   });
   const { via } = recuperado;
-  const chunks = recuperado.chunks.map((c) => enIdioma(c, lang));
+  const aclaraciones = await buscarAclaraciones(input.question, recuperado.chunks);
+  const chunks = [...recuperado.chunks, ...aclaraciones].map((c) => enIdioma(c, lang));
 
   if (chunks.length === 0) {
     // Sin contexto → respuesta honesta
@@ -238,7 +240,7 @@ async function buscarLexico(
         SELECT trim(${nombreEnTitulo(sql`title`)}) AS en,
                trim(${nombreEnTitulo(sql`coalesce(title_es, title)`)}) AS es
       ) n, LATERAL (SELECT ${documento} AS doc) d
-      WHERE d.doc @@ q.tsq
+      WHERE d.doc @@ q.tsq AND source <> 'faq'
       ${factionFilter}
       ORDER BY nombrado DESC, score DESC
       LIMIT ${input.limit}
@@ -327,6 +329,63 @@ async function buscarElegidas(slugs: string[]): Promise<{ elegidas: KBChunk[]; d
   return { elegidas, desarrollo };
 }
 
+/** Cuántas erratas y preguntas oficiales se suman al contexto, además del límite. */
+const MAX_ACLARACIONES = 5;
+
+/** Qué parte de la pregunta, pesada por rareza, tiene que aparecer en la aclaración. */
+const MIN_PUNTAJE = 0.3;
+
+/**
+ * Las erratas y preguntas frecuentes que vienen al caso.
+ *
+ * Van aparte de lo demás para no sacarle lugar a las reglas. Una que se refiere
+ * a una ficha ya elegida pesa más que una que sólo comparte palabras.
+ */
+export async function buscarAclaraciones(pregunta: string, chunks: KBChunk[]): Promise<KBChunk[]> {
+  if (!(await isDbHealthy())) return [];
+  const refs = sql.join(
+    ['', ...chunks.map((c) => c.ref)].map((r) => sql`${r}`),
+    sql`, `,
+  );
+  try {
+    const filas = toRows(
+      await db.execute(sql`
+        WITH palabras AS (
+          SELECT unnest(tsvector_to_array(to_tsvector('spanish', ${pregunta}))) AS palabra
+        ), faq AS (
+          SELECT c.id, c.tsv, to_tsvector('spanish', coalesce(c.title_es, c.title)) AS titulo,
+                 r.refs && ARRAY[${refs}]::text[] AS de_ficha_elegida
+          FROM kb_chunks c JOIN rulings r ON r.id = c.ref
+          WHERE c.source = 'faq'
+        ), pesos AS (
+          -- Una palabra que está en todas ("unidad", "puede") no distingue nada.
+          SELECT p.palabra, ln((SELECT count(*) FROM faq)::numeric / count(*)) AS peso
+          FROM palabras p JOIN faq ON faq.tsv @@ quote_literal(p.palabra)::tsquery
+          GROUP BY p.palabra
+        ), puntajes AS (
+          SELECT faq.id,
+                 sum(pesos.peso * CASE WHEN faq.titulo @@ quote_literal(pesos.palabra)::tsquery
+                                       THEN 1 ELSE 0.4 END)
+                   / greatest((SELECT sum(peso) FROM pesos), 1)
+                   + CASE WHEN faq.de_ficha_elegida THEN 0.2 ELSE 0 END AS score
+          FROM faq JOIN pesos ON faq.tsv @@ quote_literal(pesos.palabra)::tsquery
+          GROUP BY faq.id, faq.de_ficha_elegida
+        )
+        SELECT c.id, c.source, c.ref, c.title, c.title_es, c.text, c.text_en, c.faction,
+               c.embedding, c.created_at, p.score
+        FROM puntajes p JOIN kb_chunks c ON c.id = p.id
+        WHERE p.score >= ${MIN_PUNTAJE}
+        ORDER BY p.score DESC, c.id
+        LIMIT ${MAX_ACLARACIONES}
+      `),
+    );
+    return filas.map(rowToChunk);
+  } catch (err) {
+    log.error('no se pudieron traer las aclaraciones', { error: (err as Error).message });
+    return [];
+  }
+}
+
 /** Cuántas reglas enlazadas se suman al contexto, además del límite. */
 const MAX_ENLAZADAS = 4;
 
@@ -382,7 +441,7 @@ async function buscarPorVector(input: RetrieveInput): Promise<KBChunk[]> {
       SELECT id, source, ref, title, title_es, text, text_en, faction, embedding, created_at,
              embedding_vec <=> ${vecLiteral}::vector AS distance
       FROM kb_chunks
-      WHERE embedding_vec IS NOT NULL
+      WHERE embedding_vec IS NOT NULL AND source <> 'faq'
       ${factionFilter}
       ORDER BY embedding_vec <=> ${vecLiteral}::vector
       LIMIT ${input.limit}
@@ -562,6 +621,7 @@ Pregunta del usuario: ${question}
 ${eligio}
 Citá con el formato [cita:N], donde N es el número del fragmento, en cualquier idioma. Si el contexto no alcanza, decilo.
 Que ninguna regla del contexto hable de algo no prueba que esté prohibido ni permitido. Si los fragmentos no resuelven la duda, el veredicto es que el reglamento cargado no la aclara; después podés decir qué es lo más probable, avisando que es una deducción.
+Los fragmentos de fuente "faq" son erratas y respuestas oficiales, posteriores al reglamento: si uno resuelve la duda, manda sobre cualquier deducción; citalo y decí que es una aclaración oficial. Si no viene al caso, no lo menciones.
 Si lo que cuenta el jugador encaja en más de una regla del contexto y el resultado cambia, no elijas una: decí en una línea qué distingue cada caso y qué pasa en cada uno.
 
 ${IDIOMA_DE_LA_RESPUESTA[lang]}`;

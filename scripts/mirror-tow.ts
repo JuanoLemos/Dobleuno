@@ -67,7 +67,7 @@ const DEFAULT_RATE_LIMIT_MS = 2000;
  */
 const WARMUP_MS = 3000;
 
-export type EntryKind = 'rule' | 'item' | 'unit';
+export type EntryKind = 'rule' | 'item' | 'unit' | 'spell';
 
 export interface MirrorTarget {
   kind: EntryKind;
@@ -114,7 +114,8 @@ function parseArgs(argv: string[]): CliArgs {
     else if (arg === '--verbose' || arg === '-v') args.verbose = true;
     else if (arg.startsWith('--kind=')) {
       const v = arg.slice('--kind='.length);
-      if (v === 'rule' || v === 'item' || v === 'unit' || v === 'all') args.kind = v;
+      if (v === 'rule' || v === 'item' || v === 'unit' || v === 'spell' || v === 'all')
+        args.kind = v;
     } else if (arg.startsWith('--limit=')) {
       const n = Number.parseInt(arg.slice('--limit='.length), 10);
       if (!Number.isNaN(n) && n > 0) args.limit = n;
@@ -263,7 +264,7 @@ async function fetchHtml(url: string): Promise<string> {
   return res.text();
 }
 
-/** Arma el manifest desde los tres índices del sitio. */
+/** Arma el manifest desde los índices del sitio. */
 export async function fetchManifest(
   kind: CliArgs['kind'],
   rateLimit: number,
@@ -302,6 +303,17 @@ export async function fetchManifest(
       const slug = u.fields?.slug;
       if (!slug) continue;
       targets.push({ kind: 'unit', slug, parent: 'unit', url: `${TOW_BASE_URL}/unit/${slug}` });
+    }
+    await sleep(rateLimit);
+  }
+
+  // Los hechizos no figuran entre las reglas: el sitio los lista aparte.
+  if (kind === 'spell' || kind === 'all') {
+    const pp = pageProps(await fetchHtml(`${TOW_BASE_URL}/sitemap/magic`));
+    for (const s of (pp?.spells ?? []) as SitemapEntry[]) {
+      const slug = s.fields?.slug;
+      if (!slug) continue;
+      targets.push({ kind: 'spell', slug, parent: 'spell', url: `${TOW_BASE_URL}/spell/${slug}` });
     }
   }
 

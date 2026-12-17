@@ -60,7 +60,7 @@ para abrirla a un club están en [`doc/legal/`](doc/legal/ANALISIS-LICENCIAS-COM
 
 ## Próximas olas
 
-Pedidas el 2026-12-17, después de usar la app en el celular (olas 13 a 17 hechas; 18 a 22
+Pedidas el 2026-12-17, después de usar la app en el celular (olas 13 a 18 hechas; 19 a 22
 pendientes). El orden es una propuesta: primero lo
 que hoy da un dato equivocado, después lo que otras olas necesitan.
 
@@ -114,15 +114,20 @@ que hoy da un dato equivocado, después lo que otras olas necesitan.
 - [x] El oráculo sigue los enlaces entre reglas y distingue los casos parecidos: un general en dragón
   (llega a "Pesado") y el choque con otra unidad al seguir a un enemigo que cede terreno.
 
-### Ola 18 — Erratas y preguntas frecuentes ⏳
+### Ola 18 — Erratas y preguntas frecuentes ✅
 
 Va primero porque puede cambiar lo que dice una regla.
 
-- [ ] Bajar el texto de las 281 erratas y la respuesta de las 283 preguntas frecuentes. Hoy sólo están
+- [x] Bajar el texto de las erratas y la respuesta de las preguntas frecuentes. Hoy sólo están
   los títulos, en las fichas que las enlazan. Respetar `robots.txt` y las pausas del mirror.
-- [ ] Verificar si los textos de las reglas ya traen las erratas aplicadas, y marcar los que no.
-- [ ] Traducirlas con el glosario. Las traduce Claude en la sesión, sin gastar saldo de DeepSeek.
-- [ ] Mostrarlas en su ficha, y que el oráculo las lea y las cite.
+- [x] Verificar si los textos de las reglas ya traen las erratas aplicadas, y marcar los que no.
+- [x] Traducirlas con el glosario. Las traduce Claude en la sesión, sin gastar saldo de DeepSeek.
+- [x] Mostrarlas en su ficha, y que el oráculo las lea y las cite.
+
+**Hecho:** 289 preguntas y 288 erratas. Las fichas ya traían las erratas aplicadas: las que no se
+pudieron comparar solas se revisaron por muestreo, y la única que faltaba es la nota del arco de visión
+de 90° de "Barded Pegasus", que se lee en su errata. De paso se encontró que faltaban los **139
+hechizos** y se sumaron. 10 aclaraciones no tienen ficha propia y se leen sólo en la página general.
 
 ### Ola 19 — Oráculo con memoria ⏳
 

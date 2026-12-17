@@ -15,6 +15,7 @@ import { api, ApiError } from './api.js';
 import { db, estaFresco } from './dexie-kb.js';
 import { lang, localeActual } from './idioma.js';
 import { log } from './logger-client.js';
+import type { Aclaracion } from './aclaraciones-api.js';
 import type { ReglaGuardada } from './reglas-guardadas.js';
 
 // ─── Tipos (el shape que devuelve la API) ────────────────────────────────
@@ -33,6 +34,8 @@ export interface CodexRule {
   relatedRules?: Array<{ slug: string; name: string; nameEs: string | null }>;
   /** Si la regla es corta, las que nombra y la desarrollan, con su texto. */
   explainedBy?: ReglaCitada[];
+  /** Erratas y preguntas oficiales. Sólo en el detalle. */
+  rulings?: Aclaracion[];
   /** Lugar en el capítulo. Falta en lo que se guardó antes de la ola 16. */
   bookOrder?: number | null;
   figures?: Figura[];
@@ -61,6 +64,7 @@ export interface CodexItem {
   descriptionEs: string | null;
   itemTypes: string[];
   associations: string[];
+  rulings?: Aclaracion[];
   sourcePage: string;
   sourceUrl: string;
 }

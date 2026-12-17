@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 
 import { CodexLayout } from '../components/codex/CodexLayout.js';
+import { Aclaraciones } from '../components/codex/Aclaraciones.js';
 import { OpcionesUnidad } from '../components/codex/OpcionesUnidad.js';
 import { PerfilUnidad } from '../components/codex/PerfilUnidad.js';
 import {
@@ -147,6 +148,8 @@ export function CodexUnidad() {
             <OpcionesUnidad opciones={unidad.options} />
           </section>
         )}
+
+        <Aclaraciones aclaraciones={unidad.rulings} />
 
         <section className="codex-seccion">
           <h2>{tx('Datos', 'Details')}</h2>

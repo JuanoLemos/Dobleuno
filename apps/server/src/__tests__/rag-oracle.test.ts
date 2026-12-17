@@ -15,9 +15,10 @@ import { describe, it, expect, beforeEach, afterAll, vi } from 'vitest';
 
 import type * as dbClient from '../db/client.js';
 
-const { createCompletion, dbExecute, dbHealthy } = vi.hoisted(() => ({
+const { createCompletion, dbExecute, dbAclaraciones, dbHealthy } = vi.hoisted(() => ({
   createCompletion: vi.fn(),
   dbExecute: vi.fn(),
+  dbAclaraciones: vi.fn(),
   dbHealthy: vi.fn(),
 }));
 
@@ -31,7 +32,14 @@ vi.mock('../db/client.js', async (original) => ({
   // `toRows` se usa tal cual: es una función pura que normaliza la forma del
   // QueryResult, y mockearla sería mockear justamente lo que se quiere probar.
   ...(await original<typeof dbClient>()),
-  db: { execute: dbExecute },
+  // Las erratas y preguntas van por su propia consulta: aparte, para que estos
+  // tests sigan contando sólo las del retrieval.
+  db: {
+    execute: (consulta: { queryChunks?: unknown[] }): unknown =>
+      JSON.stringify(consulta.queryChunks ?? '').includes('JOIN rulings')
+        ? (dbAclaraciones(consulta) as unknown)
+        : (dbExecute(consulta) as unknown),
+  },
   isDbHealthy: dbHealthy,
   pool: { query: vi.fn() },
 }));
@@ -88,6 +96,7 @@ beforeEach(() => {
   process.env.DEEPSEEK_API_KEY = 'sk-test-mock';
   dbHealthy.mockResolvedValue(true);
   dbExecute.mockResolvedValue(queryResult([chunkRow()]));
+  dbAclaraciones.mockResolvedValue(queryResult([]));
   llmAnswers('Respuesta por defecto.');
 });
 
@@ -214,6 +223,23 @@ describe('Oráculo — validación de citas', () => {
 
     expect(res.chunksUsed).toBe(3);
     expect(res.citations[0]?.ref).toBe('rule-pesado');
+  });
+
+  it('suma las aclaraciones oficiales al final y las deja citar', async () => {
+    dbAclaraciones.mockResolvedValue(
+      queryResult([chunkRow({ id: 'chunk-faq-a', source: 'faq', ref: 'faq-a', title: '¿Y los hechizos?' })]),
+    );
+    llmAnswers('No, es oficial [cita:2].');
+
+    const res = await ask({ question: '¿Golpe Letal vale para hechizos?' });
+
+    expect(res.chunksUsed).toBe(2);
+    expect(res.citations[0]).toMatchObject({ ref: 'faq-a', source: 'faq' });
+  });
+
+  it('si fallan las aclaraciones, contesta igual', async () => {
+    dbAclaraciones.mockRejectedValue(new Error('relation "rulings" does not exist'));
+    expect((await ask({ question: '¿Golpe Letal?' })).chunksUsed).toBe(1);
   });
 
   it('deduplica la misma cita repetida', async () => {

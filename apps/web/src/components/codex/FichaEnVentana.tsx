@@ -6,6 +6,7 @@
  */
 import { useEffect, useState } from 'react';
 
+import { Aclaraciones } from './Aclaraciones.js';
 import { Ventana } from './Ventana.js';
 import {
   nombreVisible,
@@ -58,6 +59,7 @@ export function FichaEnVentana({ ficha, onClose }: { ficha: FichaPedida; onClose
           <p className="mt-2 whitespace-pre-line leading-relaxed">{textoVisible(r)}</p>
         </section>
       ))}
+      <Aclaraciones aclaraciones={dato?.rulings} />
       {dato && (
         <a
           href={`/${ficha.tipo === 'regla' ? 'reglas' : 'items'}/${ficha.slug}`}

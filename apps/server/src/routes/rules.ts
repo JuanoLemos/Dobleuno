@@ -18,6 +18,7 @@
  *   GET /api/units/:id
  *   GET /api/armies           ejércitos con lista de composición
  *   GET /api/armies/:army     lista, unidades y objetos, para armar
+ *   GET /api/rulings          ?q= &kind=faq|errata &page= &limit=
  *   GET /api/kb/search        búsqueda combinada
  *   GET /api/kb/stats
  *
@@ -39,7 +40,7 @@ import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 import { CAPITULOS_DE_GUIA, esEjercito, LARGO_DE_REGLA_CORTA } from '@dobleuno/shared';
 
 import { db, isDbHealthy } from '../db/client.js';
-import { units, specialRules, magicItems } from '../db/schema/kb.js';
+import { units, specialRules, magicItems, rulings } from '../db/schema/kb.js';
 import { cargarEjercito, listarEjercitos } from '../lib/ejercitos.js';
 import { log } from '../lib/logger.js';
 import { IdiomaSchema, sinAcentos, type Idioma } from '../lib/texto.js';
@@ -178,6 +179,16 @@ function plano(columna: SQL): SQL {
   return sql`translate(lower(${columna}), 'áàâäéèêëíìîïóòôöúùûüñç', 'aaaaeeeeiiiioooouuuunc')`;
 }
 
+/** Las erratas y preguntas oficiales que hablan de una ficha. */
+async function aclaracionesDe(id: string) {
+  const { searchText: _, refs: __, ...columnas } = getTableColumns(rulings);
+  return db
+    .select(columnas)
+    .from(rulings)
+    .where(arrayContains(rulings.refs, [id]))
+    .orderBy(asc(rulings.kind), asc(rulings.document), asc(rulings.sortOrder));
+}
+
 function combinar(condiciones: Array<SQL | undefined>): SQL | undefined {
   const activas = condiciones.filter((c): c is SQL => c !== undefined);
   if (activas.length === 0) return undefined;
@@ -295,6 +306,7 @@ rulesRouter.get('/rules/:slug', async (req, res) => {
         : [];
     res.json({
       ...regla,
+      rulings: await aclaracionesDe(regla.id),
       relatedRules: [
         ...citadas
           .filter((s) => !desarrollan.includes(s))
@@ -401,11 +413,12 @@ rulesRouter.get('/items/:slug', async (req, res) => {
       .from(magicItems)
       .where(or(eq(magicItems.slug, req.params.slug), eq(magicItems.id, req.params.slug)))
       .limit(1);
-    if (filas.length === 0) {
+    const item = filas[0];
+    if (!item) {
       res.status(404).json({ error: 'Item not found' });
       return;
     }
-    res.json(filas[0]);
+    res.json({ ...item, rulings: await aclaracionesDe(item.id) });
   } catch (err) {
     log.error('Item fetch failed', { error: (err as Error).message });
     res.status(500).json({ error: 'Failed to fetch item' });
@@ -533,14 +546,50 @@ rulesRouter.get('/units/:id', async (req, res) => {
       .from(units)
       .where(or(eq(units.id, req.params.id), eq(units.slug, req.params.id)))
       .limit(1);
-    if (filas.length === 0) {
+    const unidad = filas[0];
+    if (!unidad) {
       res.status(404).json({ error: 'Unit not found' });
       return;
     }
-    res.json((await conEnlaces(filas))[0]);
+    res.json({ ...(await conEnlaces([unidad]))[0], rulings: await aclaracionesDe(unidad.id) });
   } catch (err) {
     log.error('Unit fetch failed', { error: (err as Error).message });
     res.status(500).json({ error: 'Failed to fetch unit' });
+  }
+});
+
+// ─── Erratas y preguntas frecuentes ──────────────────────────────────────
+
+const AclaracionesSchema = PaginaSchema.extend({ kind: z.enum(['faq', 'errata']).optional() });
+
+rulesRouter.get('/rulings', async (req, res) => {
+  const parsed = AclaracionesSchema.safeParse(req.query);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Bad request', details: parsed.error.flatten() });
+    return;
+  }
+  if (!(await exigirDb(res))) return;
+
+  const { q, kind, page, limit } = parsed.data;
+  // Palabra por palabra: en una pregunta, los términos casi nunca van pegados.
+  const where = combinar([
+    ...(q ?? '').split(/\s+/).map((p) => filtroTexto(rulings.searchText, p)),
+    kind ? eq(rulings.kind, kind) : undefined,
+  ]);
+  try {
+    const [total] = await db.select({ n: sql<number>`count(*)::int` }).from(rulings).where(where);
+    const { searchText: _, ...columnas } = getTableColumns(rulings);
+    const filas = await db
+      .select(columnas)
+      .from(rulings)
+      .where(where)
+      .orderBy(asc(rulings.document), asc(rulings.sortOrder), asc(rulings.id))
+      .limit(limit)
+      .offset((page - 1) * limit);
+    res.json({ total: total?.n ?? 0, page, limit, rulings: filas });
+  } catch (err) {
+    log.error('Rulings list failed', { error: (err as Error).message });
+    res.status(500).json({ error: 'Failed to list rulings' });
   }
 });
 

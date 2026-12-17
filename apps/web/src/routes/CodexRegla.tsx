@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 
 import { CodexLayout } from '../components/codex/CodexLayout.js';
+import { Aclaraciones } from '../components/codex/Aclaraciones.js';
 import { AccionesDeRegla } from '../components/codex/AccionesDeRegla.js';
 import { Figuras } from '../components/codex/Figuras.js';
 import { FichaCodex } from '../components/codex/FichaCodex.js';
@@ -99,6 +100,7 @@ export function CodexRegla() {
             <Figuras figuras={r.figures} />
           </section>
         ))}
+        <Aclaraciones aclaraciones={regla.rulings} />
         {regla.ruleType && (
           <p className="codex-no-print my-6">
             <Link to={`/libro/${regla.ruleType}#${regla.slug}`}>

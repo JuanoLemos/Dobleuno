@@ -186,6 +186,35 @@ export const magicItems = pgTable(
   }),
 );
 
+// ─── Erratas y preguntas frecuentes ───────────────────────────────────────
+
+/**
+ * Las correcciones y aclaraciones oficiales de Games Workshop, posteriores al
+ * reglamento. Los textos de reglas, objetos y unidades ya traen las erratas
+ * aplicadas: acá está qué cambió. Ver scripts/aclaraciones.ts.
+ */
+export const rulings = pgTable(
+  'rulings',
+  {
+    /** 'faq-…' | 'errata-…'. */
+    id: text('id').primaryKey(),
+    kind: text('kind').$type<'faq' | 'errata'>().notNull(),
+    /** La pregunta, o "Page 145 - Supporting Attacks" en una errata. */
+    title: text('title').notNull(),
+    body: text('body').notNull(),
+    titleEs: text('title_es'),
+    bodyEs: text('body_es'),
+    /** Documento oficial del que sale. */
+    document: text('document').notNull().default(''),
+    section: text('section').notNull().default(''),
+    sortOrder: integer('sort_order').notNull().default(0),
+    /** Ids de las fichas a las que se refiere: 'rule-…', 'item-…', 'unit-…'. */
+    refs: text('refs').array().notNull().default([]),
+    searchText: text('search_text').notNull().default(''),
+  },
+  (t) => ({ kindIdx: index('rulings_kind_idx').on(t.kind) }),
+);
+
 // ─── Scenarios (placeholder, Ola 4+) ──────────────────────────────────────
 
 export const scenarios = pgTable('scenarios', {
@@ -265,6 +294,7 @@ export type Unit = typeof units.$inferSelect;
 export type NewUnit = typeof units.$inferInsert;
 export type SpecialRule = typeof specialRules.$inferSelect;
 export type MagicItem = typeof magicItems.$inferSelect;
+export type Ruling = typeof rulings.$inferSelect;
 export type Scenario = typeof scenarios.$inferSelect;
 export type IngestLog = typeof ingestLog.$inferSelect;
 export type KBChunk = typeof kbChunks.$inferSelect;

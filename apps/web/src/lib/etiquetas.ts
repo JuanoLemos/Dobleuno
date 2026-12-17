@@ -33,6 +33,7 @@ const ES: Record<string, string> = {
   'special-rules': 'Reglas especiales',
   'the-combat-phase': 'La fase de Combate',
   'the-lores-of-magic': 'Los saberes de la magia',
+  spells: 'Hechizos',
   'the-movement-phase': 'La fase de Movimiento',
   'the-psychology-of-war': 'La psicología de la guerra',
   'the-shooting-phase': 'La fase de Disparo',

@@ -43,6 +43,7 @@ describe('Codex — las rutas están montadas', () => {
     '/api/units/unit-greatswords',
     '/api/kb/search?q=animosity',
     '/api/kb/stats',
+    '/api/rulings?q=carga&kind=faq',
   ];
 
   for (const ruta of rutas) {

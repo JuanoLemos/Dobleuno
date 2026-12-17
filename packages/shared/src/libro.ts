@@ -35,7 +35,7 @@ export const PARTES_DEL_LIBRO: readonly ParteDelLibro[] = [
       'the-psychology-of-war',
     ],
   },
-  { id: 'magia', capitulos: ['magic', 'the-lores-of-magic', 'magic-items'] },
+  { id: 'magia', capitulos: ['magic', 'the-lores-of-magic', 'spells', 'magic-items'] },
   {
     id: 'tropas',
     capitulos: [
