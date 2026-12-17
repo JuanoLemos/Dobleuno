@@ -152,7 +152,7 @@ function pageProps(html: string): Record<string, unknown> | null {
 
 // ─── robots.txt ───────────────────────────────────────────────────────────
 
-interface RobotsRule {
+export interface RobotsRule {
   isAllowed: (url: string) => boolean;
 }
 

@@ -153,6 +153,12 @@ function leerProcesado<T>(archivo: string): T[] {
   return existsSync(ruta) ? (JSON.parse(readFileSync(ruta, 'utf-8')) as T[]) : [];
 }
 
+/** Los epígrafes en español, por el título de la figura. */
+function leerEpigrafes(): Record<string, string> {
+  const ruta = join(DATA_PROCESSED, '..', 'images', 'epigrafes.es.json');
+  return existsSync(ruta) ? (JSON.parse(readFileSync(ruta, 'utf-8')) as Record<string, string>) : {};
+}
+
 /** El español, o null si no se tradujo. Nunca el inglés disfrazado. */
 function es(traducido: string | undefined, original: string): string | null {
   const v = traducido?.trim();
@@ -238,6 +244,13 @@ async function main(): Promise<void> {
 
   const estructura = new Map(leerProcesado<Estructura>('rules.json').map((r) => [r.slug, r]));
 
+  const epigrafes = leerEpigrafes();
+  const figurasDe = (slug: string): Figura[] =>
+    (estructura.get(slug)?.figures ?? []).map((f) => ({
+      ...f,
+      epigrafeEs: epigrafes[f.titulo] ?? null,
+    }));
+
   await insertarEnTandas(
     specialRules,
     reglas.map((r) => ({
@@ -253,7 +266,7 @@ async function main(): Promise<void> {
       links: estructura.get(r.slug)?.links ?? [],
       sectionOrder: estructura.get(r.slug)?.sectionOrder ?? null,
       bookOrder: estructura.get(r.slug)?.order ?? null,
-      figures: estructura.get(r.slug)?.figures ?? [],
+      figures: figurasDe(r.slug),
       sourcePage: r.source.page,
       sourceUrl: r.source.url,
       searchText: paraBuscar(r.name, r.nameEs, r.text, r.textEs),

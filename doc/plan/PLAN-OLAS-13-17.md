@@ -132,3 +132,10 @@ dispositivo, que no pide cuenta y anda sin señal.
 - **Ola 15.** Hecha. La portada dejó el fondo crema y usa la misma piel oscura que el resto. El rojo
   queda para errores, borrar y el rival; las acciones van en oro.
 - El ingreso usa el escudo del encabezado en lugar del emblema iluminado.
+- **Ola 16.** Hecha. Las listas de composición quedan en el capítulo "Ejércitos", además del armador.
+- El origen numera las reglas de cada publicación desde 10. Por eso, dentro de un capítulo, las de cada
+  ejército van en grupos aparte y plegados.
+- El servidor de las figuras no tiene `robots.txt`; se bajaron con 2 segundos entre pedidos.
+- Los 58 epígrafes se tradujeron a mano (`data/images/epigrafes.es.json`, fuera de git). Los de la
+  Fig. 126 decían 162 en el original; en español van con el número correcto.
+- La regla "Turn" figuraba como "Turno"; ahora es "Giro".

@@ -51,6 +51,15 @@ export function resolveUploadsDir(custom?: string): string {
   return path.resolve(__dirname, '../../../../uploads');
 }
 
+/**
+ * Las figuras del reglamento, que baja scripts/mirror-images.ts.
+ *
+ * Son de Games Workshop: no van a git ni a la imagen de Docker.
+ */
+export function figurasDir(): string {
+  return path.resolve(__dirname, '../../../../data/images');
+}
+
 /** Subdirectorio de las fotos de crónicas. */
 export function cronicasDir(custom?: string): string {
   return path.join(resolveUploadsDir(custom), 'cronicas');

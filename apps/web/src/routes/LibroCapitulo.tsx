@@ -1,0 +1,219 @@
+/**
+ * /libro/:capitulo — un capítulo entero, en el orden del libro.
+ *
+ * Las reglas generales van primero y abiertas. Las de cada ejército van después,
+ * plegadas: en "Reglas especiales" son 560 de 644, y casi nadie las lee todas.
+ */
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useLocation, useParams } from 'react-router-dom';
+import { agruparCapitulo, armarLibro, VARIOS_EJERCITOS } from '@dobleuno/shared';
+
+import { CodexLayout } from '../components/codex/CodexLayout.js';
+import { Figuras } from '../components/codex/Figuras.js';
+import { AvisoDeCache } from '../components/codex/AvisoDeCache.js';
+import {
+  leerCapitulo,
+  listarSecciones,
+  nombreVisible,
+  textoVisible,
+  type CodexRule,
+  type MotivoDeCache,
+} from '../lib/codex-api.js';
+import { mensajeDeError } from '../lib/errores.js';
+import { etiqueta } from '../lib/etiquetas.js';
+import { localeActual, tx } from '../lib/idioma.js';
+import { guardarMarcador } from '../lib/libro.js';
+
+function nombreDeGrupo(ejercito: string | null): string {
+  if (ejercito === null) return tx('Para todos los ejércitos', 'For every army');
+  return ejercito === VARIOS_EJERCITOS ? tx('De varios ejércitos', 'Shared by several armies') : etiqueta(ejercito);
+}
+
+export function LibroCapitulo() {
+  const { capitulo = '' } = useParams();
+  const { hash } = useLocation();
+  const [reglas, setReglas] = useState<CodexRule[] | null>(null);
+  const [motivo, setMotivo] = useState<MotivoDeCache | undefined>();
+  const [error, setError] = useState<string | null>(null);
+  const [capitulos, setCapitulos] = useState<string[]>([]);
+  const hoja = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    void listarSecciones().then((s) =>
+      setCapitulos(armarLibro(s.map((f) => f.valor)).flatMap((p) => p.capitulos)),
+    );
+  }, []);
+
+  useEffect(() => {
+    let cancelado = false;
+    setReglas(null);
+    setError(null);
+    void leerCapitulo(capitulo)
+      .then((r) => {
+        if (cancelado) return;
+        setReglas(r.reglas);
+        setMotivo(r.motivo);
+      })
+      .catch((err: unknown) => {
+        if (!cancelado) setError(mensajeDeError(err));
+      });
+    return () => {
+      cancelado = true;
+    };
+  }, [capitulo]);
+
+  const grupos = useMemo(() => {
+    const g = agruparCapitulo(reglas ?? []);
+    // Los ejércitos, por el nombre que se lee. El reglamento y lo compartido, arriba.
+    const fijos = g.filter((x) => x.ejercito === null || x.ejercito === VARIOS_EJERCITOS);
+    const propios = g.filter((x) => !fijos.includes(x));
+    return [
+      ...fijos,
+      ...propios.sort((a, b) =>
+        nombreDeGrupo(a.ejercito).localeCompare(nombreDeGrupo(b.ejercito), localeActual()),
+      ),
+    ];
+  }, [reglas]);
+
+  // Ir a la regla del enlace. Si está en un grupo plegado, hay que abrirlo antes.
+  useEffect(() => {
+    if (!reglas) return;
+    const destino = hash && document.getElementById(decodeURIComponent(hash.slice(1)));
+    if (!destino) {
+      window.scrollTo(0, 0);
+      return;
+    }
+    destino.closest('details')?.setAttribute('open', '');
+    destino.scrollIntoView();
+  }, [reglas, hash]);
+
+  // Recordar la regla que está en la parte de arriba de la pantalla.
+  useEffect(() => {
+    if (!reglas || !hoja.current) return;
+    const porSlug = new Map(reglas.map((r) => [r.slug, r]));
+    const observador = new IntersectionObserver(
+      (entradas) => {
+        const r = porSlug.get(entradas.find((e) => e.isIntersecting)?.target.id ?? '');
+        if (r) guardarMarcador({ capitulo, regla: r.slug, name: r.name, nameEs: r.nameEs });
+      },
+      { rootMargin: '-15% 0px -80% 0px' },
+    );
+    for (const el of hoja.current.querySelectorAll('article')) observador.observe(el);
+    return () => observador.disconnect();
+  }, [reglas, capitulo, grupos]);
+
+  const titulo = etiqueta(capitulo);
+  const i = capitulos.indexOf(capitulo);
+  const anterior = capitulos[i - 1];
+  const siguiente = i >= 0 ? capitulos[i + 1] : undefined;
+
+  return (
+    <CodexLayout
+      titulo={titulo}
+      descripcion={tx(`${titulo}: capítulo del reglamento de The Old World.`, `${titulo}: a chapter of The Old World rulebook.`)}
+    >
+      <div className="codex-narrow codex-libro" ref={hoja}>
+        <Link to="/libro" className="codex-volver codex-no-print">
+          ← {tx('Índice del reglamento', 'Rulebook contents')}
+        </Link>
+        <h1 className="font-serif text-3xl leading-tight md:text-5xl">{titulo}</h1>
+        <hr className="codex-divider-accent my-4" />
+
+        {error && <p>{error}</p>}
+        {!error && !reglas && <p className="codex-muted">{tx('Cargando…', 'Loading…')}</p>}
+        <AvisoDeCache motivo={motivo} enCache={reglas?.length ?? 0} />
+        {reglas?.length === 0 && (
+          <p>
+            {motivo
+              ? tx('Este capítulo no está guardado en el dispositivo.', 'This chapter is not saved on this device.')
+              : tx('Ese capítulo no está en el reglamento.', 'That chapter is not in the rulebook.')}
+          </p>
+        )}
+
+        {reglas && reglas.length > 0 && (
+          <details className="codex-no-print mb-6">
+            <summary className="flex min-h-11 cursor-pointer items-center codex-accent">
+              {tx('En este capítulo', 'In this chapter')}
+            </summary>
+            <ul className="codex-indice">
+              {grupos.map((g) =>
+                g.ejercito === null ? (
+                  g.reglas.map((r) => (
+                    <li key={r.slug}>
+                      <Link to={`#${r.slug}`} replace>
+                        {nombreVisible(r)}
+                      </Link>
+                    </li>
+                  ))
+                ) : (
+                  <li key={g.ejercito}>
+                    <Link to={`#${g.reglas[0]?.slug}`} replace>
+                      {nombreDeGrupo(g.ejercito)}
+                      <span className="codex-muted">{g.reglas.length}</span>
+                    </Link>
+                  </li>
+                ),
+              )}
+            </ul>
+          </details>
+        )}
+
+        {grupos.map((g) => {
+          const contenido = g.reglas.map((r) => (
+            <UnaRegla key={r.slug} regla={r} capitulo={capitulo} titulo={titulo} />
+          ));
+          // Un capítulo de un solo grupo no necesita decir de quién es.
+          if (g.ejercito === null || grupos.length === 1) return <div key="todos">{contenido}</div>;
+          return (
+            <details key={g.ejercito} className="codex-grupo">
+              <summary>
+                {nombreDeGrupo(g.ejercito)}
+                <span className="codex-muted">{g.reglas.length}</span>
+              </summary>
+              {contenido}
+            </details>
+          );
+        })}
+
+        {reglas && (anterior || siguiente) && (
+          <nav className="codex-pasar codex-no-print" aria-label={tx('Capítulos', 'Chapters')}>
+            {anterior && (
+              <Link to={`/libro/${anterior}`}>
+                <span className="codex-muted">{tx('Anterior', 'Previous')}</span>
+                {etiqueta(anterior)}
+              </Link>
+            )}
+            {siguiente && (
+              <Link to={`/libro/${siguiente}`} className="ml-auto text-right">
+                <span className="codex-muted">{tx('Siguiente', 'Next')}</span>
+                {etiqueta(siguiente)}
+              </Link>
+            )}
+          </nav>
+        )}
+      </div>
+    </CodexLayout>
+  );
+}
+
+function UnaRegla({ regla: r, capitulo, titulo }: { regla: CodexRule; capitulo: string; titulo: string }) {
+  return (
+    <article id={r.slug}>
+      <h2>
+        <Link
+          to={`/reglas/${r.slug}`}
+          state={{ desde: { to: `/libro/${capitulo}#${r.slug}`, label: titulo } }}
+        >
+          {nombreVisible(r)}
+        </Link>
+        {r.sourcePage && (
+          <span className="codex-muted">
+            {tx('pág.', 'p.')} {r.sourcePage}
+          </span>
+        )}
+      </h2>
+      <p className="whitespace-pre-line">{textoVisible(r)}</p>
+      <Figuras figuras={r.figures} />
+    </article>
+  );
+}

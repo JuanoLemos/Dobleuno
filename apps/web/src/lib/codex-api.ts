@@ -9,6 +9,8 @@
  * de Games Workshop, y doc/Sources.md dice que no se redistribuye. Va del
  * server a IndexedDB, que es del usuario.
  */
+import type { Figura } from '@dobleuno/shared';
+
 import { api, ApiError } from './api.js';
 import { db, estaFresco } from './dexie-kb.js';
 import { lang, localeActual } from './idioma.js';
@@ -30,6 +32,9 @@ export interface CodexRule {
   relatedRules?: Array<{ slug: string; name: string; nameEs: string | null }>;
   /** Si la regla es corta, las que nombra y la desarrollan, con su texto. */
   explainedBy?: ReglaCitada[];
+  /** Lugar en el capítulo. Falta en lo que se guardó antes de la ola 16. */
+  bookOrder?: number | null;
+  figures?: Figura[];
   sourcePage: string;
   sourceUrl: string;
 }
@@ -41,6 +46,7 @@ export interface ReglaCitada {
   description: string;
   descriptionEs: string | null;
   ruleType: string;
+  figures?: Figura[];
 }
 
 export interface CodexItem {
@@ -207,20 +213,50 @@ export async function obtenerRegla(slug: string): Promise<CodexRule | null> {
   }
 }
 
+/** Un capítulo entero. Sin señal, lo que haya guardado de él. */
+export async function leerCapitulo(
+  capitulo: string,
+): Promise<{ reglas: CodexRule[]; motivo?: MotivoDeCache }> {
+  try {
+    const res = await api<{ rules: CodexRule[] }>(`/api/book/${encodeURIComponent(capitulo)}`);
+    void guardarReglas(res.rules);
+    return { reglas: res.rules };
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 404) return { reglas: [] };
+    const motivo = motivoDeFallback(err);
+    if (!motivo) throw err;
+    const todas = await db.rules.toArray();
+    return {
+      reglas: todas.filter((r) => r.ruleType === capitulo && estaFresco(r.cachedAt)),
+      motivo,
+    };
+  }
+}
+
 export async function listarSecciones(): Promise<Faceta[]> {
+  return (await listarCapitulos()).capitulos;
+}
+
+/** Las secciones, y si salieron de lo guardado: ahí pueden faltar. */
+export async function listarCapitulos(): Promise<{ capitulos: Faceta[]; motivo?: MotivoDeCache }> {
   try {
     const res = await api<{ sections: Array<{ section: string; count: number }> }>(
       '/api/rules/sections',
     );
-    return res.sections.map((s) => ({ valor: s.section, count: s.count }));
-  } catch {
+    return { capitulos: res.sections.map((s) => ({ valor: s.section, count: s.count })) };
+  } catch (err) {
     // Sin red, las secciones salen de lo que haya cacheado.
     const todas = await db.rules.toArray();
     const cuenta = new Map<string, number>();
     for (const r of todas) {
       if (r.ruleType) cuenta.set(r.ruleType, (cuenta.get(r.ruleType) ?? 0) + 1);
     }
-    return [...cuenta].map(([valor, count]) => ({ valor, count })).sort((a, b) => a.valor.localeCompare(b.valor));
+    return {
+      capitulos: [...cuenta]
+        .map(([valor, count]) => ({ valor, count }))
+        .sort((a, b) => a.valor.localeCompare(b.valor)),
+      motivo: motivoDeFallback(err) ?? 'server-caido',
+    };
   }
 }
 

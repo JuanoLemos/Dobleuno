@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import {
   composicionDe,
   enlazarReglas,
-  esEjercito,
   indexarReglas,
   separarReglas,
   type ReglaDelIndice,
@@ -82,13 +81,5 @@ describe('composicionDe', () => {
 
   it('null si no hay', () => {
     expect(composicionDe(['realms-of-men'], slugs)).toBeNull();
-  });
-});
-
-describe('esEjercito', () => {
-  it('descarta las publicaciones', () => {
-    expect(['forces-of-fantasy', 'arcane-journal-empire-of-man', 'skaven'].filter(esEjercito)).toEqual([
-      'skaven',
-    ]);
   });
 });

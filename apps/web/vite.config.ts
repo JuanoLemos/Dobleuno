@@ -63,7 +63,7 @@ export default defineConfig({
             // porque si no las trata como respuestas de API: NetworkFirst con
             // 24h de expiración, para archivos que son inmutables por diseño
             // (cada uno lleva su propio UUID en el nombre).
-            urlPattern: /\/api\/media\/cronicas\/.*$/i,
+            urlPattern: /\/api\/media\/(cronicas|libro)\/.*$/i,
             handler: 'CacheFirst',
             options: {
               cacheName: 'dobleuno-fotos',

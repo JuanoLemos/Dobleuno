@@ -22,7 +22,7 @@ import { mesasRouter } from './routes/mesas.js';
 import { sesionesRouter } from './routes/sesiones.js';
 import { reservasRouter } from './routes/reservas.js';
 import { cronicasRouter } from './routes/cronicas.js';
-import { cronicasDir } from './lib/uploads.js';
+import { cronicasDir, figurasDir } from './lib/uploads.js';
 
 export function createApp(): Express {
   const app = express();
@@ -82,6 +82,16 @@ export function createApp(): Express {
       dotfiles: 'deny',
       fallthrough: false,
       // El contenido es inmutable: cada archivo tiene su propio UUID.
+      immutable: true,
+      maxAge: '365d',
+    }),
+  );
+
+  app.use(
+    '/api/media/libro',
+    express.static(figurasDir(), {
+      index: false,
+      fallthrough: true,
       immutable: true,
       maxAge: '365d',
     }),

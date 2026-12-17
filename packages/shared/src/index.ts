@@ -7,3 +7,4 @@ export * from './types/cronica.js';
 export * from './types/ejercito.js';
 export * from './reglas.js';
 export * from './composicion.js';
+export * from './libro.js';

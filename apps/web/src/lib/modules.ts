@@ -11,6 +11,7 @@ import {
   Images,
   Info,
   ScrollText,
+  Search,
   Swords,
   Users,
 } from 'lucide-react';
@@ -35,7 +36,8 @@ export const MENU: GrupoDeSecciones[] = [
   {
     titulo: () => tx('Reglamento', 'Rulebook'),
     secciones: [
-      { label: () => tx('Reglas', 'Rules'), route: '/reglas', icon: BookOpen },
+      { label: () => tx('Leer el reglamento', 'Read the rulebook'), route: '/libro', icon: BookOpen },
+      { label: () => tx('Buscar una regla', 'Look up a rule'), route: '/reglas', icon: Search },
       { label: () => tx('Unidades', 'Units'), route: '/unidades', icon: Users },
       { label: () => tx('Objetos', 'Items'), route: '/items', icon: Gem },
       { label: () => tx('Oráculo', 'Oracle'), route: '/oraculo', icon: BolaDeCristal },

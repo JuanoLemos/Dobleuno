@@ -9,7 +9,7 @@
 Dobleuno = **un solo sitio** con una sola estética. Todas las pantallas comparten el encabezado: escudo,
 oráculo y un menú de tres líneas (`apps/web/src/lib/modules.ts`) con tres grupos:
 
-- **Reglamento** (público): Reglas, Unidades, Objetos, Oráculo.
+- **Reglamento** (público): Leer el reglamento, Buscar una regla, Unidades, Objetos, Oráculo.
 - **Tu mesa** (con cuenta): Ejércitos, Batallas, Mesas del club, Crónicas. Más la información del club.
 - **Configuración**: idioma, ingresar o cerrar sesión.
 

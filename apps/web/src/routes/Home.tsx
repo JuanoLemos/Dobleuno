@@ -65,7 +65,7 @@ export function Home() {
                 />
               </Link>
               <Link
-                to="/reglas"
+                to="/libro"
                 className="cta-ghost !text-parchment-50 px-6 py-3 text-base"
               >
                 <FormattedMessage id="home.cta.secondary" defaultMessage="Ver el reglamento" />

@@ -8,6 +8,9 @@ Cada versión lista los cambios técnicos. Donde existe, se anida abajo la **bit
 ## [Unreleased]
 
 ### Added
+- **Modo libro** (`/libro`): el reglamento por capítulos, en el orden impreso y con las figuras en su
+  regla. Recuerda dónde quedó la lectura y anda sin señal con lo ya leído. `GET /api/book/:chapter`.
+- `npm run mirror:images` baja las figuras a `data/images/`, fuera de git.
 - **Menú único de tres líneas** en toda la app: secciones, información del club, idioma y cuenta.
 - Pantalla del oráculo (`/oraculo`), con la bola de cristal como ícono.
 - **Listas para los 17 ejércitos**, con las condiciones de cada uno: puntos acordados, porcentajes,

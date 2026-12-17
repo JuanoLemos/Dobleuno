@@ -48,6 +48,8 @@ export interface Figura {
   url: string;
   titulo: string;
   epigrafe: string;
+  /** null o ausente = sin traducir. */
+  epigrafeEs?: string | null;
   ancho: number;
   alto: number;
 }

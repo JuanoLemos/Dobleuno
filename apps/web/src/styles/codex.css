@@ -812,3 +812,94 @@ a.codex-block:hover {
 .codex-print-only {
   display: none;
 }
+
+/* ===== Libro ===== */
+
+.codex-seguir {
+  display: grid;
+  margin-top: 1.25rem;
+  padding: 0.75rem 1rem;
+  background: var(--codex-bg-elev);
+  border-left: 3px solid var(--codex-accent);
+}
+.codex-seguir strong {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.25rem;
+  font-weight: 400;
+}
+.codex-indice a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2.75rem;
+  border-bottom: 1px solid var(--codex-line);
+}
+.codex-surface .codex-indice a {
+  color: var(--codex-fg);
+}
+.codex-libro article {
+  padding-block: 1rem;
+  /* Que el encabezado fijo no tape el título al llegar por un enlace. */
+  scroll-margin-top: 3.5rem;
+}
+.codex-libro article h2 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+.codex-libro article h2 span {
+  flex-shrink: 0;
+  font-family: Outfit, sans-serif;
+  font-size: 0.875rem;
+}
+.codex-libro article p {
+  line-height: 1.65;
+}
+.codex-grupo {
+  border-top: 1px solid var(--codex-line);
+}
+.codex-grupo > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3rem;
+  cursor: pointer;
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.25rem;
+}
+.codex-grupo > summary span {
+  font-family: Outfit, sans-serif;
+  font-size: 0.875rem;
+}
+.codex-pasar {
+  display: flex;
+  gap: 1rem;
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--codex-accent);
+}
+.codex-pasar a {
+  display: grid;
+  min-height: 2.75rem;
+}
+.codex-figuras {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.codex-figuras img {
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+}
+.codex-figuras figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--codex-muted);
+}

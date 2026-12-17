@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 
 import { CodexLayout } from '../components/codex/CodexLayout.js';
+import { Figuras } from '../components/codex/Figuras.js';
 import { FichaCodex } from '../components/codex/FichaCodex.js';
 import {
   obtenerRegla,
@@ -86,14 +87,23 @@ export function CodexRegla() {
         original={textoOriginal(regla) ? { nombre: regla.name, texto: regla.description } : null}
         fuente={{ page: regla.sourcePage, url: regla.sourceUrl }}
       >
+        <Figuras figuras={regla.figures} />
         {(regla.explainedBy ?? []).map((r) => (
           <section key={r.slug} className="codex-seccion mb-6">
             <h2>
               <Link to={`/reglas/${r.slug}`}>{nombreVisible(r)}</Link>
             </h2>
             <p className="mt-2 whitespace-pre-line leading-relaxed">{textoVisible(r)}</p>
+            <Figuras figuras={r.figures} />
           </section>
         ))}
+        {regla.ruleType && (
+          <p className="codex-no-print my-6">
+            <Link to={`/libro/${regla.ruleType}#${regla.slug}`}>
+              {tx('Leerla en su capítulo', 'Read it in its chapter')}
+            </Link>
+          </p>
+        )}
         {relacionadas.length > 0 && (
           <section className="codex-no-print mb-8">
             <p className="codex-label mb-2">{tx('Reglas relacionadas', 'Related rules')}</p>

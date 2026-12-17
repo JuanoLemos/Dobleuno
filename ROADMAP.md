@@ -94,14 +94,14 @@ que hoy da un dato equivocado, después lo que otras olas necesitan.
 - [x] Menú de tres líneas en lugar de las pestañas, con todas las secciones, ingresar/salir y el idioma.
 - [x] Bola de cristal como ícono del oráculo, que ahora tiene pantalla propia (`/oraculo`).
 
-### Ola 16 — Reglamento en modo libro ⏳
+### Ola 16 — Reglamento en modo libro ✅
 
-- [ ] Leer el reglamento de corrido, con índice y el orden del libro. El origen trae página y orden de
-  cada regla (`pageReference`, `order`); `order` todavía no pasa por el parser.
-- [ ] Mejorar ese orden donde ayude a encontrar algo, sin perder la referencia a la página.
-- [ ] **Imágenes y diagramas.** Las páginas ya bajadas enlazan 116 imágenes, y hay 46 menciones a
-  figuras que hoy no se ven. Falta bajarlas y ubicarlas en su regla. Son material de Games Workshop:
-  sólo uso local, en `data/` (fuera de git), como el resto del corpus.
+- [x] Leer el reglamento de corrido en `/libro`, con índice, capítulo anterior y siguiente, y la página
+  impresa de cada regla. Recuerda dónde quedaste y funciona sin señal con lo ya leído.
+- [x] Mejor orden: los capítulos van agrupados por tema, y en cada uno las reglas generales van antes
+  que las de cada ejército, que se despliegan aparte.
+- [x] **Imágenes y diagramas.** 115 figuras en su regla, con el epígrafe en español o en inglés. Se bajan
+  con `npm run mirror:images` a `data/images/`, fuera de git: sólo uso local.
 
 ### Ola 17 — Favoritos y consultas al oráculo ⏳
 

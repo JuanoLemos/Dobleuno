@@ -14,7 +14,7 @@
  * las tres tablas: lo que había era del pipeline roto y no vale nada.
  */
 import Dexie, { type Table } from 'dexie';
-import type { KBFAQ } from '@dobleuno/shared';
+import type { Figura, KBFAQ } from '@dobleuno/shared';
 
 /** Campos comunes a todo lo cacheado. */
 interface Cacheado {
@@ -40,7 +40,10 @@ export interface CachedRule extends Cacheado {
     description: string;
     descriptionEs: string | null;
     ruleType: string;
+    figures?: Figura[];
   }>;
+  bookOrder?: number | null;
+  figures?: Figura[];
   sourcePage: string;
   sourceUrl: string;
 }

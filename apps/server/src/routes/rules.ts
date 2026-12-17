@@ -9,6 +9,7 @@
  *   GET /api/rules            ?q= &section= &page= &limit=
  *   GET /api/rules/sections   facetas con conteo, para la navegación
  *   GET /api/rules/:slug
+ *   GET /api/book/:chapter    un capítulo entero, en el orden del libro
  *   GET /api/items            ?q= &type= &family= &page= &limit=
  *   GET /api/items/types
  *   GET /api/items/:slug
@@ -30,19 +31,19 @@
  */
 
 import { Router, type Response } from 'express';
-import { and, arrayContains, asc, eq, inArray, like, or, sql, type SQL } from 'drizzle-orm';
+import { and, arrayContains, asc, eq, getTableColumns, inArray, like, or, sql, type SQL } from 'drizzle-orm';
 import { z } from 'zod';
 
 import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 
-import { CAPITULOS_DE_GUIA, LARGO_DE_REGLA_CORTA } from '@dobleuno/shared';
+import { CAPITULOS_DE_GUIA, esEjercito, LARGO_DE_REGLA_CORTA } from '@dobleuno/shared';
 
 import { db, isDbHealthy } from '../db/client.js';
 import { units, specialRules, magicItems } from '../db/schema/kb.js';
 import { cargarEjercito, listarEjercitos } from '../lib/ejercitos.js';
 import { log } from '../lib/logger.js';
 import { IdiomaSchema, sinAcentos, type Idioma } from '../lib/texto.js';
-import { composicionDe, enlazarReglas, esEjercito, indexarReglas } from '../lib/unidades.js';
+import { composicionDe, enlazarReglas, indexarReglas } from '../lib/unidades.js';
 
 export const rulesRouter: Router = Router();
 
@@ -265,6 +266,7 @@ rulesRouter.get('/rules/:slug', async (req, res) => {
                 description: specialRules.description,
                 descriptionEs: specialRules.descriptionEs,
                 ruleType: specialRules.ruleType,
+                figures: specialRules.figures,
                 links: specialRules.links,
                 related: specialRules.related,
               })
@@ -301,18 +303,42 @@ rulesRouter.get('/rules/:slug', async (req, res) => {
           .map(({ slug, name, nameEs }) => ({ slug, name, nameEs })),
         ...deSeguido,
       ],
-      explainedBy: enteras.map(({ slug, name, nameEs, description, descriptionEs, ruleType }) => ({
+      explainedBy: enteras.map(({ slug, name, nameEs, description, descriptionEs, ruleType, figures }) => ({
         slug,
         name,
         nameEs,
         description,
         descriptionEs,
         ruleType,
+        figures,
       })),
     });
   } catch (err) {
     log.error('Rule fetch failed', { error: (err as Error).message });
     res.status(500).json({ error: 'Failed to fetch rule' });
+  }
+});
+
+// ─── Libro ────────────────────────────────────────────────────────────────
+
+/** Sin paginar: se lee de corrido, y el más largo son 644 reglas cortas. */
+rulesRouter.get('/book/:chapter', async (req, res) => {
+  if (!(await exigirDb(res))) return;
+  try {
+    const { searchText: _, ...columnas } = getTableColumns(specialRules);
+    const filas = await db
+      .select(columnas)
+      .from(specialRules)
+      .where(eq(specialRules.ruleType, req.params.chapter))
+      .orderBy(asc(specialRules.bookOrder), asc(specialRules.name));
+    if (filas.length === 0) {
+      res.status(404).json({ error: 'Chapter not found' });
+      return;
+    }
+    res.json({ chapter: req.params.chapter, rules: filas });
+  } catch (err) {
+    log.error('Chapter fetch failed', { error: (err as Error).message });
+    res.status(500).json({ error: 'Failed to fetch chapter' });
   }
 });
 

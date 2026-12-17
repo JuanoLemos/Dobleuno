@@ -29,6 +29,7 @@
     "version:bump": "node scripts/bump-version.js",
     "release": "node scripts/bump-version.js && git push --follow-tags",
     "mirror": "tsx scripts/mirror-tow.ts",
+    "mirror:images": "tsx scripts/mirror-images.ts",
     "parse": "tsx scripts/parse-tow.ts",
     "translate": "tsx scripts/translate-tow.ts",
     "rules:sync": "tsx scripts/rules-sync.ts",

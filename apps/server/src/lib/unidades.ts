@@ -104,10 +104,3 @@ export function composicionDe(asociaciones: string[], slugs: ReadonlySet<string>
   }
   return null;
 }
-
-/** Asociaciones que son publicaciones y no ejércitos: no sirven como filtro. */
-export function esEjercito(asociacion: string): boolean {
-  return !/^(forces-of-fantasy|ravening-hordes|arcane-journal-|battle-march-|regiments?-of-renown)/.test(
-    asociacion,
-  );
-}
