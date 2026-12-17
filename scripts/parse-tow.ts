@@ -65,6 +65,8 @@ const ParsedRuleSchema = z.object({
   associations: z.array(z.string()).default([]),
   /** Texto plano de la regla. */
   text: z.string(),
+  /** Qué es cada línea de `text`. Ver formatoDeLineas. */
+  format: z.array(z.string()).default([]),
   /** Slugs de reglas relacionadas, para navegación cruzada. */
   related: z.array(z.string()).default([]),
   /** Reglas que el propio texto enlaza, en el orden en que aparecen. */
@@ -88,6 +90,7 @@ const ParsedItemSchema = z.object({
   itemTypes: z.array(z.string()).default([]),
   associations: z.array(z.string()).default([]),
   text: z.string(),
+  format: z.array(z.string()).default([]),
   source: FuenteSchema,
 });
 
@@ -268,6 +271,82 @@ function unirLinea(hijos: RichNode[], partes: string[]): string {
     salida += partes[i] ?? '';
   }
   return salida;
+}
+
+// ─── Qué es cada línea del texto plano ───────────────────────────────────
+
+/**
+ * El formato de cada línea que devuelve `richTextToPlain`, en el mismo orden:
+ *
+ *   p párrafo · i ambientación (todo en cursiva) · h título · l viñeta · o numerada
+ *   w perfil de un arma · e:<formato> entrada embebida ("Nombre · texto…")
+ *   t<tabla>.<fila>.<columna>[h] celda, con h si es encabezado
+ *
+ * Va aparte del texto para no tocarlo: de él salen los hash de la traducción. Y
+ * como la traducción respeta los saltos de línea, sirve para los dos idiomas.
+ * Si no coincide con el texto, devuelve [] y se muestra como párrafos.
+ */
+export function formatoDeLineas(node: unknown): string[] {
+  let tablas = 0;
+
+  const recorrer = (n: RichNode): Array<{ texto: string; formato: string }> => {
+    const tipo = n.nodeType ?? '';
+    if (tipo === 'embedded-entry-block') {
+      const fields =
+        (n as { data?: { target?: { fields?: Record<string, unknown> } } }).data?.target?.fields ?? {};
+      const esArma = CAMPOS_EMBEBIDOS.slice(0, 3).some(([k]) => k in fields);
+      const interno = Object.values(fields)
+        .filter((v): v is RichNode => (v as RichNode | null)?.nodeType === 'document')
+        .flatMap(recorrer)
+        .map((l) => l.formato);
+      return enLineas(richTextToPlain(n), (i) =>
+        i > 0 ? (interno[i] ?? 'p') : esArma ? 'w' : `e:${interno[0] ?? 'p'}`,
+      );
+    }
+    const hijos = n.content ?? [];
+    if (tipo === 'table') {
+      const tabla = tablas++;
+      return hijos.flatMap((fila, f) =>
+        (fila.content ?? []).flatMap((celda, c) =>
+          enLineas(
+            richTextToPlain(celda),
+            () => `t${tabla}.${f}.${c}${celda.nodeType === 'table-header-cell' ? 'h' : ''}`,
+          ),
+        ),
+      );
+    }
+    if (NODOS_CONTENEDOR.has(tipo)) {
+      const vineta = tipo === 'unordered-list' ? 'l' : tipo === 'ordered-list' ? 'o' : null;
+      const lineas = hijos.flatMap(recorrer);
+      return vineta ? lineas.map((l) => ({ ...l, formato: vineta })) : lineas;
+    }
+    const formato = tipo.startsWith('heading-') ? 'h' : todoEnCursiva(n) ? 'i' : 'p';
+    return enLineas(richTextToPlain(n), () => formato);
+  };
+
+  if (!node || typeof node !== 'object') return [];
+  const lineas = recorrer(node);
+  const igual = lineas.map((l) => l.texto).join('\n').trim() === richTextToPlain(node);
+  return igual ? lineas.map((l) => l.formato) : [];
+}
+
+function enLineas(
+  texto: string,
+  formato: (linea: number) => string,
+): Array<{ texto: string; formato: string }> {
+  if (!texto.trim()) return [];
+  return texto.split('\n').map((t, i) => ({ texto: t, formato: formato(i) }));
+}
+
+function todoEnCursiva(n: RichNode): boolean {
+  const textos: Array<RichNode & { marks?: Array<{ type: string }> }> = [];
+  const juntar = (x: RichNode): void => {
+    if (typeof x.value === 'string') {
+      if (x.value.trim()) textos.push(x);
+    } else (x.content ?? []).forEach(juntar);
+  };
+  juntar(n);
+  return textos.length > 0 && textos.every((t) => t.marks?.some((m) => m.type === 'italic'));
 }
 
 const NODOS_LISTA = new Set(['unordered-list', 'ordered-list']);
@@ -489,6 +568,7 @@ function parseRule(raw: RawFile): ParsedRule {
     // El documento completo gana sobre bodyIndex: ese campo omite las entradas
     // embebidas, y con ellas el perfil de las armas. Son 742 reglas del corpus.
     text: richTextToPlain(f.body) || texto(f.bodyIndex) || richTextToPlain(f.description),
+    format: formatoDeLineas(f.body),
     related: slugs(f.relatedLinks),
     links: reglasEnlazadas(f.body, raw.slug),
     sectionOrder: numero(primerCapitulo(f)?.order),
@@ -513,10 +593,9 @@ export function parseSpell(raw: RawFile): ParsedRule {
     .filter((celdas) => celdas[0] && celdas[1])
     .map(([campo, ...valor]) => `${campo}: ${valor.join(' ')}`);
   const saberes = nombres(f.magicLore).map((n) => n.replace(/ Lore$/, ''));
-  const efecto = bloques
-    .filter((b) => b.nodeType !== 'table')
-    .map(richTextToPlain)
-    .filter((t) => t.trim());
+  const efecto = { nodeType: 'document', content: bloques.filter((b) => b.nodeType !== 'table') };
+  const ambientacion = richTextToPlain(f.description);
+  const datos = [...(saberes.length > 0 ? [`Lore: ${saberes.join(', ')}`] : []), ...ficha];
   const slug = slugDeHechizo(raw.slug);
 
   return ParsedRuleSchema.parse({
@@ -525,14 +604,12 @@ export function parseSpell(raw: RawFile): ParsedRule {
     name: texto(f.name),
     ruleType: 'spells',
     associations: slugs(f.association),
-    text: [
-      richTextToPlain(f.description),
-      ...(saberes.length > 0 ? [`Lore: ${saberes.join(', ')}`] : []),
-      ...ficha,
-      ...efecto,
-    ]
-      .filter(Boolean)
-      .join('\n'),
+    text: [ambientacion, ...datos, richTextToPlain(efecto)].filter(Boolean).join('\n'),
+    format: [
+      ...(ambientacion ? ambientacion.split('\n').map(() => 'i') : []),
+      ...datos.map(() => 'l'),
+      ...formatoDeLineas(efecto),
+    ],
     related: [],
     links: reglasEnlazadas(f.body, slug),
     sectionOrder: CAPITULO_HECHIZOS,
@@ -558,6 +635,7 @@ function parseItem(raw: RawFile): ParsedItem {
     // El documento completo gana sobre bodyIndex: ese campo omite las entradas
     // embebidas, y con ellas el perfil de las armas. Son 742 reglas del corpus.
     text: richTextToPlain(f.body) || texto(f.bodyIndex) || richTextToPlain(f.description),
+    format: formatoDeLineas(f.body),
     source: { page: pagina(f), url: raw.url, lastVerified: raw.fetchedAt.slice(0, 10) },
   });
 }

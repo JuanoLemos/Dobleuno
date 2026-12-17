@@ -72,19 +72,22 @@ export function CodexItem() {
   return (
     <CodexLayout titulo={nombre} descripcion={resumen(textoVisible(item))}>
       <FichaCodex
-        volverA="/items"
-        volverLabel={tx('Todos los objetos', 'All items')}
-        seccion={tx('Objeto mágico', 'Magic item')}
+        ruta={[
+          { label: tx('Objetos', 'Items'), to: '/items' },
+          ...(item.type
+            ? [{ label: etiqueta(item.type), to: `/items?cat=${encodeURIComponent(item.type)}` }]
+            : []),
+        ]}
         nombre={nombre}
         tags={
-          <>
-            {item.type && <span className="codex-tag codex-tag-accent">{etiqueta(item.type)}</span>}
-            {item.cost > 0 && (
-              <span className="font-mono text-sm codex-accent">{item.cost} pts</span>
-            )}
-          </>
+          item.cost > 0 && (
+            <span className="codex-accent">
+              {item.cost} {tx('puntos', 'points')}
+            </span>
+          )
         }
         cuerpo={textoVisible(item)}
+        formato={item.format}
         original={textoOriginal(item) ? { nombre: item.name, texto: item.description } : null}
         fuente={{ page: item.sourcePage, url: item.sourceUrl }}
       >

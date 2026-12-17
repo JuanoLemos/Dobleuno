@@ -8,6 +8,10 @@ Cada versión lista los cambios técnicos. Donde existe, se anida abajo la **bit
 ## [Unreleased]
 
 ### Added
+- **Fichas más fáciles de leer**: títulos, viñetas, tablas, perfiles de armas y ambientación como en el
+  original, con límites, excepciones y números resaltados. Los asteriscos del reglamento se explican.
+  `formatoDeLineas` en `parse-tow.ts`, migración `0011`.
+- Ruta de navegación en las fichas: sección, capítulo y nombre.
 - **El oráculo recuerda las consultas** (las últimas 40, en el dispositivo). Una repregunta tiene en cuenta
   lo anterior y las fichas ya citadas. `POST /api/ask` acepta `history`.
 - **Citas completas**: se abren enteras en una ventana, y lo que la línea de la fuente nombra sin número

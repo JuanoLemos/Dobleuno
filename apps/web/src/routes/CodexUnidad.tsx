@@ -10,6 +10,7 @@ import { Link, useParams } from 'react-router-dom';
 
 import { CodexLayout } from '../components/codex/CodexLayout.js';
 import { Aclaraciones } from '../components/codex/Aclaraciones.js';
+import { Migas } from '../components/codex/Migas.js';
 import { OpcionesUnidad } from '../components/codex/OpcionesUnidad.js';
 import { PerfilUnidad } from '../components/codex/PerfilUnidad.js';
 import {
@@ -92,12 +93,15 @@ export function CodexUnidad() {
   return (
     <CodexLayout titulo={unidad.name} descripcion={`${unidad.name}: ${tx('perfil, equipo y reglas', 'profile, equipment and rules')}.`}>
       <article className="codex-narrow md:py-12">
-        <Link
-          to={ejercitos[0] ? `/unidades?ejercito=${ejercitos[0]}` : '/unidades'}
-          className="codex-volver codex-no-print"
-        >
-          ← {ejercitos[0] ? etiqueta(ejercitos[0]) : tx('Todas las unidades', 'All units')}
-        </Link>
+        <Migas
+          ruta={[
+            { label: tx('Unidades', 'Units'), to: '/unidades' },
+            ...(ejercitos[0]
+              ? [{ label: etiqueta(ejercitos[0]), to: `/unidades?ejercito=${ejercitos[0]}` }]
+              : []),
+          ]}
+          actual={unidad.name}
+        />
 
         <header className="mb-4">
           <h1 className="font-serif text-3xl leading-tight md:text-5xl">{unidad.name}</h1>

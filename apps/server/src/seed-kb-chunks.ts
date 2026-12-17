@@ -151,6 +151,7 @@ interface Estructura {
   sectionOrder?: number | null;
   order?: number | null;
   figures?: Figura[];
+  format?: string[];
 }
 
 /**
@@ -264,6 +265,10 @@ async function main(): Promise<void> {
 
   const estructura = new Map(leerProcesado<Estructura>('rules.json').map((r) => [r.slug, r]));
 
+  const formatoDeItem = new Map(
+    leerProcesado<Estructura>('magic-items.json').map((i) => [i.slug, i.format ?? []]),
+  );
+
   const epigrafes = leerEpigrafes();
   const figurasDe = (slug: string): Figura[] =>
     (estructura.get(slug)?.figures ?? []).map((f) => ({
@@ -287,6 +292,7 @@ async function main(): Promise<void> {
       sectionOrder: estructura.get(r.slug)?.sectionOrder ?? null,
       bookOrder: estructura.get(r.slug)?.order ?? null,
       figures: figurasDe(r.slug),
+      format: estructura.get(r.slug)?.format ?? [],
       sourcePage: r.source.page,
       sourceUrl: r.source.url,
       searchText: paraBuscar(r.name, r.nameEs, r.text, r.textEs),
@@ -305,6 +311,7 @@ async function main(): Promise<void> {
       description: i.text,
       nameEs: es(i.nameEs, i.name),
       descriptionEs: es(i.textEs, i.text),
+      format: formatoDeItem.get(i.slug) ?? [],
       itemTypes: i.itemTypes,
       associations: i.associations,
       sourcePage: i.source.page,

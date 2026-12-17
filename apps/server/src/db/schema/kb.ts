@@ -123,6 +123,8 @@ export const specialRules = pgTable(
     bookOrder: integer('book_order'),
     /** Figuras del texto. Los archivos están en data/images, fuera del repo. */
     figures: jsonb('figures').$type<Figura[]>().notNull().default([]),
+    /** Qué es cada línea del texto, en los dos idiomas. Ver formatoDeLineas en scripts/parse-tow.ts. */
+    format: text('format').array().notNull().default([]),
     sourcePage: text('source_page').notNull(),
     sourceUrl: text('source_url').notNull().default(''),
     lastVerified: timestamp('last_verified').notNull().defaultNow(),
@@ -165,6 +167,8 @@ export const magicItems = pgTable(
     /** Traducción al español. null = todavía no se tradujo. */
     nameEs: text('name_es'),
     descriptionEs: text('description_es'),
+    /** Qué es cada línea del texto, como en las reglas. */
+    format: text('format').array().notNull().default([]),
     /**
      * Listas de items en las que la entrada está disponible:
      * 'empire-of-man-magic-items-type', 'forest-spites-type', … (53 en el

@@ -9,6 +9,7 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import { agruparCapitulo, armarLibro, VARIOS_EJERCITOS } from '@dobleuno/shared';
 
 import { CodexLayout } from '../components/codex/CodexLayout.js';
+import { TextoDeRegla } from '../components/codex/TextoDeRegla.js';
 import { Figuras } from '../components/codex/Figuras.js';
 import { AvisoDeCache } from '../components/codex/AvisoDeCache.js';
 import {
@@ -212,7 +213,7 @@ function UnaRegla({ regla: r, capitulo, titulo }: { regla: CodexRule; capitulo: 
           </span>
         )}
       </h2>
-      <p className="whitespace-pre-line">{textoVisible(r)}</p>
+      <TextoDeRegla texto={textoVisible(r)} formato={r.format} />
       <Figuras figuras={r.figures} />
     </article>
   );

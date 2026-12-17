@@ -14,7 +14,7 @@
  */
 import { describe, it, expect } from 'vitest';
 
-import { opcionesAPlano, richTextToPlain } from '../parse-tow.js';
+import { formatoDeLineas, opcionesAPlano, richTextToPlain } from '../parse-tow.js';
 
 /** Un nodo de texto de Contentful. */
 function texto(value: string): unknown {
@@ -148,5 +148,24 @@ describe('opcionesAPlano', () => {
 
   it('una unidad sin opciones da texto vacío', () => {
     expect(opcionesAPlano(undefined)).toBe('');
+  });
+});
+
+describe('formatoDeLineas', () => {
+  it('da el formato de cada línea del texto, en orden', () => {
+    const cursiva = { ...(texto('Ruge el dragón.') as object), marks: [{ type: 'italic' }] };
+    const celda = (t: string, tipo = 'table-cell') => ({ nodeType: tipo, content: [parrafo(texto(t))], data: {} });
+    const doc = documento(
+      parrafo(cursiva),
+      { nodeType: 'heading-2', content: [texto('Efecto')], data: {} },
+      { nodeType: 'unordered-list', content: [{ nodeType: 'list-item', content: [parrafo(texto('uno'))] }] },
+      { nodeType: 'table', content: [
+        { nodeType: 'table-row', content: [celda('D6', 'table-header-cell'), celda('', 'table-header-cell')] },
+        { nodeType: 'table-row', content: [celda('1'), celda('Nada')] },
+      ] },
+      parrafo(texto('Fin.')),
+    );
+    expect(formatoDeLineas(doc)).toEqual(['i', 'h', 'l', 't0.0.0h', 't0.1.0', 't0.1.1', 'p']);
+    expect(richTextToPlain(doc).split('\n')).toHaveLength(7);
   });
 });

@@ -11,6 +11,7 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import { CodexLayout } from '../components/codex/CodexLayout.js';
 import { Aclaraciones } from '../components/codex/Aclaraciones.js';
 import { AccionesDeRegla } from '../components/codex/AccionesDeRegla.js';
+import { TextoDeRegla } from '../components/codex/TextoDeRegla.js';
 import { Figuras } from '../components/codex/Figuras.js';
 import { FichaCodex } from '../components/codex/FichaCodex.js';
 import {
@@ -80,12 +81,14 @@ export function CodexRegla() {
   return (
     <CodexLayout titulo={nombre} descripcion={resumen(textoVisible(regla))}>
       <FichaCodex
-        volverA={desde?.to ?? '/reglas'}
-        volverLabel={desde?.label ?? tx('Todas las reglas', 'All rules')}
-        seccion={tx('Regla', 'Rule')}
+        volver={desde}
+        ruta={[
+          { label: tx('Reglamento', 'Rulebook'), to: '/libro' },
+          ...(regla.ruleType ? [{ label: etiqueta(regla.ruleType), to: `/libro/${regla.ruleType}` }] : []),
+        ]}
         nombre={nombre}
-        tags={regla.ruleType ? <span className="codex-tag codex-tag-accent">{etiqueta(regla.ruleType)}</span> : null}
         cuerpo={textoVisible(regla)}
+        formato={regla.format}
         original={textoOriginal(regla) ? { nombre: regla.name, texto: regla.description } : null}
         fuente={{ page: regla.sourcePage, url: regla.sourceUrl }}
       >
@@ -96,7 +99,7 @@ export function CodexRegla() {
             <h2>
               <Link to={`/reglas/${r.slug}`}>{nombreVisible(r)}</Link>
             </h2>
-            <p className="mt-2 whitespace-pre-line leading-relaxed">{textoVisible(r)}</p>
+            <TextoDeRegla texto={textoVisible(r)} formato={r.format} />
             <Figuras figuras={r.figures} />
           </section>
         ))}

@@ -44,9 +44,11 @@ export interface CachedRule extends Cacheado {
     descriptionEs: string | null;
     ruleType: string;
     figures?: Figura[];
+  format?: string[];
   }>;
   bookOrder?: number | null;
   figures?: Figura[];
+  format?: string[];
   sourcePage: string;
   sourceUrl: string;
 }
@@ -62,6 +64,7 @@ export interface CachedMagicItem extends Cacheado {
   descriptionEs: string | null;
   itemTypes: string[];
   associations: string[];
+  format?: string[];
   sourcePage: string;
   sourceUrl: string;
 }

@@ -278,6 +278,7 @@ rulesRouter.get('/rules/:slug', async (req, res) => {
                 descriptionEs: specialRules.descriptionEs,
                 ruleType: specialRules.ruleType,
                 figures: specialRules.figures,
+                format: specialRules.format,
                 links: specialRules.links,
                 related: specialRules.related,
               })
@@ -315,7 +316,7 @@ rulesRouter.get('/rules/:slug', async (req, res) => {
           .map(({ slug, name, nameEs }) => ({ slug, name, nameEs })),
         ...deSeguido,
       ],
-      explainedBy: enteras.map(({ slug, name, nameEs, description, descriptionEs, ruleType, figures }) => ({
+      explainedBy: enteras.map(({ slug, name, nameEs, description, descriptionEs, ruleType, figures, format }) => ({
         slug,
         name,
         nameEs,
@@ -323,6 +324,7 @@ rulesRouter.get('/rules/:slug', async (req, res) => {
         descriptionEs,
         ruleType,
         figures,
+        format,
       })),
     });
   } catch (err) {

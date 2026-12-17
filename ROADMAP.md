@@ -60,7 +60,7 @@ para abrirla a un club están en [`doc/legal/`](doc/legal/ANALISIS-LICENCIAS-COM
 
 ## Próximas olas
 
-Pedidas el 2026-12-17, después de usar la app en el celular (olas 13 a 19 hechas; 20 a 22
+Pedidas el 2026-12-17, después de usar la app en el celular (olas 13 a 20 hechas; 21 y 22
 pendientes). El orden es una propuesta: primero lo
 que hoy da un dato equivocado, después lo que otras olas necesitan.
 
@@ -137,13 +137,12 @@ hechizos** y se sumaron. 10 aclaraciones no tienen ficha propia y se leen sólo 
 - [x] **Citas completas.** Que toda cita de la respuesta esté en la lista, y que al tocarla se abra la
   regla entera en una ventana. Las consultas quedan en el dispositivo: hasta 40.
 
-### Ola 20 — Reglas más fáciles de leer ⏳
+### Ola 20 — Reglas más fáciles de leer ✅
 
-- [ ] Resaltar lo importante de cada regla: condiciones, límites y excepciones.
-- [ ] Viñetas donde el texto enumera, sobre todo en los objetos con muchas características cortas.
-- [ ] Ruta de navegación (breadcrumb) en las fichas: sección, capítulo y regla.
-- [ ] Que no se vean asteriscos de formato. En el oráculo ya se corrigió. En las fichas quedan 107 con
-  un asterisco propio del reglamento ("*Extremadamente común", "Fuerza *"): explicar qué quiere decir.
+- [x] Resaltar lo importante de cada regla: límites, excepciones y números. Es automático, por palabras.
+- [x] Viñetas, títulos y tablas como en el original. El perfil de cada arma va en un recuadro.
+- [x] Ruta de navegación (breadcrumb) en las fichas: sección, capítulo y regla.
+- [x] Que no se vean asteriscos de formato, y que los propios del reglamento digan qué significan.
 
 ### Ola 21 — Aspecto y navegación ⏳
 

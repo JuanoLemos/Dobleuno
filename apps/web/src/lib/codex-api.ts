@@ -39,6 +39,8 @@ export interface CodexRule {
   /** Lugar en el capítulo. Falta en lo que se guardó antes de la ola 16. */
   bookOrder?: number | null;
   figures?: Figura[];
+  /** Qué es cada línea del texto. Falta en lo guardado antes de la ola 20. */
+  format?: string[];
   sourcePage: string;
   sourceUrl: string;
 }
@@ -51,6 +53,8 @@ export interface ReglaCitada {
   descriptionEs: string | null;
   ruleType: string;
   figures?: Figura[];
+  /** Qué es cada línea del texto. Falta en lo guardado antes de la ola 20. */
+  format?: string[];
 }
 
 export interface CodexItem {
@@ -64,6 +68,7 @@ export interface CodexItem {
   descriptionEs: string | null;
   itemTypes: string[];
   associations: string[];
+  format?: string[];
   rulings?: Aclaracion[];
   sourcePage: string;
   sourceUrl: string;
@@ -119,7 +124,8 @@ export function textoVisible(e: {
 }
 
 export function nombreVisible(e: { name: string; nameEs: string | null }): string {
-  return lang() === 'es' ? (e.nameEs ?? e.name) : e.name;
+  // El asterisco del final remite a una nota que la ficha ya explica.
+  return (lang() === 'es' ? (e.nameEs ?? e.name) : e.name).replace(/\s*\*+$/, '');
 }
 
 /** El original en inglés, si lo que se está mostrando es una traducción. */

@@ -7,6 +7,7 @@
 import { useEffect, useState } from 'react';
 
 import { Aclaraciones } from './Aclaraciones.js';
+import { TextoDeRegla } from './TextoDeRegla.js';
 import { Ventana } from './Ventana.js';
 import {
   nombreVisible,
@@ -55,12 +56,12 @@ export function FichaEnVentana({ ficha, onClose }: { ficha: FichaPedida; onClose
     <Ventana titulo={dato ? nombreVisible(dato) : ficha.nombre} onClose={onClose}>
       {aviso && <p className="codex-muted">{aviso}</p>}
       {!aviso && (
-        <p className="whitespace-pre-line leading-relaxed">{dato ? textoVisible(dato) : ficha.respaldo}</p>
+        <TextoDeRegla texto={dato ? textoVisible(dato) : (ficha.respaldo ?? '')} formato={dato?.format} />
       )}
       {desarrollan.map((r) => (
         <section key={r.slug} className="codex-seccion">
           <h3 className="text-xl">{nombreVisible(r)}</h3>
-          <p className="mt-2 whitespace-pre-line leading-relaxed">{textoVisible(r)}</p>
+          <TextoDeRegla texto={textoVisible(r)} formato={r.format} />
         </section>
       ))}
       <Aclaraciones aclaraciones={dato?.rulings} />

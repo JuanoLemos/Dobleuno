@@ -8,15 +8,19 @@
 import { type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Printer } from 'lucide-react';
+import { Migas, type Miga } from './Migas.js';
+import { TextoDeRegla } from './TextoDeRegla.js';
 import { tx } from '../../lib/idioma.js';
 
 interface FichaCodexProps {
-  volverA: string;
-  volverLabel: string;
-  seccion: string;
+  /** De dónde se llegó, si fue desde otra ficha o un capítulo. */
+  volver?: { to: string; label: string };
+  ruta: Miga[];
   nombre: string;
-  tags: ReactNode;
+  tags?: ReactNode;
   cuerpo: string;
+  /** Qué es cada línea del cuerpo. */
+  formato?: string[];
   /** El original en inglés, si la ficha se está mostrando traducida. */
   original: { nombre: string; texto: string } | null;
   /** `page` es el número de página del reglamento impreso, no una URL. */
@@ -25,35 +29,33 @@ interface FichaCodexProps {
 }
 
 export function FichaCodex({
-  volverA,
-  volverLabel,
-  seccion,
+  volver,
+  ruta,
   nombre,
   tags,
   cuerpo,
+  formato,
   original,
   fuente,
   children,
 }: FichaCodexProps) {
   return (
     <article className="codex-narrow md:py-12">
-      <Link to={volverA} className="codex-volver codex-no-print">
-        ← {volverLabel}
-      </Link>
+      {volver && (
+        <Link to={volver.to} className="codex-volver codex-no-print">
+          ← {volver.label}
+        </Link>
+      )}
+      <Migas ruta={ruta} actual={nombre} />
 
       <header className="mb-6">
-        <div className="mb-3 flex flex-wrap items-center gap-2">
-          {tags}
-          <span className="codex-label">§ {seccion}</span>
-        </div>
         <h1 className="font-serif text-3xl leading-tight md:text-5xl">{nombre}</h1>
+        {tags && <p className="mt-2 flex flex-wrap items-center gap-3">{tags}</p>}
         <hr className="codex-divider-accent mt-4" />
       </header>
 
-      {/* whitespace-pre-line: el parser conserva los saltos que separan el
-          perfil del arma de su texto. Colapsarlos pega el statline al párrafo. */}
-      <div className="codex-block mb-6">
-        <p className="whitespace-pre-line text-base leading-relaxed">{cuerpo}</p>
+      <div className="mb-6">
+        <TextoDeRegla texto={cuerpo} formato={formato} />
       </div>
 
       {children}
