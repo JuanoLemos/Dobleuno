@@ -140,7 +140,8 @@ dispositivo, que no pide cuenta y anda sin señal.
 - Los 58 epígrafes se tradujeron a mano (`data/images/epigrafes.es.json`, fuera de git). Los de la
   Fig. 126 decían 162 en el original; en español van con el número correcto.
 - La regla "Turn" figuraba como "Turno"; ahora es "Giro".
-- **Ola 17.** Hecha. Con saldo, el oráculo contestó bien 11 de las 13 dudas; la búsqueda con el modelo
+- **Ola 17.** Hecha. Con saldo se probaron las 13 dudas; dos fallaban y se corrigieron.
+  Una estaba mal formulada: decía "retrocede", que lleva a otra regla que "cede terreno". Además, la búsqueda con el modelo
   encuentra la regla entre las 5 primeras en 49 de 58 preguntas (sin él, 24).
 - Los favoritos y las reglas elegidas quedan en el dispositivo. No pasan a otros dispositivos.
 - Se pueden elegir hasta 6 reglas: más texto encarece la consulta y dispersa la respuesta.

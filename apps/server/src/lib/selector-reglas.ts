@@ -25,7 +25,7 @@ import { callLLM } from './llm-helper.js';
 import { log } from './logger.js';
 
 /** Cuántas reglas se le piden al LLM como máximo. */
-export const MAX_REGLAS = 5;
+export const MAX_REGLAS = 6;
 
 /** Corto a propósito: es un paso previo, la respuesta todavía no empezó. */
 const TIMEOUT_MS = 8_000;
@@ -69,7 +69,9 @@ async function cargarIndice(): Promise<Indice> {
 const INSTRUCCIONES =
   'Sos un índice del reglamento de Warhammer: The Old World. Un jugador hace una consulta en ' +
   'castellano, muchas veces describiendo una situación sin nombrar la regla. Identificá qué ' +
-  'reglas hay que leer para contestarla. Respondé sólo JSON: {"reglas":["..."]} con hasta ' +
+  'reglas hay que leer para contestarla. Si lo que cuenta puede corresponder a más de una regla ' +
+  'parecida, incluí cada una: por ejemplo, "seguir" a un enemigo es "Follow Up" si cedió terreno y ' +
+  '"Pursuit" si retrocedió en buen orden o huyó, y "girar" a una unidad es "Turn" (90° o 180°) o "Wheel". Respondé sólo JSON: {"reglas":["..."]} con hasta ' +
   `${MAX_REGLAS} nombres oficiales en inglés, del más al menos probable. Usá únicamente nombres ` +
   'de esta lista, copiados tal cual. Si ninguna regla de la lista viene al caso, devolvé una ' +
   'lista vacía.\n';

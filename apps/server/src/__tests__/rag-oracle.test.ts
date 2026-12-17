@@ -128,12 +128,12 @@ describe('Oráculo — armado del prompt', () => {
     // test verde depende de la máquina donde corre.
     expect(body.model).toBe(process.env.DEEPSEEK_MODEL ?? DEEPSEEK_DEFAULT_MODEL);
     expect(body.temperature).toBe(0.3);
-    // 4000, no 600: los modelos de razonamiento de DeepSeek descuentan los
+    // 8000, no 600: los modelos de razonamiento de DeepSeek descuentan los
     // tokens de pensar del mismo presupuesto, y en una consulta de reglas eso
     // son 850-1200 antes de escribir una palabra de la respuesta. Medido
     // contra la API: con 600, `content` vuelve vacío. Con 2000 pasaba
-    // lo mismo en una duda que cruza varias reglas (2026-12-17).
-    expect(body.max_tokens).toBe(4000);
+    // lo mismo en una duda que cruza varias reglas, y con 4000 se cortaba.
+    expect(body.max_tokens).toBe(8000);
     expect(body.messages[0]?.role).toBe('system');
     expect(body.messages[0]?.content).toBe(DOBLEUNO_SYSTEM_PROMPT);
     expect(body.messages[1]?.content).toContain('[1] Fuente: unit');
@@ -188,6 +188,32 @@ describe('Oráculo — validación de citas', () => {
 
     expect(res.citations.map((c) => c.n)).toEqual([1, 2]);
     expect(res.answer).toBe('*[cita:1] — [cita:2]* y [cita:1], [cita:2]');
+  });
+
+  it('no muestra una respuesta cortada a la mitad', async () => {
+    createCompletion.mockResolvedValue({
+      choices: [{ finish_reason: 'length', message: { content: 'Sí, salvo que' } }],
+    });
+    await expect(ask({ question: '¿Y si se corta?' })).rejects.toThrow(/se cortó/);
+  });
+
+  it('suma las reglas enlazadas, hasta dos enlaces de distancia', async () => {
+    const { seleccionarReglas } = await import('../lib/selector-reglas.js');
+    vi.mocked(seleccionarReglas).mockResolvedValueOnce(['chunk-rule-montado']);
+    const regla = (slug: string) =>
+      chunkRow({ id: `chunk-rule-${slug}`, source: 'rule', ref: `rule-${slug}`, title: slug });
+    dbExecute
+      .mockResolvedValueOnce(queryResult([])) // léxico
+      .mockResolvedValueOnce(queryResult([regla('montado')]))
+      .mockResolvedValueOnce(queryResult([{ slug: 'montado', links: ['behemot'] }]))
+      .mockResolvedValueOnce(queryResult([{ slug: 'behemot', links: ['pesado', 'montado'] }]))
+      .mockResolvedValueOnce(queryResult([regla('behemot'), regla('pesado')]));
+    llmAnswers('No puede [cita:3].');
+
+    const res = await ask({ question: '¿Mi general en dragón se une a la infantería?' });
+
+    expect(res.chunksUsed).toBe(3);
+    expect(res.citations[0]?.ref).toBe('rule-pesado');
   });
 
   it('deduplica la misma cita repetida', async () => {

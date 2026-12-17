@@ -46,6 +46,8 @@ Cada versión lista los cambios técnicos. Donde existe, se anida abajo la **bit
   no menciona. Ahora lo dice, y separa lo que deduce.
 - La respuesta del oráculo mostraba los asteriscos del formato, y el número de cada cita no era el de la
   lista de abajo.
+- El oráculo lee también las reglas enlazadas, hasta dos enlaces, y si la situación encaja en más de una
+  regla explica cada caso. Una respuesta cortada a la mitad ya no se muestra.
 - Sumar miniaturas a una unidad ahora cambia sus puntos.
 - Los porcentajes de una lista se calculan sobre los puntos de la partida, con las categorías de The Old
   World: "Señores" y "Héroes" eran de otra edición.

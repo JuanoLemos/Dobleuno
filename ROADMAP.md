@@ -60,7 +60,8 @@ para abrirla a un club están en [`doc/legal/`](doc/legal/ANALISIS-LICENCIAS-COM
 
 ## Próximas olas
 
-Pedidas el 2026-12-17, después de usar la app en el celular. El orden es una propuesta: primero lo
+Pedidas el 2026-12-17, después de usar la app en el celular (olas 13 a 17 hechas; 18 a 22
+pendientes). El orden es una propuesta: primero lo
 que hoy da un dato equivocado, después lo que otras olas necesitan.
 
 ### Ola 13 — Textos del reglamento confiables ✅
@@ -109,13 +110,56 @@ que hoy da un dato equivocado, después lo que otras olas necesitan.
 - [x] Elegir hasta 6 reglas y mandarlas al oráculo con un pedido ("¿cómo se combinan?").
 - [x] Juntar dudas reales de foros de The Old World, reescritas y con el enlace a su origen, y anotar qué
   regla las responde según el reglamento. Son 13, en `apps/server/src/dudas-de-foros.ts`.
-- [x] Probar las respuestas del oráculo: 11 de 13 dudas bien, y las 3 consultas con reglas elegidas.
-- [ ] Las dos que no: un general en dragón que quiere unirse a infantería (acierta, pero como deducción:
-  no encuentra "Pesado") y el choque con otra unidad al seguir al enemigo (contesta con la persecución).
+- [x] Probar las respuestas del oráculo a las 13 dudas y a 3 consultas con reglas elegidas.
+- [x] El oráculo sigue los enlaces entre reglas y distingue los casos parecidos: un general en dragón
+  (llega a "Pesado") y el choque con otra unidad al seguir a un enemigo que cede terreno.
+
+### Ola 18 — Erratas y preguntas frecuentes ⏳
+
+Va primero porque puede cambiar lo que dice una regla.
+
+- [ ] Bajar el texto de las 281 erratas y la respuesta de las 283 preguntas frecuentes. Hoy sólo están
+  los títulos, en las fichas que las enlazan. Respetar `robots.txt` y las pausas del mirror.
+- [ ] Verificar si los textos de las reglas ya traen las erratas aplicadas, y marcar los que no.
+- [ ] Traducirlas con el glosario. Las traduce Claude en la sesión, sin gastar saldo de DeepSeek.
+- [ ] Mostrarlas en su ficha, y que el oráculo las lea y las cite.
+
+### Ola 19 — Oráculo con memoria ⏳
+
+- [ ] Guardar las consultas con sus respuestas, para volver a leerlas.
+- [ ] Seguir una consulta: agregar algo a la pregunta original y que el oráculo lo tenga en cuenta.
+- [ ] Botón para reiniciar y empezar una consulta nueva.
+- [ ] **Citas completas.** Que toda cita de la respuesta esté en la lista, y que al tocarla se abra la
+  regla entera en una ventana. Hoy se muestran los primeros 200 caracteres. La numeración y las citas
+  sin corchetes ya se corrigieron en la ola 17.
+
+### Ola 20 — Reglas más fáciles de leer ⏳
+
+- [ ] Resaltar lo importante de cada regla: condiciones, límites y excepciones.
+- [ ] Viñetas donde el texto enumera, sobre todo en los objetos con muchas características cortas.
+- [ ] Ruta de navegación (breadcrumb) en las fichas: sección, capítulo y regla.
+- [ ] Que no se vean asteriscos de formato. En el oráculo ya se corrigió. En las fichas quedan 107 con
+  un asterisco propio del reglamento ("*Extremadamente común", "Fuerza *"): explicar qué quiere decir.
+
+### Ola 21 — Aspecto y navegación ⏳
+
+- [ ] Modo claro, en tono crema, con selector en el menú y contraste verificado.
+- [ ] Escribir el nombre "dobleUno" en toda la app.
+- [ ] Ejércitos agrupados también al entrar a esa sección, no sólo al armar una lista.
+- [ ] Sección propia de Favoritos en el menú. Hoy es un filtro dentro de Reglas.
+
+### Ola 22 — App para una sola persona ⏳
+
+Necesita decisión del usuario. Hoy piden cuenta las listas, batallas, mesas y crónicas; el reglamento y
+el oráculo, no.
+
+- [ ] **Ingreso.** Propuesta: entrar directo con la cuenta existente, sin contraseña. Conserva lo guardado.
+  El riesgo es que cualquiera en el mismo wifi podría ver y cambiar esos datos.
+- [ ] **Mesas y datos del club.** Propuesta: ocultarlos del menú sin borrar nada, para poder volver.
 
 ### Idea a evaluar — Consultar al oráculo con una foto 💡
 
-Fuera de las olas 13 a 17: no se implementa sin decisión del usuario.
+Fuera de las olas 13 a 22: no se implementa sin decisión del usuario.
 
 - [ ] Sacarle una foto a la mesa y preguntar sobre esa situación. Primero, confirmar si el modelo de
   DeepSeek que usamos acepta imágenes.

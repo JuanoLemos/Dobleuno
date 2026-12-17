@@ -34,6 +34,11 @@ export interface CallLLMInput {
    * no gasta `maxTokens` pensando. Para tareas de elegir, no de explicar.
    */
   razonar?: boolean;
+  /**
+   * Falla si la respuesta se cortó por `maxTokens`. Media regla puede decir lo
+   * contrario que la regla entera.
+   */
+  exigirCompleta?: boolean;
   /** Pisan los del cliente, para pasos previos que no pueden demorar. */
   timeoutMs?: number;
   maxRetries?: number;
@@ -138,6 +143,9 @@ export async function callLLM(input: CallLLMInput): Promise<string> {
             ? 'El presupuesto de tokens se consumió razonando: subí maxTokens.'
             : 'Reintentá; si persiste, revisá el prompt.'),
       );
+    }
+    if (input.exigirCompleta && choice?.finish_reason === 'length') {
+      throw new Error('La respuesta se cortó por el presupuesto de tokens: subí maxTokens.');
     }
     return texto;
   } catch (err) {

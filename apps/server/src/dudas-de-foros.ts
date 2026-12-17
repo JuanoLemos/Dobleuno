@@ -73,7 +73,8 @@ export const DUDAS_DE_FOROS: DudaDeForo[] = [
     respuesta: 'Sólo los de asalto y los de alcance "uno mismo", salvo que se indique otra cosa.',
   },
   {
-    pregunta: 'el enemigo retrocede, lo sigo y sin querer choco con otra unidad que estaba libre, ¿qué pasa?',
+    // "Cede terreno", no "retrocede": retroceder en buen orden lleva a otra regla, la de persecución.
+    pregunta: 'el enemigo cede terreno, lo sigo y sin querer choco con otra unidad que estaba libre, ¿qué pasa?',
     esperado: 'chunk-rule-accidental-contact',
     origen: 'https://www.dakkadakka.com/dakkaforum/posts/list/816738.page',
     respuesta: 'Si la toca por el frente y no estaba peleando, esa unidad elige entre sumarse al combate o ceder terreno. Por el flanco o la retaguardia, o si ya peleaba, se la aparta hasta quedar a 1 pulgada.',

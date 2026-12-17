@@ -127,8 +127,10 @@ export async function ask(input: AskInput): Promise<AskOutput> {
     user: userPrompt,
     temperature: 0.3,
     // Los tokens de razonamiento salen de acá: ver MAX_TOKENS_DEFAULT.
-    // Con 2000, una pregunta que pide cruzar varias reglas volvía vacía.
-    maxTokens: 4000,
+    // Con 2000, una pregunta que cruza varias reglas volvía vacía; con 4000, cortada.
+    // Más no: a esta altura el límite pasa a ser el timeout.
+    maxTokens: 8000,
+    exigirCompleta: true,
   }));
 
   // 5. Extraer y validar citations
@@ -325,6 +327,53 @@ async function buscarElegidas(slugs: string[]): Promise<{ elegidas: KBChunk[]; d
   return { elegidas, desarrollo };
 }
 
+/** Cuántas reglas enlazadas se suman al contexto, además del límite. */
+const MAX_ENLAZADAS = 4;
+
+/**
+ * Las reglas a las que mandan las elegidas, hasta dos enlaces de distancia.
+ *
+ * El reglamento reparte la respuesta: un general en dragón cuenta como su
+ * montura, la montura es un behemot, y el behemot tiene "Pesado", que es la que
+ * prohíbe unirse a unidades. La pregunta sólo se parece a la primera.
+ *
+ * Van antes las que nombran más reglas; a igual cantidad, en orden de aparición.
+ */
+async function buscarEnlazadas(desde: KBChunk[]): Promise<KBChunk[]> {
+  const slugDe = (c: KBChunk): string => c.id.replace(/^chunk-rule-/, '');
+  const vistas = new Set(desde.filter((c) => c.source === 'rule').map(slugDe));
+  const menciones = new Map<string, number>();
+  let nivel = [...vistas];
+  try {
+    for (let salto = 0; salto < 2 && nivel.length > 0; salto++) {
+      const lista = sql.join(
+        nivel.map((s) => sql`${s}`),
+        sql`, `,
+      );
+      const filas = toRows(
+        await db.execute(sql`SELECT slug, links FROM special_rules WHERE slug IN (${lista})`),
+      );
+      const porSlug = new Map(filas.map((f) => [String(f.slug), f.links]));
+      const siguiente = new Set<string>();
+      for (const slug of nivel) {
+        const links = porSlug.get(slug);
+        for (const l of Array.isArray(links) ? links.map(String) : []) {
+          if (vistas.has(l)) continue;
+          menciones.set(l, (menciones.get(l) ?? 0) + 1);
+          siguiente.add(l);
+        }
+      }
+      for (const s of siguiente) vistas.add(s);
+      nivel = [...siguiente];
+    }
+    const orden = [...menciones].sort((a, b) => b[1] - a[1]).slice(0, MAX_ENLAZADAS);
+    return await buscarPorId(orden.map(([s]) => `chunk-rule-${s}`));
+  } catch (err) {
+    log.error('no se pudieron traer las reglas enlazadas', { error: (err as Error).message });
+    return [];
+  }
+}
+
 async function buscarPorVector(input: RetrieveInput): Promise<KBChunk[]> {
   const vecLiteral = `[${input.questionVec.join(',')}]`;
   const factionFilter = input.faction ? sql`AND faction = ${input.faction}` : sql``;
@@ -410,7 +459,11 @@ export async function retrieveChunks(input: RetrieveInput): Promise<Recuperacion
       const porId = new Map(
         [...nombrados, ...elegidos, ...lexicos].map((c) => [c.id, c] as const),
       );
-      return { chunks: [...porId.values()].slice(0, input.limit), via: 'seleccion' };
+      const chunks = [...porId.values()].slice(0, input.limit);
+      const enlazadas = (await buscarEnlazadas(elegidos)).filter(
+        (e) => !chunks.some((c) => c.id === e.id),
+      );
+      return { chunks: [...chunks, ...enlazadas], via: 'seleccion' };
     }
     if (lexicos.length > 0) return { chunks: lexicos, via: 'lexico' };
   }
@@ -509,6 +562,7 @@ Pregunta del usuario: ${question}
 ${eligio}
 Citá con el formato [cita:N], donde N es el número del fragmento, en cualquier idioma. Si el contexto no alcanza, decilo.
 Que ninguna regla del contexto hable de algo no prueba que esté prohibido ni permitido. Si los fragmentos no resuelven la duda, el veredicto es que el reglamento cargado no la aclara; después podés decir qué es lo más probable, avisando que es una deducción.
+Si lo que cuenta el jugador encaja en más de una regla del contexto y el resultado cambia, no elijas una: decí en una línea qué distingue cada caso y qué pasa en cada uno.
 
 ${IDIOMA_DE_LA_RESPUESTA[lang]}`;
 }
