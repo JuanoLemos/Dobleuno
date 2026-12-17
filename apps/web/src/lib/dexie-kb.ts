@@ -57,6 +57,8 @@ export interface CachedUnit extends Cacheado {
   name: string;
   nameSingular: string;
   army: string;
+  /** Publicaciones y ejércitos a los que pertenece. */
+  associations: string[];
   unitCategory: string;
   troopTypes: string[];
   /** Statlines como strings: el sitio usa "-", "(+1)", "2D6". */
@@ -68,6 +70,10 @@ export interface CachedUnit extends Cacheado {
   armourValue: string;
   equipment: string;
   specialRules: string;
+  /** Las reglas de `specialRules`, separadas y con el slug de su ficha. */
+  rules: Array<{ nombre: string; slug: string | null }>;
+  /** Slug de la regla con la composición del ejército. */
+  armyList: string | null;
   options: string;
   sourcePage: string;
   sourceUrl: string;

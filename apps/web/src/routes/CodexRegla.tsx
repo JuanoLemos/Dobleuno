@@ -6,7 +6,7 @@
  * "Stomp Attacks", y saltar entre ellas es la mitad de consultar una regla.
  */
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 
 import { CodexLayout } from '../components/codex/CodexLayout.js';
 import { FichaCodex } from '../components/codex/FichaCodex.js';
@@ -20,6 +20,8 @@ function resumen(texto: string): string {
 
 export function CodexRegla() {
   const { slug = '' } = useParams();
+  // Quien llega desde la ficha de una unidad quiere volver a esa unidad.
+  const desde = (useLocation().state as { desde?: { to: string; label: string } } | null)?.desde;
   const [regla, setRegla] = useState<CodexRule | null>(null);
   const [cargando, setCargando] = useState(true);
 
@@ -67,8 +69,8 @@ export function CodexRegla() {
   return (
     <CodexLayout titulo={nombre} descripcion={resumen(textoVisible(regla))}>
       <FichaCodex
-        volverA="/reglas"
-        volverLabel="Todas las reglas"
+        volverA={desde?.to ?? '/reglas'}
+        volverLabel={desde?.label ?? 'Todas las reglas'}
         seccion="Regla"
         nombre={nombre}
         original={nombre !== regla.name ? regla.name : null}

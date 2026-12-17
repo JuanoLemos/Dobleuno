@@ -108,7 +108,7 @@ export function estaTraducido(e: { descriptionEs: string | null }): boolean {
  * los dos casos la respuesta correcta es ir a la cache, pero el motivo que se
  * le muestra al usuario es distinto.
  */
-function motivoDeFallback(err: unknown): MotivoDeCache | null {
+export function motivoDeFallback(err: unknown): MotivoDeCache | null {
   // Un ApiError significa que el server contestó: solo el 503 justifica la
   // cache. Lo demás (400, 500) es un problema que hay que mostrar, no esconder.
   if (err instanceof ApiError) return err.status === 503 ? 'server-sin-datos' : null;

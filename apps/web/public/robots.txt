@@ -13,5 +13,6 @@
 User-agent: *
 Disallow: /reglas
 Disallow: /items
+Disallow: /unidades
 Disallow: /sobre
 Allow: /$

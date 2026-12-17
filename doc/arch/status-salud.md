@@ -45,8 +45,7 @@ Generado por `/CBP` (fase `/salud`). Última corrida: 2026-09-19, post-v2.0.0.
 | Sin deploy automático ni registry | P3 | Decisión de alcance de la Ola 12: la ola entregó "desplegable y probado", no CD. El deploy es `git pull && docker compose up -d --build` |
 | Sin monitoreo ni alerting | P3 | `deploy.md` sugiere un cron con curl a `/api/health/ready`; no hay nada montado |
 | Sin escalado horizontal | P3 | El mutex de `kb-sync` y el job queue son in-memory: dos réplicas se pisarían |
-| Las unidades no tienen UI en el Codex | P2 | Las 577 están en la base y en `/api/units`, pero la Ola 11 cubrió reglas e items |
-| El unit picker no distingue Core/Special/Rare | P2 | El sitio de origen no publica la categoría de lista de ejército, así que `CompositionValidator` no puede verificar los topes de Special y Rare. Ver el mapeo explícito en `apps/web/src/lib/units-api.ts` |
+| El unit picker no distingue Core/Special/Rare | P2 | La ficha de unidad no trae la categoría, pero las reglas `*-army-list` del corpus sí la detallan en prosa: falta extraerla. Hasta entonces, `CompositionValidator` no puede verificar los topes de Special y Rare. Ver el mapeo explícito en `apps/web/src/lib/units-api.ts` |
 | Los unfurls de Discord/WhatsApp no ven los meta tags | P3 | Esos bots no ejecutan JS y leen el `<head>` del `index.html`. Pide un middleware de Open Graph por user-agent en el server (ADR-011) |
 | ROADMAP: todas las olas cerradas | — | 0–12. Lo que siga se decide con el proyecto andando |
 

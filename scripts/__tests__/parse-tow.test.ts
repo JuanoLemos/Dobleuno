@@ -14,7 +14,7 @@
  */
 import { describe, it, expect } from 'vitest';
 
-import { richTextToPlain } from '../parse-tow.js';
+import { opcionesAPlano, richTextToPlain } from '../parse-tow.js';
 
 /** Un nodo de texto de Contentful. */
 function texto(value: string): unknown {
@@ -113,5 +113,40 @@ describe('richTextToPlain', () => {
     expect(richTextToPlain(null)).toBe('');
     expect(richTextToPlain(undefined)).toBe('');
     expect(richTextToPlain('no soy un nodo')).toBe('');
+  });
+});
+
+describe('opcionesAPlano', () => {
+  const item = (...content: unknown[]): unknown => ({ nodeType: 'list-item', content, data: {} });
+  const lista = (...content: unknown[]): unknown => ({
+    nodeType: 'unordered-list',
+    content,
+    data: {},
+  });
+
+  it('separa el encabezado de sus opciones y marca el nivel', () => {
+    // El bug: "Any unit may:Upgrade one model to a standard bearer".
+    const doc = documento(
+      lista(
+        item(
+          parrafo(texto('Any unit may:')),
+          lista(
+            item(parrafo(texto('Upgrade one model to a standard bearer (+7 points per unit)'))),
+            item(parrafo(texto('Purchase a '), enlace('magic standard'))),
+          ),
+        ),
+        item(parrafo(texto('May have the Drilled special rule'))),
+      ),
+    );
+    expect(opcionesAPlano(doc).split('\n')).toEqual([
+      'Any unit may:',
+      '  Upgrade one model to a standard bearer (+7 points per unit)',
+      '  Purchase a magic standard',
+      'May have the Drilled special rule',
+    ]);
+  });
+
+  it('una unidad sin opciones da texto vacío', () => {
+    expect(opcionesAPlano(undefined)).toBe('');
   });
 });

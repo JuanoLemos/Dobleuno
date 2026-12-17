@@ -138,7 +138,8 @@ pregunta ─┬→ selector: DeepSeek elige hasta 5 reglas de la lista de nombre
 
 ## Codex y su pipeline de contenido
 
-El Codex son cinco rutas de la app React (`/reglas`, `/reglas/:slug`, `/items`, `/items/:slug`,
+El Codex son siete rutas de la app React (`/unidades`, `/unidades/:slug`, `/reglas`,
+`/reglas/:slug`, `/items`, `/items/:slug`,
 `/sobre`) con una piel propia aplicada por ruta: `CodexLayout` pone `data-skin="codex"` en el body
 al montar y lo saca al desmontar. El resto de la app no se entera.
 

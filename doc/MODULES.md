@@ -123,13 +123,12 @@ Si más adelante agregamos módulos: Club (info del club como tab, no landing), 
 
 ### Módulo 1 — Codex (reglamento)
 
-**Estado:** ✅ En React, en `/reglas` y `/items`. El corpus real son 1796 reglas, 751 items y 577
+**Estado:** ✅ En React, en `/unidades`, `/reglas` y `/items`. El corpus real son 1796 reglas, 751 items y 577
 unidades, bajados del sitio en la Ola 11. Búsqueda y paginado server-side, facetas por sección y
 por familia, ficha imprimible, cache en Dexie para leer sin señal.
 
 **Pendientes:**
 - Correr la traducción al español (el traductor está adaptado; el corpus hoy está en inglés).
-- UI para las unidades: están en la base y en la API, pero no tienen pantalla en el Codex.
 - Verificar la carga a Postgres (no hay Docker en la máquina del autor).
 
 **Decisión:** público pero con `noindex`, y el portal Astro retirado. Ver

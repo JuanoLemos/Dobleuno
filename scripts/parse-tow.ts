@@ -254,6 +254,43 @@ function unirLinea(hijos: RichNode[], partes: string[]): string {
   return salida;
 }
 
+const NODOS_LISTA = new Set(['unordered-list', 'ordered-list']);
+
+/**
+ * Las opciones de una unidad, conservando la jerarquía de la lista.
+ *
+ * El sitio las publica como listas anidadas: "Any unit may:" y, adentro, cada
+ * mejora con su costo. `richTextToPlain` concatena los hijos de un ítem, así
+ * que el encabezado quedaba pegado a la primera opción ("may:Upgrade one…") y
+ * no había forma de saber dónde terminaba un grupo y empezaba el otro.
+ *
+ * Cada ítem va en su línea, con dos espacios por nivel. Es una función aparte
+ * y no un cambio en `richTextToPlain` porque esa arma también el texto de
+ * reglas e items: tocarla cambia los hash y obliga a retraducir el corpus.
+ */
+export function opcionesAPlano(node: unknown): string {
+  const lineas: string[] = [];
+
+  const recorrer = (n: RichNode, nivel: number): void => {
+    const tipo = n.nodeType ?? '';
+    const hijos = n.content ?? [];
+
+    if (NODOS_LISTA.has(tipo)) {
+      for (const item of hijos) recorrer(item, nivel + 1);
+      return;
+    }
+    if (tipo === 'document' || tipo === 'list-item') {
+      for (const hijo of hijos) recorrer(hijo, nivel);
+      return;
+    }
+    const linea = richTextToPlain(n).replace(/\s+/g, ' ').trim();
+    if (linea) lineas.push('  '.repeat(Math.max(0, nivel)) + linea);
+  };
+
+  if (node && typeof node === 'object') recorrer(node, -1);
+  return lineas.join('\n');
+}
+
 const NODOS_REFERENCIA = new Set([
   'entry-hyperlink',
   'embedded-entry-inline',
@@ -392,7 +429,7 @@ function parseUnit(raw: RawFile): ParsedUnit {
     armourValue: texto(f.armourValue),
     equipment: richTextToPlain(f.equipment),
     specialRules: richTextToPlain(f.specialRules),
-    options: richTextToPlain(f.options),
+    options: opcionesAPlano(f.options),
     source: { page: pagina(f), url: raw.url, lastVerified: raw.fetchedAt.slice(0, 10) },
   });
 }

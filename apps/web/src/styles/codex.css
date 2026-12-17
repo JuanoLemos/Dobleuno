@@ -23,7 +23,8 @@ body[data-skin='codex'] {
   --codex-bg: #100c08;
   --codex-bg-elev: #1a1410;
   --codex-fg: #e6dcc8;
-  --codex-muted: #7a7165;
+  /* 5.4:1 sobre el fondo. Era #7a7165 (4:1), que en un celular no se lee bien. */
+  --codex-muted: #8f8577;
   --codex-accent: #a08550;
   --codex-border: rgba(230, 220, 200, 0.22);
   --codex-line: rgba(230, 220, 200, 0.1);
@@ -234,13 +235,176 @@ a.codex-block:hover {
   border: 0;
   outline: 0;
   background: transparent;
-  font-size: 0.95rem;
+  /* 16px: por debajo, iOS hace zoom al enfocar el campo. */
+  font-size: 1rem;
   color: var(--codex-fg);
   font-family: inherit;
   min-width: 0;
 }
 .codex-search input::placeholder {
   color: var(--codex-muted);
+}
+
+/* ===== Navegación — cuatro secciones que entran en 360px ===== */
+
+.codex-nav {
+  display: flex;
+  align-items: center;
+  font-size: 0.875rem;
+}
+.codex-nav a {
+  display: flex;
+  align-items: center;
+  min-height: 3.25rem;
+  padding: 0 0.625rem;
+  color: var(--codex-muted);
+}
+.codex-nav a[aria-current='page'] {
+  color: var(--codex-accent);
+}
+.codex-nav a:last-child {
+  margin-right: -0.625rem;
+}
+
+/* ===== Filtros de unidades ===== */
+
+.codex-filtros {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.5rem;
+}
+.codex-filtros .codex-search {
+  grid-column: 1 / -1;
+  max-width: none;
+  min-height: 2.75rem;
+}
+.codex-select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 0.5rem;
+  font: inherit;
+  font-size: 1rem;
+  text-overflow: ellipsis;
+  color: var(--codex-fg);
+  color-scheme: dark;
+  background: var(--codex-bg-elev);
+  border: 1px solid var(--codex-border);
+  border-radius: 0;
+}
+.codex-select:focus-visible,
+.codex-surface a:focus-visible,
+.codex-surface button:focus-visible {
+  outline: 2px solid var(--codex-accent);
+  outline-offset: 2px;
+}
+
+/* ===== Ficha de unidad ===== */
+
+.codex-volver {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: 0.875rem;
+}
+
+.codex-perfil {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  border-top: 1px solid var(--codex-accent);
+  border-bottom: 1px solid var(--codex-accent);
+}
+.codex-perfil thead th {
+  padding: 0.5rem 0;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--codex-accent);
+  background: var(--codex-bg-elev);
+}
+.codex-perfil abbr {
+  text-decoration: none;
+}
+.codex-perfil .codex-perfil-nombre {
+  padding: 0.625rem 0 0;
+  text-align: left;
+  font-size: 0.875rem;
+  font-weight: 400;
+  border-top: 1px solid var(--codex-line);
+}
+.codex-perfil td {
+  padding: 0.125rem 0 0.625rem;
+  font-size: 1.125rem;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+@media (min-width: 30rem) {
+  .codex-perfil td {
+    font-size: 1.25rem;
+  }
+}
+
+.codex-seccion {
+  margin-top: 1.75rem;
+}
+.codex-seccion h2 {
+  margin-bottom: 0.5rem;
+  font-size: 1.375rem;
+}
+
+.codex-reglas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.codex-reglas a,
+.codex-reglas span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  border: 1px solid var(--codex-line);
+}
+.codex-reglas a {
+  border-color: var(--codex-border);
+  color: var(--codex-fg);
+}
+
+.codex-opciones li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.3rem;
+  padding-bottom: 0.3rem;
+  line-height: 1.4;
+}
+.codex-opciones li[data-grupo] {
+  margin-top: 0.5rem;
+  color: var(--codex-accent);
+}
+.codex-opcion-costo {
+  flex: 0 0 auto;
+  max-width: 45%;
+  text-align: right;
+  font-size: 0.875rem;
+  color: var(--codex-accent);
+}
+
+.codex-datos > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--codex-line);
+}
+.codex-datos dt {
+  flex-shrink: 0;
+  color: var(--codex-muted);
+}
+.codex-datos dd {
+  text-align: right;
 }
 
 /* ===== Hero ===== */

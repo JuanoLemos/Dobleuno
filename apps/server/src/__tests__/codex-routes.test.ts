@@ -38,6 +38,8 @@ describe('Codex — las rutas están montadas', () => {
     '/api/items/types',
     '/api/items/sword-of-battle',
     '/api/units',
+    '/api/units/facets',
+    '/api/units?association=kingdom-of-bretonnia&category=Cavalry',
     '/api/units/unit-greatswords',
     '/api/kb/search?q=animosity',
     '/api/kb/stats',

@@ -28,6 +28,12 @@ const CodexItems = lazy(() =>
 const CodexItem = lazy(() =>
   import('./routes/CodexItem.js').then((m) => ({ default: m.CodexItem })),
 );
+const CodexUnidades = lazy(() =>
+  import('./routes/CodexUnidades.js').then((m) => ({ default: m.CodexUnidades })),
+);
+const CodexUnidad = lazy(() =>
+  import('./routes/CodexUnidad.js').then((m) => ({ default: m.CodexUnidad })),
+);
 const Sobre = lazy(() => import('./routes/Sobre.js').then((m) => ({ default: m.Sobre })));
 const Legal = lazy(() => import('./routes/Legal.js').then((m) => ({ default: m.Legal })));
 const Mesas = lazy(() => import('./routes/Mesas.js').then((m) => ({ default: m.Mesas })));
@@ -95,6 +101,8 @@ export default function App() {
           { path: '/reglas/:slug', element: <CodexRegla /> },
           { path: '/items', element: <CodexItems /> },
           { path: '/items/:slug', element: <CodexItem /> },
+          { path: '/unidades', element: <CodexUnidades /> },
+          { path: '/unidades/:slug', element: <CodexUnidad /> },
           { path: '/sobre', element: <Sobre /> },
         ].map((r) => (
           <Route

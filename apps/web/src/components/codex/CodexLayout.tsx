@@ -20,6 +20,7 @@ interface CodexLayoutProps {
 }
 
 const SECCIONES = [
+  { to: '/unidades', label: 'Unidades' },
   { to: '/reglas', label: 'Reglas' },
   { to: '/items', label: 'Items' },
   { to: '/sobre', label: 'Sobre' },
@@ -39,12 +40,12 @@ export function CodexLayout({ titulo, descripcion, children }: CodexLayoutProps)
     <div className="codex-surface">
       <MetaCodex titulo={titulo} descripcion={descripcion} />
       <header className="codex-no-print border-b" style={{ borderColor: 'var(--codex-line)' }}>
-        <div className="codex-wide flex items-center justify-between py-4">
+        <div className="codex-wide flex items-center justify-between gap-3">
           <Link to="/" className="flex items-center gap-2" aria-label="Dobleuno — inicio">
             <Sigil size="mini" />
-            <span className="font-serif text-lg">Dobleuno</span>
+            <span className="hidden font-serif text-lg sm:inline">Dobleuno</span>
           </Link>
-          <nav className="flex items-center gap-5 text-sm uppercase tracking-wide">
+          <nav className="codex-nav">
             {SECCIONES.map((s) => (
               <NavLink
                 key={s.to}

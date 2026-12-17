@@ -12,7 +12,8 @@
  *   GET /api/items            ?q= &type= &family= &page= &limit=
  *   GET /api/items/types
  *   GET /api/items/:slug
- *   GET /api/units            ?q= &army= &category= &page= &limit=
+ *   GET /api/units            ?q= &army= &association= &category= &page= &limit=
+ *   GET /api/units/facets     ejércitos y tipos de tropa, con conteo
  *   GET /api/units/:id
  *   GET /api/kb/search        búsqueda combinada
  *   GET /api/kb/stats
@@ -35,6 +36,7 @@ import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 import { db, isDbHealthy } from '../db/client.js';
 import { units, specialRules, magicItems } from '../db/schema/kb.js';
 import { log } from '../lib/logger.js';
+import { composicionDe, enlazarReglas, esEjercito, indexarReglas } from '../lib/unidades.js';
 
 export const rulesRouter: Router = Router();
 
@@ -71,7 +73,14 @@ const ItemsSchema = PaginaSchema.extend({
 });
 
 const UnidadesSchema = PaginaSchema.extend({
+  /** Publicación principal de la unidad. Es el filtro del armador de listas. */
   army: z.string().max(60).optional(),
+  /**
+   * Ejército al que pertenece, venga del libro base o de un Arcane Journal.
+   * Con `army` las del Arcane Journal quedan afuera: su publicación principal
+   * es 'arcane-journal-…'.
+   */
+  association: z.string().max(60).optional(),
   category: z.string().max(60).optional(),
 });
 
@@ -262,6 +271,54 @@ rulesRouter.get('/items/:slug', async (req, res) => {
 
 // ─── Unidades ─────────────────────────────────────────────────────────────
 
+type FilaUnidad = typeof units.$inferSelect;
+
+/** Agrega las reglas con su link y la lista de composición del ejército. */
+async function conEnlaces(filas: FilaUnidad[]) {
+  if (filas.length === 0) return [];
+  const reglas = await db
+    .select({
+      slug: specialRules.slug,
+      name: specialRules.name,
+      ruleType: specialRules.ruleType,
+      associations: specialRules.associations,
+    })
+    .from(specialRules);
+  const indice = indexarReglas(reglas);
+  const slugs = new Set(reglas.map((r) => r.slug));
+  return filas.map((u) => ({
+    ...u,
+    rules: enlazarReglas(u.specialRules, u.associations, indice, slugs),
+    armyList: composicionDe(u.associations, slugs),
+  }));
+}
+
+// Va antes de /units/:id, o "facets" se lee como un id.
+rulesRouter.get('/units/facets', async (_req, res) => {
+  if (!(await exigirDb(res))) return;
+  try {
+    const filas = await db
+      .select({ associations: units.associations, category: units.unitCategory })
+      .from(units);
+    const ejercitos = new Map<string, number>();
+    const tipos = new Map<string, number>();
+    for (const f of filas) {
+      for (const a of f.associations.filter(esEjercito)) {
+        ejercitos.set(a, (ejercitos.get(a) ?? 0) + 1);
+      }
+      if (f.category) tipos.set(f.category, (tipos.get(f.category) ?? 0) + 1);
+    }
+    const lista = (m: Map<string, number>) =>
+      [...m]
+        .map(([value, count]) => ({ value, count }))
+        .sort((a, b) => a.value.localeCompare(b.value));
+    res.json({ total: filas.length, armies: lista(ejercitos), categories: lista(tipos) });
+  } catch (err) {
+    log.error('Unit facets failed', { error: (err as Error).message });
+    res.status(500).json({ error: 'Failed to list unit facets' });
+  }
+});
+
 rulesRouter.get('/units', async (req, res) => {
   const parsed = UnidadesSchema.safeParse(req.query);
   if (!parsed.success) {
@@ -270,10 +327,11 @@ rulesRouter.get('/units', async (req, res) => {
   }
   if (!(await exigirDb(res))) return;
 
-  const { q, army, category, page, limit } = parsed.data;
+  const { q, army, association, category, page, limit } = parsed.data;
   const where = combinar([
     filtroTexto(units.searchText, q),
     army ? eq(units.army, army) : undefined,
+    association ? arrayContains(units.associations, [association]) : undefined,
     category ? eq(units.unitCategory, category) : undefined,
   ]);
 
@@ -286,7 +344,7 @@ rulesRouter.get('/units', async (req, res) => {
       .orderBy(...ordenar(units.name, q))
       .limit(limit)
       .offset((page - 1) * limit);
-    res.json({ total: total?.n ?? 0, page, limit, count: filas.length, units: filas });
+    res.json({ total: total?.n ?? 0, page, limit, count: filas.length, units: await conEnlaces(filas) });
   } catch (err) {
     log.error('Units list failed', { error: (err as Error).message });
     res.status(500).json({ error: 'Failed to list units' });
@@ -305,7 +363,7 @@ rulesRouter.get('/units/:id', async (req, res) => {
       res.status(404).json({ error: 'Unit not found' });
       return;
     }
-    res.json(filas[0]);
+    res.json((await conEnlaces(filas))[0]);
   } catch (err) {
     log.error('Unit fetch failed', { error: (err as Error).message });
     res.status(500).json({ error: 'Failed to fetch unit' });

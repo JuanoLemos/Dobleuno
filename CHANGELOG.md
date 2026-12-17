@@ -8,6 +8,13 @@ Cada versión lista los cambios técnicos. Donde existe, se anida abajo la **bit
 ## [Unreleased]
 
 ### Added
+- **Unidades en el Codex** (`/unidades` y `/unidades/:slug`), diseñadas primero para celular: las
+  577, con buscador, filtro por ejército y por tipo. La ficha trae todos los perfiles, reglas,
+  equipo, opciones con su costo y la composición del ejército. 3722 de las 3754 menciones a reglas
+  llevan a su ficha, y coinciden con los links del sitio de origen; las otras 32 no existen en el
+  corpus. Lo ya visto queda guardado en el dispositivo.
+- `GET /api/units/facets`, y `association` en `GET /api/units`: filtra por ejército contando los
+  Arcane Journal, que con `army` quedaban afuera.
 - **El oráculo entiende preguntas que no nombran la regla.** Antes de buscar, DeepSeek recibe la
   pregunta con la lista de nombres del reglamento y elige hasta 5 (`selector-reglas.ts`). En 24
   preguntas que describen un efecto, la regla correcta entra en los 5 primeros en 19-20; antes, en 1.
@@ -16,10 +23,17 @@ Cada versión lista los cambios técnicos. Donde existe, se anida abajo la **bit
 - El medidor pasa de 15 a 41 preguntas, con items y unidades, y mide el respaldo con `--sin-llm`.
 
 ### Changed
+- El texto secundario del Codex pasa a un tono más claro (5,4:1 de contraste; era 4:1), y el menú
+  marca la sección en la que estás, que no se distinguía.
 - El título completo de una ficha escrito en la pregunta la pone primera. Sin esto, las reglas
   elegidas desplazaban a los items y las unidades.
 - El oráculo lee 8 fichas en vez de 5, y el aviso de búsqueda limitada sale sólo cuando el selector
   no eligió ninguna regla.
+
+### Fixed
+- Las opciones de las unidades se guardaban pegadas ("Any unit may:Upgrade one model…"). El parser
+  conserva la lista anidada (`opcionesAPlano`). Requiere `npm run parse -- --kind=unit`, copiar
+  `units.json` a `data/translated/` y volver a correr `kb:seed`.
 
 ### Descartado
 - **Embeddings locales de 384 dims.** `multilingual-e5-small` encontró 5 de las 24 preguntas por
