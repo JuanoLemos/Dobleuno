@@ -77,8 +77,8 @@ vía `diligencia-lock.json`; las de dominio (TOW) son del proyecto.
 
 | Archivo | Versión | Última actualización | Resumen (L0) |
 |---|---|---|---|
-| doc/legal/ANALISIS-LICENCIAS-COMPLIANCE.md | — | 2026-07-10 | Licencias, compliance y marca |
-| LICENSE.md | — | 2026-07-09 | CC BY 4.0 + atribución de fuentes |
+| doc/legal/ANALISIS-LICENCIAS-COMPLIANCE.md | v2.0.0 | 2026-12-16 | Licencias, derechos de GW, datos personales y pendientes antes de publicar |
+| LICENSE.md | — | 2026-12-16 | CC BY 4.0 + atribución de fuentes; excluye las reglas de GW |
 
 ## Archivos relacionados
 - `CLAUDE.md` — variables de ruta y reglas del proyecto

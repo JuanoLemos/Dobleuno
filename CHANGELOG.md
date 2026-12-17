@@ -41,6 +41,13 @@ Cada versión lista los cambios técnicos. Donde existe, se anida abajo la **bit
   pago igual— antes de darse por perdido: una corrida de 104 minutos terminó con 384 reglas en
   inglés adentro del corpus "traducido". Ahora el lote que no entra se parte al medio, y una
   entrada imposible ya no se lleva puestas a sus hermanas.
+- **La licencia y los términos decían algo falso.** `LICENSE.md` y `/legal/terms` afirmaban que
+  Dobleuno "parafrasea" y "no reproduce texto literal extenso"; desde la v1.2.0 el Codex muestra el
+  texto completo. Ahora lo dicen, y aclaran que CC BY 4.0 no cubre las reglas de Games Workshop.
+
+### Changed
+- **Análisis legal revisado contra el código actual**, con 15 acciones priorizadas y la decisión
+  vigente del autor: uso privado, sin publicar. Ver `doc/legal/ANALISIS-LICENCIAS-COMPLIANCE.md`.
 
 ### Added
 - **Corpus traducido al español rioplatense**: 1795/1796 reglas y 751/751 items. Las 577 unidades

@@ -1,260 +1,278 @@
 # Análisis legal: licencias + compliance — Dobleuno
 
-**Fecha:** 2026-07-09
-**Scope:** `/apps/web`, `/apps/server`, `/packages/shared`, `/scripts`, `/docs`
-**Disclaimer:** esto NO es consejo legal formal. Para riesgos materiales (carta de GW, enforcement de GDPR, demanda de terceros), consultar un abogado real (IP de juegos de mesa + protección de datos AR/LATAM).
+**Fecha original:** 2026-07-09 | **Última revisión:** 2026-12-16 (post-v2.0.0, commit `ca04ba3`)
+**Scope:** `apps/web`, `apps/server`, `packages/shared`, `scripts`, `doc`
+**Disclaimer:** esto NO es consejo legal formal. Para riesgos materiales (carta de GW, reclamo por datos personales, demanda de terceros), consultar un abogado real (IP de juegos de mesa + protección de datos AR/LATAM).
+
+**Qué se verificó en esta revisión:** el código del repo y el `robots.txt` de tow.whfb.app. Los términos de Games Workshop y de DeepSeek **no** se volvieron a leer: lo que se cita de ellos es de julio.
 
 ---
 
-## TL;DR — los 4 hallazgos críticos
+## Decisión vigente: uso privado (2026-12-16)
 
-1. **🔴 No existe `LICENSE.md`** — el README dice "CC BY 4.0 — ver LICENSE.md" pero el archivo no está. `glob **/LICENSE*` desde root da 0 resultados. Crear `LICENSE.md` + `NOTICE.md` con atribuciones (15 min).
+El autor decidió usar Dobleuno **sólo para sí mismo, sin publicarlo**. Corresponde al primer escenario de la §3 (🟢 bajo): baja mucho la exposición, aunque no equivale a tener permiso de GW.
 
-2. **🔴 Riesgo latente Games Workshop (TOW)** — GW marca todo "All Rights Reserved" y prohíbe explícitamente AI-training de su contenido. Tow.whfb.app es fan-made (no oficial). Dobleuno parafrasea, no redistribuye, pero falta: (a) disclaimer "Not affiliated with Games Workshop" en UI, (b) rename repo de `old-world-builder` → `Dobleuno` (riesgo trademark si se publica), (c) Privacy Policy/ToS. Si en el futuro querés monetizar → NO sin licencia de GW.
+Mientras siga vigente:
 
-3. **🔴 Gaps GDPR/Ley 25.326 AR** — el server guarda email/name/IP/session, envía preguntas del usuario a DeepSeek (China) y OpenAI (USA) sin consent explícito. Argentina NO tiene "nivel adecuado" con China ni EE.UU. → art. 12 del Decreto 1558/01 exige consent expreso. Falta: `DELETE /api/account` (olvido art. 17), `GET /api/me/export` (portabilidad art. 20), Privacy Policy visible ANTES del signup, checkbox de consent.
+- No se despliega en un servidor accesible desde internet ni se le da acceso a otras personas.
+- El corpus (`data/`) y los dumps de la base no se comparten ni se suben al repo, que es público. Verificado el 2026-12-16: el historial no contiene `data/raw/`, `data/processed/` ni `data/translated/`.
+- Las acciones de la §9 quedan en pausa, salvo la 2, ya hecha.
 
-4. **🔴 Sin Privacy/ToS/legal en el UI** — búsqueda exhaustiva en `apps/web/src` confirma 0 routes a `/legal`, `/privacy`, `/tos`, 0 footer con atribuciones, 0 disclaimer. Si un usuario de la UE te reclama, no tenés defensa.
-
-**Otros items 🟡:** `/api/ask` no requiere auth (cualquiera puede preguntar a DeepSeek sin cuenta, sin rate-limit) — al menos poner IP-based con `express-rate-limit`. Google Fonts CDN es violación GDPR confirmada (tribunal alemán 2022) → self-host con `fontsource` (30 min). DeepSeek puede usar prompts para entrenar (no hay opt-out claro en API). `apps/server/nppBackup/.env.*.bak` están en disco (no en git pero conviene proteger con `**/*.bak` en `.gitignore`).
-
-**Deps open source 🟢:** todas MIT/Apache-2.0/BSD/ISC. Sin copyleft (GPL/AGPL). Compatible con CC BY 4.0 + combinables entre sí. Solo Apache-2.0 (drizzle, typescript, dexie, sharp) requiere reproducir texto → endpoint `/legal/notices`.
-
-**Scrapeo tow.whfb.app 🟢 técnico / 🟡 legal:** el script respeta robots.txt (Allow: /*, sin rutas Disallow tocadas), rate-limit 2s, manifest finito (~125 URLs hardcodeadas), no spidering recursivo, no commitea data, no redistribuye. Técnicamente correcto; legalmente es fair use / nominative use hoy. Si en el futuro tow.whfb.app agrega ToS o envía C&D → parar mirror inmediatamente.
+Abrirla a alguien más, aunque sea a un solo club, deja sin efecto esta decisión y reactiva la §9. La alternativa preferida para ese caso es la opción B: resúmenes propios y links a la fuente.
 
 ---
 
-## 1. Licencia del proyecto (mi licencia)
+## TL;DR
 
-**Declarado:** README línea 191-193 dice `CC BY 4.0 — ver LICENSE.md` + `doc/Sources.md` con atribuciones.
+1. **🔴 Games Workshop: el riesgo subió.** En julio la app parafraseaba. Desde la v1.2.0 el Codex muestra el texto completo de las reglas, y después de la v2.0.0 se le sumó una traducción al español. La defensa "no reproduce texto literal" **ya no existe**. Ver §3.
 
-**Real:** ❌ `LICENSE.md` no existe. `glob **/LICENSE*` desde root → 0 resultados. Tampoco `NOTICE`, `THIRD_PARTY`, `CREDITS`. El `.dockerignore` línea 23 incluso lista `LICENSE.md` — sugiere que estaba planeado y se olvidó.
+2. **✅ Corregido: la app y la licencia afirmaban algo falso.** Hasta el 2026-12-16, `/legal/terms` y `LICENSE.md` decían que Dobleuno "parafrasea" y "no reproduce texto literal extenso". Ahora describen lo que la app muestra.
 
-**Impacto:** quien clone no encuentra LICENSE. Si se sube a GitHub sin LICENSE, GitHub asume "All rights reserved" por default → contradice el README.
+3. **🟡 Datos personales: mejoró mucho, quedan huecos.** Ya hay política de privacidad, términos, consentimiento en el registro, borrado y exportación de cuenta. Pero la política no menciona fotos, crónicas, reservas ni Google Fonts, y el borrado deja las fotos en disco. Ver §4.
 
-**Acción (15 min):**
-1. Crear `LICENSE.md` con CC BY 4.0 (texto oficial: creativecommons.org/licenses/by/4.0/legalcode.txt)
-2. Crear `NOTICE.md` con: tow.whfb.app (fuente mirror), Games Workshop (propietario TOW + disclaimer no-endoso), stack OSS (Vite/React/Tailwind/Drizzle/better-auth/...), fonts (SIL OFL), Lucide (ISC).
+4. **🔴 `/api/ask` sigue abierto y sin límite.** Cualquiera puede gastar la cuota de DeepSeek sin cuenta, y sin haber aceptado que su pregunta viaja a China. Ver §6.
 
----
-
-## 2. Inventario licencias de dependencias (todas compatibles)
-
-**Backend:** express (MIT), better-auth (MIT), drizzle-orm (Apache-2.0), drizzle-kit (MIT), pg (MIT), openai (MIT), zod (MIT).
-
-**Frontend:** react/react-dom (MIT), vite (MIT), typescript (Apache-2.0), tailwindcss (MIT), lucide-react (ISC), dexie (Apache-2.0), zustand (MIT), tailwind-merge (MIT), workbox-window (MIT), vite-plugin-pwa (MIT), react-intl (BSD-3-Clause), react-router-dom (MIT), react-hook-form (MIT).
-
-**Tooling:** prettier/eslint/cheerio/tsx/jsdom/postcss/autoprefixer/sharp → MIT/Apache-2.0.
-
-✅ Sin copyleft (GPL/AGPL). Todo permissive o weak copyleft compatible con CC BY 4.0.
-
-Apache-2.0 (drizzle, typescript, dexie, sharp) requiere reproducir texto de licencia → endpoint `/api/notices` con la lista. Generable con `npx license-checker --production --json > third-party.json` + script.
+**Recomendación:** no abrir la app al público hasta resolver los puntos 1 a 8 de la §9. Para el punto 1, la consulta con un abogado va antes que cualquier arreglo técnico.
 
 ---
 
-## 3. Scrapeo de tow.whfb.app
+## 1. Qué cambió desde julio
 
-**Qué hace `scripts/mirror-tow.ts`:**
-- ✅ User-Agent identificable: `Dobleuno/0.1 (+https://github.com/JuanoLemos/Dobleuno)`
-- ✅ Respeta `robots.txt` (parsea, aplica `isAllowed()` por request)
-- ✅ Rate limit 2s default, configurable
-- ✅ Manifest finito (~125 URLs hardcodeadas, no spidering recursivo)
-- ✅ Cache local, no re-baja por default
-- ✅ NO redistribuye HTML scrapeado, NO commitea data al repo (gitignored). Decisión correcta.
-
-**`robots.txt` de tow.whfb.app (verificado 2026-07-09):** `Allow: /*`, `Disallow: /api/*, /apps/*, /public/apps/*, /regenerate`. ✅ El scraper no toca ninguna ruta `Disallow`. No hay `Crawl-delay` → Dobleuno auto-impone el límite.
-
-**Quién es tow.whfb.app:** no es GW oficial, comunidad fan-made (Warhammer Fantasy Online Rules Index Project). Sin ToS publicado, solo `robots.txt`.
-
-**Análisis:** scrapeo legal bajo `hiQ v. LinkedIn (2022)`. Producto final (DB estructurada + citas) es el punto crítico → ver §4.
-
-**Recomendación:** mantener comportamiento actual. Si en el futuro `tow.whfb.app` agrega ToS o envía C&D → parar mirror inmediatamente + consultar abogado.
+| Hallazgo de julio | Estado | Detalle |
+|---|---|---|
+| Falta `LICENSE.md` | ✅ Resuelto | Existe, con atribuciones |
+| Falta `NOTICE.md` | ❌ Abierto | Las atribuciones viven en `LICENSE.md` |
+| Disclaimer de no afiliación en la UI | ✅ Resuelto | Footer de la app, footer del Codex, `/sobre` y `/legal/terms` |
+| Disclaimer en el meta de `index.html` | ❌ Abierto | La descripción nombra la marca, sin aclaración |
+| Repo llamado `old-world-builder` | ✅ Resuelto | Es `JuanoLemos/Dobleuno`, y es **público** |
+| Privacy Policy y ToS | 🟡 Parcial | Existen, pero desactualizados (§3 y §4) |
+| Consentimiento en el registro | ✅ Resuelto | Checkbox obligatorio que nombra a DeepSeek y OpenAI |
+| `DELETE /api/account`, `GET /api/me/export` | 🟡 Parcial | Existen sin botón en la UI, y no cubren todo (§4) |
+| Google Fonts desde el CDN | ❌ Abierto | `apps/web/index.html:14-19` |
+| Rate limit en `/api/ask` | ❌ Abierto | Tampoco pide sesión (§6) |
+| Sanitización de lo que va a DeepSeek | ❌ Abierto | Ahora también viajan datos de las crónicas (§5) |
+| Backups de Notepad++ | 🟡 Parcial | `nppBackup/` está ignorado por git; la carpeta sigue en disco |
+| Licencias de dependencias Apache-2.0 | ❌ Abierto | No hay listado en la app |
 
 ---
 
-## 4. 🔴 Contenido Games Workshop (TOW) — riesgo principal
+## 2. Licencias
 
-**Lo que dice GW (verificado 2026-07-09):**
-> "...© Games Workshop Limited, variably registered around the world. **All Rights Reserved.**"
->
-> "**Any use of website content to train generative artificial intelligence (AI) technologies is expressly prohibited.**"
+### Licencia del proyecto
 
-Tow.whfb.app reproduce reglas propiedad de GW. El producto final de Dobleuno es reuso comercial indirecto del IP de GW.
+`LICENSE.md` declara CC BY 4.0:
 
-**Modelo de riesgo:**
+- **✅ Corregida la afirmación falsa** de que la app no reproduce el texto de las reglas (2026-12-16).
+- **🟡 "No comercial" no está en la licencia.** README, footer y `/sobre` presentan el proyecto como de uso no comercial, pero CC BY 4.0 permite expresamente el uso comercial, y `/legal/terms` lo repite. Lo no comercial es la intención del autor, no una condición para terceros. Si se quiere exigir, hace falta otra licencia.
+- **🟡 CC BY no está pensada para software.** Creative Commons recomienda no usar sus licencias para código. Lo habitual es MIT, Apache-2.0 o AGPL para el código, y CC para la documentación y el arte propio.
 
-| Tipo de uso | Riesgo |
+La licencia del proyecto **no puede cubrir el texto de las reglas**: es de GW, y Dobleuno no tiene derechos para otorgar sobre él. `LICENSE.md` lo excluye de forma explícita.
+
+### Dependencias
+
+El inventario de julio dio todo permisivo (MIT, Apache-2.0, BSD, ISC), sin GPL ni AGPL. **No se rehízo en esta revisión**, y desde entonces entraron dependencias nuevas (por ejemplo `multer` y `react-helmet-async`). Regenerarlo con `npx license-checker --production` antes de publicar.
+
+Las Apache-2.0 piden conservar el texto de la licencia al redistribuir. Alcanza con un archivo de avisos de terceros dentro de la app o de la imagen.
+
+---
+
+## 3. 🔴 Contenido de Games Workshop — riesgo principal
+
+### Qué hace la app hoy
+
+| | Julio (v0.8) | Hoy (post-v2.0.0) |
+|---|---|---|
+| Contenido | 9 unidades y 5 reglas escritas a mano | 1796 reglas, 751 ítems y 577 unidades |
+| Forma | Paráfrasis | Texto tal como lo publica la fuente |
+| Traducción | No | 1795 reglas y 751 ítems al español, con DeepSeek |
+| Acceso | — | `/reglas`, `/items` y la API de lectura, **sin login** |
+| Copias | — | Base del servidor y caché en el dispositivo de cada usuario |
+
+### Por qué importa
+
+- **Reproducción completa.** Las mecánicas de un juego en general no se protegen por derecho de autor, pero el texto que las expresa sí. Parafrasear se apoyaba en esa diferencia; mostrar el texto completo la pierde.
+- **La traducción es un acto aparte.** Traducir una obra es, en principio, un derecho exclusivo del titular (en Argentina, Ley 11.723 art. 2). No es un atenuante: suma una segunda cuestión.
+- **"Fair use" es una defensa débil acá.** Es doctrina de Estados Unidos y se evalúa caso por caso. Argentina no tiene un equivalente general: el derecho de cita (Ley 11.723 art. 10) es acotado. Y aun con criterio estadounidense, publicar el reglamento entero, para el mismo uso que el original, juega en contra.
+- **"Nominative use" cubre otra cosa.** Ayuda a justificar que se *nombre* la marca. No autoriza a reproducir el texto.
+- **No ser comercial ayuda, pero no habilita.** Puede influir en el daño y en la voluntad de GW de actuar.
+- **El disclaimer evita confusión de marca.** No otorga permiso sobre el contenido.
+- **Que la fuente sea otro sitio no lo resuelve.** tow.whfb.app es comunitario, no oficial. No consta que tenga licencia de GW ni que pueda cederla.
+
+### Uso con IA
+
+En julio, los términos del sitio de GW decían:
+
+> "Any use of website content to train generative artificial intelligence (AI) technologies is expressly prohibited."
+
+Dobleuno no entrena modelos, pero **sí envía el texto de las reglas a DeepSeek**: el corpus de reglas e ítems para traducirlo, y los fragmentos recuperados en cada pregunta al oráculo. Según lo relevado en julio, DeepSeek puede entrenar por defecto con lo que recibe por API. El texto se tomó de tow.whfb.app y no del sitio de GW, así que no está claro que esa cláusula aplique. Es una pregunta para el abogado.
+
+### Modelo de riesgo
+
+| Escenario | Riesgo |
 |---|---|
-| Personal en mesa, sin monetizar | 🟢 Bajo (fair use / nominative use) |
-| Free + sin ads | 🟡 Medio (GW ha perseguido apps fan-made) |
-| Publicidad / suscripción / marketplace / comunidad | 🔴 Alto (GW tiene abogados de IP, han enviado C&D) |
-| "Old World"/"Warhammer" en title/meta/store | 🔴 Trademark — nominative use requiere cuidado |
+| Uso local del autor, sin publicar | 🟢 Bajo |
+| Club con acceso cerrado (login para ver el Codex) | 🟡 Medio |
+| **App pública y gratuita, Codex sin login — configuración actual si se despliega** | 🔴 Alto |
+| Cualquier monetización (ads, suscripción, donaciones atadas a funciones) | 🔴 Muy alto: no hacerlo sin licencia de GW |
 
-**Mitigantes actuales:** `Sources.md` declara "fuente espejo" sin atribuirse propiedad. README dice "diseño propio" para sigilo/paleta. App se llama "Dobleuno". No reproduce reglamento literal — parafrasea.
+### Mitigantes vigentes
 
-**Gaps actuales:**
-- ❌ Sin disclaimer en UI: "No afiliado/endorsado por Games Workshop. Warhammer: The Old World es marca registrada de Games Workshop Limited. Reglas usadas bajo fair use / nominative use."
-- ❌ Sin trademark acknowledgements en index.html meta o footer.
-- ❌ Repo se llama `Dobleuno/old-world-builder` (per user_profile, fork sobre nthiebes/old-world-builder). Nombre upstream expone "old-world-builder" → trademark issue si se hace público.
+- `noindex` y `robots.txt` en las páginas del Codex ([ADR-011](../arch/ADR-011-codex-react-noindex.md)). Son pedidos a los buscadores, **no control de acceso**.
+- El corpus no está en el repo ni en el bundle: `data/raw/`, `data/processed/` y `data/translated/` están en `.gitignore`. Esto reduce la exposición del repo público, **no la de la app**, que sirve el texto a quien lo pida.
+- Disclaimer de no afiliación y reconocimiento de marca visibles.
+- Sin monetización.
+- No hay constancia de un deploy público: la imagen sólo corrió en CI.
 
-**Acciones inmediatas:**
-1. Disclaimers en UI (15 min): About/Legal page con atribución completa, footer con disclaimer, meta tag en index.html.
-2. Renombrar repo GitHub a neutral (no "old-world-builder"). Mantener "Dobleuno".
-3. Si en futuro monetiza: NO sin licencia de GW. Probablemente GW no licencia apps de este tipo → posicionamiento "for personal use only", sin monetizar.
+### Opciones para bajar el riesgo
+
+| Opción | Efecto | Costo |
+|---|---|---|
+| **A. Login obligatorio para el Codex y su API** | Deja de ser publicación abierta. No elimina el problema | Bajo |
+| **B. Mostrar resumen propio y link a la fuente** | Recupera la posición de julio. Es la que más baja el riesgo | Alto: reescribir el contenido |
+| **C. Pedir permiso a GW** | La única que lo resuelve de fondo | Incierto, y expone el proyecto |
+| **D. Seguir igual y publicar** | Ninguno | Riesgo 🔴 asumido a conciencia |
+
+**Recomendación:** A antes de cualquier deploy, y evaluar B con un abogado. Con A sola, la app sigue reproduciendo el texto completo.
+
+### Si llega un reclamo
+
+1. No contestar en caliente ni discutir el fondo.
+2. Sacar de línea el Codex, el oráculo y `/api/{rules,items,units,kb}`. Conservar registro de qué se publicó y cuándo.
+3. Frenar el mirror y las traducciones.
+4. Consultar a un abogado antes de responder.
+
+Hoy no hay un interruptor para apagar sólo el Codex: habría que bajar la app entera o desplegar un cambio. Conviene tenerlo antes de publicar.
+
+### La fuente: tow.whfb.app
+
+`scripts/mirror-tow.ts` se identifica con User-Agent propio, consulta `robots.txt`, espera 2 s entre pedidos y no vuelve a bajar lo que ya tiene. El `robots.txt` (verificado el 2026-12-16) no cambió desde julio: permite todo salvo `/api/*`, `/apps/*`, `/public/apps/*` y `/regenerate`.
+
+Tres correcciones al análisis de julio:
+
+- **Ya no son unas 125 URLs escritas a mano.** El manifest sale de los sitemaps y cubre el sitio completo (3124 páginas).
+- **`hiQ v. LinkedIn` no respalda este uso.** Ese caso trató sobre acceso a datos públicos bajo la ley estadounidense de delitos informáticos, no sobre derecho de autor. Cumplir `robots.txt` habla de buena conducta técnica, no de permiso para republicar.
+- **Si `robots.txt` no responde, el script asume que todo está permitido.** Sería más prudente que se detuviera.
+
+No hay registro de contacto con quienes mantienen el sitio. Avisarles es cortesía básica: se replica su trabajo de compilación entero. Si publican términos que lo prohíban o piden frenar, parar.
 
 ---
 
-## 5. 🔴 Compliance de protección de datos (GDPR / LGPD / Ley 25.326 AR)
+## 4. 🟡 Datos personales (Ley 25.326 AR / GDPR / LGPD)
 
-**Datos personales (ver `apps/server/src/db/schema/users.ts`):**
+### Qué se guarda
 
-| Campo | Sensibilidad |
+| Dato | En la política de privacidad |
 |---|---|
-| email (unique, required) | PII directa |
-| name (required) | PII directa |
-| password (hashed, better-auth) | Credential |
-| session.token, ipAddress, userAgent | PII seudonimizable |
-| image, emailVerified, isAdmin | metadata |
-| createdAt/updatedAt/lastActive | timestamp |
+| Email, nombre, avatar, contraseña (hash) | ✅ |
+| IP y user-agent de cada sesión | ✅ |
+| Listas y batallas | ✅ |
+| Reservas de mesas (quién juega y cuándo) | ❌ |
+| Crónicas y fotos, que pueden mostrar a **otras personas** | ❌ |
 
-**Datos derivados:** preguntas del usuario en `/api/ask` → enviadas a **DeepSeek (China)** + **OpenAI (USA)** como texto crudo. Listas y batallas → almacenadas en PG local (Hetzner). **Backups no verificados** — crítico para GDPR.
+### Qué falta
 
-**🇪🇺 GDPR (si usuarios de UE):** sin base legal documentada, breach notification sin proceso, ❌ sin endpoint "olvido" (art. 17), ❌ sin portabilidad (art. 20), ❌ sin registro de actividades (art. 30).
+1. **🔴 El borrado de cuenta deja las fotos.** `DELETE /api/account` borra las filas en cascada, pero nunca llama a `deleteUpload()`: los archivos quedan en el volumen, accesibles para quien conserve la URL. La respuesta le dice al usuario que sus datos fueron eliminados. Además, el log guarda su email después de borrarlo.
+2. **🔴 La exportación está incompleta.** `GET /api/me/export` trae perfil, listas y batallas. Faltan reservas, crónicas y fotos.
+3. **🟡 Los derechos no se pueden ejercer desde la app.** La política promete la descarga "desde la sección de tu cuenta", pero ninguna pantalla llama a esos endpoints. La alternativa que ofrece es GitHub, donde los issues son públicos: hace falta un contacto privado.
+4. **🟡 Fotos de terceros.** Al hacer pública una crónica no se pide confirmar que las personas retratadas están de acuerdo. Especialmente delicado si hay menores en el club.
+5. **🟡 Metadatos de las fotos.** El cliente reprocesa las imágenes grandes, lo que elimina los metadatos, pero deja pasar sin tocar las chicas y las que fallan. El servidor no los limpia, así que una foto puede publicar su ubicación GPS.
+6. **🟡 Google Fonts.** Cada visita le pasa la IP a Google, incluso sin cuenta, y la política no lo dice. Un tribunal de Múnich lo consideró violatorio del GDPR (LG München I, 20/01/2022, 3 O 17493/20). Se arregla sirviendo las fuentes desde la app.
+7. **🟡 Retención y backups.** [deploy.md](../guias/deploy.md) conserva 7 días los backups de la base. La política no informa plazos, ni aclara que lo borrado sobrevive en los backups hasta que rotan. Los de fotos no tienen rotación documentada.
+8. **🟢 OpenAI figura de más.** La política y el consentimiento dicen que las preguntas van a OpenAI. En producción no pasa: la app no arranca si `OPENAI_API_KEY` está definida. Corregirlo, o dejarlo si se piensa usar.
+9. **🟢 Ubicación del servidor.** La política afirma que los datos están en la UE (Hetzner). Todavía no hay servidor: confirmarlo al desplegar.
 
-**🇧🇷 LGPD (usuarios de Brasil):** similar, ANPD puede multar.
+### Transferencia internacional
 
-**🇦🇷 Ley 25.326 AR (la que más aplica):**
-- ❌ Consentimiento (art. 5, 6): sin banner ni privacy policy.
-- ✅ Datos sensibles (art. 2): ninguno recolectado.
-- ⚠️ Derechos ARCO: solo parcial (DELETE en battles/lists). NO supresión total del perfil.
-- 🔴 **Transferencia internacional (art. 12, Decreto 1558/01):** a DeepSeek (China) y OpenAI (USA) requiere **consent expreso e informado**. Argentina NO tiene "nivel adecuado" con China ni EE.UU. Sin DPA/SCC, se necesita consent expreso. **No se está pidiendo.**
+Las preguntas y los datos de las partidas van a DeepSeek, en China. Según el análisis de julio, sin nivel de protección adecuado hace falta consentimiento expreso (Ley 25.326 art. 12, Decreto 1558/01).
 
-**Acciones (ordenadas por costo/impacto):**
-1. Privacy Policy + ToS en producto (`/legal/*`):
-   - Privacy: qué datos, dónde (región), con quién (DeepSeek China, OpenAI USA, Google Fonts CDN).
-   - ToS: no afiliación GW, "as-is", no comercial sin licencia.
-   - **Mostrarlos ANTES del primer uso**, no solo footer.
-2. **Checkbox de consent explícito en signup:** "Acepto Privacy y ToS. Entiendo que mis preguntas se envían a DeepSeek (China) y OpenAI (USA). Required."
-3. Endpoints derechos ARCO:
-   - `DELETE /api/account` — cascade.
-   - `GET /api/me/export` — JSON de listas+batallas+historial.
-4. Logging + retention: definir cuánto se guardan logs.
-5. Si crece: cambiar a provider con DPA (Anthropic SCC disponible) o self-hosted Ollama. O sanitizar preguntas.
+- **Usuarios registrados:** 🟡 aceptan el envío de *preguntas*. El texto no menciona las crónicas.
+- **Visitantes sin cuenta:** 🔴 pueden usar el oráculo sin haber aceptado nada.
 
 ---
 
-## 6. Manejo de secretos
+## 5. 🟡 Qué se envía a DeepSeek
 
-✅ `.gitignore` (root + apps/server) incluye `.env`, `.env.local`. ✅ `git ls-files` confirma NO hay `.env`, NO hay backups, NO hay data scrapeado commiteado. ✅ `.env.example` solo placeholders.
+| Función | Qué viaja | ¿Datos personales? |
+|---|---|---|
+| Traducción del corpus | Texto de reglas e ítems | No (pero ver §3) |
+| Oráculo | La pregunta, tal cual, y fragmentos de reglas | Sólo si el usuario los escribe |
+| Crónicas | Nombre de la partida, unidades, hitos y preferencia de estilo | Posible: son campos de texto libre |
 
-**Hallazgo:** `apps/server/nppBackup/.env.YYYY-MM-DD_*.bak` existen en disco (NO en git). Backups automáticos de Notepad++. Podrían commitearse en el futuro si no estás pendiente.
+El servidor no agrega email, nombre ni ID del usuario a los pedidos. Las fotos tampoco se envían.
 
-**Recomendación:** agregar `**/*.bak` y `**/*~` al `.gitignore` para proteger backups de cualquier editor. Hoy con .env está bien para proyecto personal.
+**Términos de DeepSeek (relevados en julio, reconfirmar):** datos en China, entrenamiento con datos de la API permitido por defecto, retención sin plazo definido, sin SOC 2.
 
----
-
-## 7. 🟡 LLM (DeepSeek) — análisis específico
-
-**ToS verificados (2026-07-09):**
-- **Datos en China.** Procesados y almacenados en servers chinos.
-- 🔴 **"Train on API data: Allowed by default"** — DeepSeek PUEDE usar prompts para entrenar futuras versiones. Sin opt-out claro en API.
-- **Data retention: Unspecified duration** — sin retention period definido.
-- **SOC 2: No. GDPR Compliance: Unclear.**
-- ✅ Modelos (V3/R1) bajo MIT License — OK para uso comercial.
-
-**Compliance vs riesgo:**
-
-| Acción | Riesgo |
-|---|---|
-| Preguntas de reglas genéricas ("¿bosque da cover contra carga?") | 🟡 Bajo |
-| Preguntas con contexto personal/partida | 🔴 Medio (va a China, puede usarse para training) |
-| Emails/nombres de usuario en prompts | 🔴 Alto |
-
-**Recomendaciones:**
-1. **Sanitizar inputs al LLM:** wrapper antes de `openai.chat.completions.create()` que substituya emails/nombres/ids por `[REDACTED]`. Defense-in-depth.
-2. Documentar en Privacy Policy que preguntas se envían a DeepSeek. Consentimiento explícito en signup.
-3. Si crece: cambiar a provider con DPA (Anthropic SCC disponible). Costo ~10x más pero compliance real.
-4. No usar DeepSeek para PII o secretos.
+**Recomendaciones:** avisar junto al campo del oráculo y al generar una crónica que el texto se envía a DeepSeek; filtrar emails y teléfonos antes de enviar; si el proyecto crece, evaluar un proveedor con acuerdo de tratamiento de datos.
 
 ---
 
-## 8. 🔴 Privacidad en UI — gaps concretos
+## 6. 🔴 `/api/ask` abierto
 
-Búsqueda exhaustiva en `apps/web/src` confirma:
-- ❌ Sin footer con atribuciones/legal.
-- ❌ Sin ruta `/legal`, `/privacy`, `/tos`, `/about`.
-- ❌ Sin link a privacy/ToS en ningún lado del UI.
-- ❌ Sin banner de cookies/consent.
-- ❌ Sin disclaimer "Not affiliated with Games Workshop" visible.
+`apps/server/src/routes/ask.ts` no usa `requireAuth` y el server no tiene ningún límite de uso, aunque ADR-005 promete 10 preguntas por minuto y 100 por día. Consecuencias:
 
-Combinable con GDPR art. 13 (derecho a ser informado ANTES de recolectar) y Trademark defense GW.
+- **Costo:** un script puede agotar el saldo de DeepSeek.
+- **Privacidad:** se transfieren datos sin consentimiento (§4).
+- **GW:** sirve contenido derivado de las reglas a cualquiera.
 
-**Acción:** crear ruta `/legal` con sub-rutas (`/legal/privacy`, `/legal/terms`, `/legal/attributions`). Links desde About (futuro) o footer minimal en `AppShell.tsx`.
+**Acción:** exigir sesión y limitar por usuario. Si se lo deja abierto, limitar por IP y mostrar el aviso antes de preguntar.
 
 ---
 
-## 9. 🟡 Rate limiting prometido vs implementado
+## 7. 🟡 Marca y arte
 
-ADR-005 declara: "Rate limiting por usuario: 10 preguntas/minuto (better-auth nativo), 100 preguntas/día (custom)."
-
-Búsqueda exhaustiva en `apps/server/src`:
-- ❌ Sin rate-limit en `/api/ask`.
-- ❌ Único rate-limit está en `scripts/mirror-tow.ts` (scraper).
-- ⚠️ Además, `/api/ask` **NO requiere auth** (`askRouter.post('/')` no llama middleware `req.authUser`). Peligroso:
-  - Cualquiera puede preguntar sin cuenta.
-  - Rate limiting por usuario no puede aplicarse (no hay usuario).
-  - Coste impredecible si alguien scrapea.
-
-**Acción:**
-1. Si `/api/ask` se mantiene público → rate-limit por IP (`express-rate-limit`, ~5 req/min por IP).
-2. Si va a ser por usuario → conectar al middleware `auth.ts`.
-3. Implementar el rate-limit de la ADR o actualizar ADR para reflejar realidad.
+- "Dobleuno" y el sigilo son propios. Nombrar el juego es uso descriptivo razonable mientras se aclare la no afiliación.
+- La descripción de `index.html` es "El compañero de mesa para Warhammer: The Old World". El artículo "El" puede sonar a producto oficial; "Compañero de mesa no oficial para…" lo evita.
+- El arte de `apps/web/public/brand/` se generó con IA, y al menos un prompt versionado (`.img-batch2.json`) pide explícitamente estética de "Warhammer The Old World". Revisar que ninguna pieza se parezca a arte, heráldica o personajes de GW, y confirmar los términos del generador.
 
 ---
 
-## 10. Google Fonts CDN (preconnect en index.html)
+## 8. 🟢 Secretos
 
-`apps/web/index.html` líneas 14-19 cargan DM Serif Display, Outfit, JetBrains Mono desde `fonts.googleapis.com`.
-
-**Problema GDPR:** cada carga de página → request a Google → Google recibe IP + User-Agent + Referer. Tribunal alemán (LG München I 20.01.2022, 3 O 17493/20) confirmó que cargar Google Fonts sin consent es **violación de GDPR** → multa.
-
-**Recomendación:** 🟢 self-host fonts con `fontsource` (npm `@fontsource/dm-serif-display`, etc., todos MIT/SIL OFL). Vite los incluye automáticamente. Costo: 30 min. Beneficio: GDPR-compliant, mejor performance, mejor offline/PWA.
+`.env`, `nppBackup/` y el corpus están fuera de git. `apps/server/nppBackup/` sigue en disco: puede contener copias de `.env`, así que conviene borrarla. No entra en el alcance de esta revisión una auditoría de seguridad.
 
 ---
 
-## Resumen ejecutivo — qué hacer esta semana
+## 9. Qué hacer, en orden
 
-| # | Acción | Tiempo | Prioridad |
-|---|---|---|---|
-| 1 | Crear `LICENSE.md` con CC BY 4.0 + `NOTICE.md` con atribuciones | 15 min | 🔴 |
-| 2 | Renombrar repo de GitHub de `old-world-builder` a `Dobleuno` | 2 min | 🔴 |
-| 3 | Disclaimer "Not affiliated with Games Workshop" en UI + index.html meta | 30 min | 🔴 |
-| 4 | Privacy Policy + ToS mínimos (`/legal/*`) + consent en signup | 2-3 hs | 🔴 |
-| 5 | Endpoints GDPR: `DELETE /api/account`, `GET /api/me/export` | 1-2 hs | 🔴 |
-| 6 | Self-host fonts (eliminar preconnect a Google Fonts) | 30 min | 🔴 |
-| 7 | Rate-limit en `/api/ask` + decisión público-auth | 1-2 hs | 🟡 |
-| 8 | Sanitización inputs a DeepSeek antes de enviar | 1-2 hs | 🟡 |
-| 9 | Limpiar backups Notepad++ (`nppBackup/`) del disco | 5 min | 🟢 |
-| 10 | Agregar `**/*.bak` y `**/*~` al `.gitignore` | 1 min | 🟢 |
-| 11 | Endpoint `/legal/notices` con licencias deps Apache-2.0 / BSD | 1 h | 🟢 |
-| 12 | Documentar "datos en China" en ADR-005 | 10 min | 🟢 |
-
-**Total: ~1 día de trabajo.**
+| # | Acción | Esfuerzo | Prioridad | ¿Antes de publicar? |
+|---|---|---|---|---|
+| 1 | Consultar a un abogado de IP sobre el texto completo y la traducción (§3) | Externo | 🔴 | Sí |
+| 2 | ✅ Corregir "parafrasea" en `/legal/terms` (es y en) y `LICENSE.md` | Hecho | — | — |
+| 3 | Login obligatorio para el Codex y su API de lectura | Bajo | 🔴 | Sí |
+| 4 | Sesión y límite de uso en `/api/ask` | Bajo | 🔴 | Sí |
+| 5 | Borrar las fotos del disco al eliminar la cuenta, y no loguear el email | Bajo | 🔴 | Sí |
+| 6 | Completar la exportación y sumar ambos botones en la UI | Medio | 🔴 | Sí |
+| 7 | Actualizar política y consentimiento: fotos, crónicas, reservas, Google, plazos, contacto privado | Bajo | 🔴 | Sí |
+| 8 | Servir las fuentes desde la app | Bajo | 🟡 | Sí |
+| 9 | Limpiar metadatos de las fotos en el server | Bajo | 🟡 | Recomendado |
+| 10 | Interruptor para apagar Codex y oráculo | Bajo | 🟡 | Recomendado |
+| 11 | Confirmación sobre personas retratadas al publicar una crónica | Bajo | 🟡 | Recomendado |
+| 12 | Resolver licencia: código vs. contenido, y "no comercial" | Decisión del autor | 🟡 | Recomendado |
+| 13 | Avisar a quienes mantienen tow.whfb.app | Bajo | 🟡 | Recomendado |
+| 14 | `NOTICE.md`, licencias de terceros e inventario actualizado | Bajo | 🟢 | No |
+| 15 | Que el mirror se detenga si `robots.txt` no responde | Bajo | 🟢 | No |
 
 ---
 
 ## Fuera de scope
 
-❌ Términos de servicio del producto final (lo escribe el dueño con abogado).
-❌ Redacción de contratos comerciales / NDAs.
-❌ Auditoría de seguridad técnica (CVE, XSS, CSRF, injection) — eso es security-reviewer.
-❌ Análisis de conformidad del prompt LLM con ToS DeepSeek — safety + prompt-engineering.
-❌ Litigio potencial o respuesta a cease & desist de GW.
+❌ Redacción definitiva de los términos (la hace el dueño con un abogado).
+❌ Contratos comerciales y NDAs.
+❌ Auditoría de seguridad técnica (CVE, XSS, CSRF, injection).
+❌ Respuesta a un reclamo de GW.
 
-Para esos, derivar a abogado real con experiencia en:
-- IP de entretenimiento / juegos de mesa (temas GW)
-- Protección de datos en LATAM (Ley 25.326 AR + LGPD BR)
+Para esos, derivar a un abogado con experiencia en IP de entretenimiento y juegos de mesa, y en protección de datos en LATAM (Ley 25.326 AR, LGPD BR).
 
 ---
 
-*Disclaimer reiterado: análisis informativo, no consejo legal formal. Si se envía carta de GW, notificación de ANPD/AAIP, o se está considerando monetizar → contratar abogado antes de tomar decisiones materiales.*
+## Historial
+
+| Fecha | Cambio |
+|---|---|
+| 2026-07-09 | Análisis inicial, sobre v0.8 |
+| 2026-12-16 | Revisión contra el código post-v2.0.0: texto completo y traducción de las reglas, crónicas y fotos, estado de las 12 acciones de julio, corrección de `hiQ v. LinkedIn` |
+| 2026-12-16 | Decisión del autor: uso privado, sin publicar |
+
+---
+
+*Disclaimer reiterado: análisis informativo, no consejo legal formal. Ante una carta de GW, una notificación de la AAIP o la ANPD, o si se considera monetizar, contratar un abogado antes de tomar decisiones materiales.*

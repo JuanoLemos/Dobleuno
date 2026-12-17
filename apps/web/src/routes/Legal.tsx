@@ -56,6 +56,8 @@ export function Legal() {
 
   const sections = normalized === 'privacy' ? PRIVACY_SECTIONS : TERMS_SECTIONS;
   const titleId = normalized === 'privacy' ? 'legal.privacy.title' : 'legal.terms.title';
+  const lastUpdatedId =
+    normalized === 'privacy' ? 'legal.lastUpdated' : 'legal.terms.lastUpdated';
 
   return (
     <article className="mx-auto max-w-2xl py-4 text-parchment-100">
@@ -70,7 +72,7 @@ export function Legal() {
         <FormattedMessage id={titleId} />
       </h1>
       <p className="mb-6 text-xs italic text-parchment-400">
-        <FormattedMessage id="legal.lastUpdated" />
+        <FormattedMessage id={lastUpdatedId} />
       </p>
 
       <div className="space-y-5 text-sm leading-relaxed">

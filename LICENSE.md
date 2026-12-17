@@ -24,8 +24,8 @@ Bajo los siguientes términos:
 
 ### Contenido de reglas (terceros)
 
-- **Reglas de Warhammer: The Old World** (reglamento, erratas, FAQs, datos de unidades): propiedad de Games Workshop. Dobleuno parafrasea y codifica estas mecánicas en datos estructurados, **no reproduce texto literal extenso**.
-- **Mirror de [tow.whfb.app](https://tow.whfb.app/)** — sitio comunitario que mantiene un mirror de las publicaciones oficiales de Games Workshop para TOW. Dobleuno usa este mirror como fuente primaria (ver `doc/Sources.md`). El contenido scrapeado se usa en runtime y cache local de Dobleuno, **no se redistribuye** en este repositorio ni se commitea al código fuente.
+- **Reglas de Warhammer: The Old World** (reglamento, erratas, FAQs, datos de unidades): propiedad de Games Workshop. **No están cubiertas por la licencia CC BY 4.0 de este proyecto**, que no otorga ningún derecho sobre ellas. La app, al correr con el corpus cargado, muestra el texto completo de las reglas y una traducción automática al español.
+- **Mirror de [tow.whfb.app](https://tow.whfb.app/)** — sitio comunitario que mantiene un mirror de las publicaciones oficiales de Games Workshop para TOW. Dobleuno usa este mirror como fuente primaria (ver `doc/Sources.md`). El contenido descargado **no se incluye en este repositorio**: se guarda en la base de datos de cada instalación y en la caché del dispositivo.
 
 ### Stack open source
 
