@@ -60,7 +60,7 @@ para abrirla a un club están en [`doc/legal/`](doc/legal/ANALISIS-LICENCIAS-COM
 
 ## Próximas olas
 
-Pedidas el 2026-12-17, después de usar la app en el celular (olas 13 a 18 hechas; 19 a 22
+Pedidas el 2026-12-17, después de usar la app en el celular (olas 13 a 19 hechas; 20 a 22
 pendientes). El orden es una propuesta: primero lo
 que hoy da un dato equivocado, después lo que otras olas necesitan.
 
@@ -129,14 +129,13 @@ pudieron comparar solas se revisaron por muestreo, y la única que faltaba es la
 de 90° de "Barded Pegasus", que se lee en su errata. De paso se encontró que faltaban los **139
 hechizos** y se sumaron. 10 aclaraciones no tienen ficha propia y se leen sólo en la página general.
 
-### Ola 19 — Oráculo con memoria ⏳
+### Ola 19 — Oráculo con memoria ✅
 
-- [ ] Guardar las consultas con sus respuestas, para volver a leerlas.
-- [ ] Seguir una consulta: agregar algo a la pregunta original y que el oráculo lo tenga en cuenta.
-- [ ] Botón para reiniciar y empezar una consulta nueva.
-- [ ] **Citas completas.** Que toda cita de la respuesta esté en la lista, y que al tocarla se abra la
-  regla entera en una ventana. Hoy se muestran los primeros 200 caracteres. La numeración y las citas
-  sin corchetes ya se corrigieron en la ola 17.
+- [x] Guardar las consultas con sus respuestas, para volver a leerlas.
+- [x] Seguir una consulta: agregar algo a la pregunta original y que el oráculo lo tenga en cuenta.
+- [x] Botón para reiniciar y empezar una consulta nueva.
+- [x] **Citas completas.** Que toda cita de la respuesta esté en la lista, y que al tocarla se abra la
+  regla entera en una ventana. Las consultas quedan en el dispositivo: hasta 40.
 
 ### Ola 20 — Reglas más fáciles de leer ⏳
 

@@ -4,6 +4,7 @@
  */
 import { useState } from 'react';
 import { Loader2, X } from 'lucide-react';
+import { LARGO_DE_PREGUNTA, type TurnoPrevio } from '@dobleuno/shared';
 import { Card } from '../ui/Card.js';
 import { Button } from '../ui/Button.js';
 import { askApi, type AskResponse } from '../../lib/ask-api.js';
@@ -16,6 +17,8 @@ import { BolaDeCristal } from '../BolaDeCristal.js';
 interface AskBoxProps {
   faction?: string;
   placeholder?: string;
+  /** Lo ya preguntado, si se está siguiendo una consulta. */
+  previas?: TurnoPrevio[];
   onResult?: (result: AskResponse, question: string) => void;
 }
 
@@ -32,7 +35,7 @@ function pedidos(cuantas: number): string[] {
       ];
 }
 
-export function AskBox({ faction, placeholder, onResult }: AskBoxProps) {
+export function AskBox({ faction, placeholder, previas = [], onResult }: AskBoxProps) {
   const { consulta, alternarConsulta } = useReglasGuardadas();
   const [question, setQuestion] = useState('');
   const [loading, setLoading] = useState(false);
@@ -49,7 +52,9 @@ export function AskBox({ faction, placeholder, onResult }: AskBoxProps) {
         question: q,
         faction,
         ...(consulta.length > 0 ? { rules: consulta.map((r) => r.slug) } : {}),
+        ...(previas.length > 0 ? { history: previas } : {}),
       });
+      setQuestion('');
       onResult?.(res, q);
     } catch (err) {
       setError(mensajeDeError(err));
@@ -88,8 +93,11 @@ export function AskBox({ faction, placeholder, onResult }: AskBoxProps) {
         <textarea
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
+          maxLength={LARGO_DE_PREGUNTA}
           placeholder={
-            consulta.length > 0
+            previas.length > 0
+              ? tx('Agregá un dato o repreguntá…', 'Add a detail or ask a follow-up…')
+              : consulta.length > 0
               ? tx('¿Qué querés saber?', 'What do you want to know?')
               : (placeholder ?? tx('Preguntá algo sobre las reglas…', 'Ask something about the rules…'))
           }

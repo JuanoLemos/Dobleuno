@@ -64,12 +64,11 @@ describe('RAG — extractCitations', () => {
     expect(extractCitations('', chunks)).toEqual([]);
   });
 
-  it('trunca el text de cada cita a 200 chars + ellipsis', () => {
+  it('manda entero el texto de cada cita', () => {
     const longText = 'x'.repeat(500);
     const longChunks: KBChunk[] = [makeChunk('c1', 'long', 'Long', longText)];
     const citations = extractCitations('[cita:1]', longChunks);
-    expect(citations[0]?.text.length).toBe(201); // 200 + ellipsis
-    expect(citations[0]?.text.endsWith('…')).toBe(true);
+    expect(citations[0]?.text).toBe(longText);
   });
 
   it('incluye el source correcto en cada citation', () => {

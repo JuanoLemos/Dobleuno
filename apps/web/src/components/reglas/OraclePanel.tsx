@@ -1,65 +1,119 @@
 /**
- * Cliente: OraclePanel — muestra pregunta + respuesta + citas.
- * Es el componente "inteligente" que une AskBox + resultado + CitationList.
- * Ola 5.
+ * OraclePanel — la consulta abierta, la caja para preguntar y las anteriores.
+ *
+ * Una consulta puede tener varias preguntas: cada una se contesta teniendo en
+ * cuenta las de arriba, hasta que se empieza una nueva.
  */
 import { useState } from 'react';
+import { ChevronDown, RotateCcw, Trash2 } from 'lucide-react';
+
 import { AskBox } from './AskBox.js';
 import { CitationList } from './CitationList.js';
+import { CitaEnVentana } from './CitaEnVentana.js';
 import { TextoDeRespuesta } from './TextoDeRespuesta.js';
 import { Card } from '../ui/Card.js';
-import type { AskResponse } from '../../lib/ask-api.js';
-import { tx } from '../../lib/idioma.js';
+import { previasDe, useConsultas, type Consulta, type Turno } from '../../lib/consultas.js';
+import { localeActual, tx } from '../../lib/idioma.js';
+import { useReglasGuardadas } from '../../lib/reglas-guardadas.js';
 
-interface OraclePanelProps {
-  faction?: string;
-}
-
-export function OraclePanel({ faction }: OraclePanelProps) {
-  const [result, setResult] = useState<AskResponse | null>(null);
-  const [lastQuestion, setLastQuestion] = useState<string>('');
+export function OraclePanel({ faction }: { faction?: string }) {
+  const { consultas, abierta, agregar, abrir } = useConsultas();
+  const vaciarReglas = useReglasGuardadas((s) => s.vaciarConsulta);
+  const consulta = consultas.find((c) => c.id === abierta);
 
   return (
     <div className="space-y-3">
+      {consulta?.turnos.map((t, i) => (
+        <TurnoDeConsulta key={i} turno={t} />
+      ))}
+
       <AskBox
         faction={faction}
+        previas={previasDe(consulta)}
         placeholder={tx('Ej: ¿cuándo se aplica Golpe Letal?', 'E.g. when does Killing Blow apply?')}
-        onResult={(res, q) => {
-          setResult(res);
-          setLastQuestion(q);
-        }}
+        onResult={(res, q) => agregar(consulta?.id ?? null, q, res)}
       />
 
-      {result && (
-        <Card>
-          {lastQuestion && (
-            <p className="mb-2 text-xs uppercase tracking-wide text-parchment-300">
-              {tx('Pregunta:', 'Question:')} <span className="text-parchment-50">{lastQuestion}</span>
-            </p>
-          )}
-          <p className="whitespace-pre-wrap text-sm text-parchment-50">
-            <TextoDeRespuesta texto={result.answer} citas={result.citations} />
-          </p>
-          <p className="mt-2 text-[10px] uppercase tracking-wide text-parchment-300/60">
-            {result.chunksUsed}{' '}
-            {result.chunksUsed === 1
-              ? tx('ficha consultada', 'entry consulted')
-              : tx('fichas consultadas', 'entries consulted')}
-          </p>
-          {/*
-            Si el LLM no pudo elegir las reglas, la búsqueda es por palabras: sólo
-            encuentra lo que la pregunta nombra. Conviene que el usuario lo sepa,
-            en vez de concluir que la regla no está en el Codex.
-          */}
-          {result.provider === 'deterministic' && !['seleccion', 'elegidas'].includes(result.fallback) && (
-            <p className="mt-2 rounded-lg border border-bronze-500/30 bg-bronze-500/5 p-2 text-[11px] text-bronze-200">
-              {tx('Esta vez el oráculo buscó sólo por palabras, así que puede no encontrar la regla aunque esté en el Codex. Probá nombrándola, o buscala a mano en Reglas.', 'This time the oracle only searched by words, so it may miss the rule even if it is in the Codex. Try naming it, or look it up in Rules.')}
-            </p>
-          )}
-        </Card>
+      {consulta && (
+        <button
+          type="button"
+          className="codex-boton"
+          onClick={() => {
+            abrir(null);
+            vaciarReglas();
+          }}
+        >
+          <RotateCcw size={18} aria-hidden />
+          {tx('Empezar otra consulta', 'Start a new question')}
+        </button>
       )}
 
-      {result && result.citations.length > 0 && <CitationList citations={result.citations} />}
+      <Anteriores consultas={consultas.filter((c) => c.id !== consulta?.id)} />
     </div>
+  );
+}
+
+function TurnoDeConsulta({ turno }: { turno: Turno }) {
+  const [vista, setVista] = useState<number | null>(null);
+  const cita = vista === null ? undefined : turno.citations[vista];
+  return (
+    <section className="space-y-2 pb-4">
+      <h2 className="font-serif text-lg leading-snug text-parchment-50">{turno.question}</h2>
+      <Card>
+        <div className="whitespace-pre-wrap leading-relaxed text-parchment-50">
+          <TextoDeRespuesta texto={turno.answer} citas={turno.citations} onCita={setVista} />
+        </div>
+        {turno.soloPalabras && (
+          <p className="mt-3 text-sm text-bronze-200">
+            {tx('Esta vez el oráculo buscó sólo por palabras, así que puede no encontrar la regla aunque esté en el Codex. Probá nombrándola, o buscala a mano en Reglas.', 'This time the oracle only searched by words, so it may miss the rule even if it is in the Codex. Try naming it, or look it up in Rules.')}
+          </p>
+        )}
+      </Card>
+      <CitationList citations={turno.citations} onCita={setVista} />
+      {cita && <CitaEnVentana cita={cita} onClose={() => setVista(null)} />}
+    </section>
+  );
+}
+
+function Anteriores({ consultas }: { consultas: Consulta[] }) {
+  const { abrir, borrar } = useConsultas();
+  if (consultas.length === 0) return null;
+  return (
+    <details className="codex-anteriores">
+      <summary>
+        <ChevronDown size={18} aria-hidden />
+        {tx('Consultas anteriores', 'Previous questions')} ({consultas.length})
+      </summary>
+      <ul>
+        {consultas.map((c) => (
+          <li key={c.id}>
+            <button
+              type="button"
+              onClick={() => {
+                abrir(c.id);
+                window.scrollTo(0, 0);
+              }}
+            >
+              <span>{c.turnos[0]?.question}</span>
+              <small>
+                {new Date(c.fecha).toLocaleDateString(localeActual(), { day: 'numeric', month: 'short' })}
+                {c.turnos.length > 1 &&
+                  `, ${c.turnos.length} ${tx('preguntas', 'questions')}`}
+              </small>
+            </button>
+            <button
+              type="button"
+              className="codex-icono"
+              aria-label={tx(`Borrar: ${c.turnos[0]?.question}`, `Delete: ${c.turnos[0]?.question}`)}
+              onClick={() => {
+                if (window.confirm(tx('¿Borrar esta consulta?', 'Delete this question?'))) borrar(c.id);
+              }}
+            >
+              <Trash2 size={18} />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }

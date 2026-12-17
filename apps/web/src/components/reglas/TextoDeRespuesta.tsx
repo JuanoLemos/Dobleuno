@@ -8,25 +8,46 @@
 import { Fragment, type ReactNode } from 'react';
 import type { Citation } from '@dobleuno/shared';
 
+import { tx } from '../../lib/idioma.js';
+
 const PARTES = /\*\*(.+?)\*\*|\*([^*\n]+)\*|[ \t]*\[(?:cita:)?(\d+)\]/g;
 
-function partir(texto: string, citas: Citation[]): ReactNode[] {
+type AlTocar = (indice: number) => void;
+
+function partir(texto: string, citas: Citation[], onCita: AlTocar): ReactNode[] {
   const salida: ReactNode[] = [];
   let desde = 0;
   for (const m of texto.matchAll(PARTES)) {
     salida.push(texto.slice(desde, m.index));
     desde = m.index + m[0].length;
-    if (m[1] !== undefined) salida.push(<strong>{partir(m[1], citas)}</strong>);
-    else if (m[2] !== undefined) salida.push(<em>{partir(m[2], citas)}</em>);
+    if (m[1] !== undefined) salida.push(<strong>{partir(m[1], citas, onCita)}</strong>);
+    else if (m[2] !== undefined) salida.push(<em>{partir(m[2], citas, onCita)}</em>);
     else {
       const i = citas.findIndex((c) => c.n === Number(m[3]));
-      if (i >= 0) salida.push(<sup className="text-bronze-200"> [{i + 1}]</sup>);
+      if (i >= 0) {
+        salida.push(
+          <button
+            type="button"
+            className="codex-cita"
+            aria-label={tx(`Ver la cita ${i + 1}: ${citas[i]?.title}`, `See citation ${i + 1}: ${citas[i]?.title}`)}
+            onClick={() => onCita(i)}
+          >
+            [{i + 1}]
+          </button>,
+        );
+      }
     }
   }
   salida.push(texto.slice(desde));
   return salida.map((parte, i) => <Fragment key={i}>{parte}</Fragment>);
 }
 
-export function TextoDeRespuesta({ texto, citas }: { texto: string; citas: Citation[] }) {
-  return <>{partir(texto, citas)}</>;
+interface TextoDeRespuestaProps {
+  texto: string;
+  citas: Citation[];
+  onCita: AlTocar;
+}
+
+export function TextoDeRespuesta({ texto, citas, onCita }: TextoDeRespuestaProps) {
+  return <>{partir(texto, citas, onCita)}</>;
 }

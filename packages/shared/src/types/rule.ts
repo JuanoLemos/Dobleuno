@@ -52,6 +52,20 @@ export interface Citation {
   n?: number;
   ref: string;
   title: string;
-  text: string; // preview (200 chars máx)
+  /** El texto entero de la ficha que leyó el modelo. */
+  text: string;
   source: 'unit' | 'rule' | 'item' | 'scenario' | 'faq';
+}
+
+/** Cuántas preguntas anteriores se le mandan al oráculo al seguir una consulta. */
+export const MAX_TURNOS_PREVIOS = 4;
+/** Lo más largo que puede ser una pregunta. */
+export const LARGO_DE_PREGUNTA = 500;
+
+/** Una pregunta ya contestada, para que la siguiente la tenga en cuenta. */
+export interface TurnoPrevio {
+  question: string;
+  answer: string;
+  /** Las fichas que citó esa respuesta. */
+  refs: string[];
 }

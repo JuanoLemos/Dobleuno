@@ -4,11 +4,17 @@
  *
  * POST /api/ask
  * Body: { question: string, faction?: 'empire-of-man'|…, limit?: number, lang?: 'es'|'en',
- *         rules?: string[] }   // slugs de las reglas que eligió el jugador
+ *         rules?: string[],    // slugs de las reglas que eligió el jugador
+ *         history?: TurnoPrevio[] }  // las preguntas anteriores de la misma consulta
  * Respuesta: { answer: string, citations: Citation[], chunksUsed, provider, fallback }
  */
 import { Router } from 'express';
-import { ejercitoDe, MAX_REGLAS_CONSULTA } from '@dobleuno/shared';
+import {
+  ejercitoDe,
+  LARGO_DE_PREGUNTA,
+  MAX_REGLAS_CONSULTA,
+  MAX_TURNOS_PREVIOS,
+} from '@dobleuno/shared';
 import { z } from 'zod';
 import { ask, type AskInput } from '../lib/rag.js';
 import { log } from '../lib/logger.js';
@@ -17,13 +23,23 @@ import { IdiomaSchema } from '../lib/texto.js';
 export const askRouter: Router = Router();
 
 const AskSchema = z.object({
-  question: z.string().min(3).max(500),
+  question: z.string().min(3).max(LARGO_DE_PREGUNTA),
   faction: z.string().regex(/^[a-z][a-z-]{1,59}$/).transform(ejercitoDe).optional(),
   limit: z.number().int().min(1).max(10).optional(),
   lang: IdiomaSchema,
   rules: z
     .array(z.string().regex(/^[a-z0-9][a-z0-9-]{0,119}$/))
     .max(MAX_REGLAS_CONSULTA)
+    .optional(),
+  history: z
+    .array(
+      z.object({
+        question: z.string().max(LARGO_DE_PREGUNTA),
+        answer: z.string().max(12_000),
+        refs: z.array(z.string().max(160)).max(30),
+      }),
+    )
+    .max(MAX_TURNOS_PREVIOS)
     .optional(),
 });
 

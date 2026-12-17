@@ -24,7 +24,7 @@ import { MAX_REGLAS, seleccionarReglas } from './selector-reglas.js';
 import { DOBLEUNO_SYSTEM_PROMPT } from '../prompts/system.js';
 import { log } from './logger.js';
 import type { Idioma } from './texto.js';
-import { LARGO_DE_REGLA_CORTA, type Citation } from '@dobleuno/shared';
+import { LARGO_DE_REGLA_CORTA, type Citation, type TurnoPrevio } from '@dobleuno/shared';
 
 export interface AskInput {
   question: string;
@@ -34,6 +34,8 @@ export interface AskInput {
   lang?: Idioma;
   /** Slugs de las reglas que eligió el jugador. Van primero en el contexto. */
   rules?: string[];
+  /** Lo que ya se preguntó y contestó en esta consulta, de lo más viejo a lo más nuevo. */
+  history?: TurnoPrevio[];
 }
 
 export interface AskOutput {
@@ -90,13 +92,17 @@ export async function ask(input: AskInput): Promise<AskOutput> {
   const lang = input.lang ?? 'es';
   const provider = getEmbeddingProvider();
 
+  const previas = input.history ?? [];
+  // "¿Y si además va montado?" no dice nada sola: se busca con lo ya preguntado.
+  const buscada = [...previas.map((t) => t.question), input.question].join('\n');
+
   // 1. Embed la pregunta
-  const questionVec = await provider.embed(input.question);
+  const questionVec = await provider.embed(buscada);
 
   // 2. Buscar chunks relevantes
   const recuperado = await retrieveChunks({
     questionVec,
-    pregunta: input.question,
+    pregunta: buscada,
     faction: input.faction,
     limit,
     expectedDims: provider.dims,
@@ -106,8 +112,14 @@ export async function ask(input: AskInput): Promise<AskOutput> {
     reglas: input.rules,
   });
   const { via } = recuperado;
-  const aclaraciones = await buscarAclaraciones(input.question, recuperado.chunks);
-  const chunks = [...recuperado.chunks, ...aclaraciones].map((c) => enIdioma(c, lang));
+  const [aclaraciones, citadas] = await Promise.all([
+    buscarAclaraciones(buscada, recuperado.chunks),
+    buscarCitadas(previas),
+  ]);
+  const unicos = new Map(
+    [...recuperado.chunks, ...citadas, ...aclaraciones].map((c) => [`${c.id}|${c.ref}`, c] as const),
+  );
+  const chunks = [...unicos.values()].map((c) => enIdioma(c, lang));
 
   if (chunks.length === 0) {
     // Sin contexto → respuesta honesta
@@ -121,10 +133,10 @@ export async function ask(input: AskInput): Promise<AskOutput> {
   }
 
   // 3. Construir prompt con contexto
-  const userPrompt = buildUserPrompt(input.question, chunks, lang, recuperado.elegidas);
+  const userPrompt = buildUserPrompt(input.question, chunks, lang, recuperado.elegidas, previas);
 
   // 4. Llamar al LLM
-  const llmResponse = conCorchetes(await callLLM({
+  const respuesta = conCorchetes(await callLLM({
     system: DOBLEUNO_SYSTEM_PROMPT,
     user: userPrompt,
     temperature: 0.3,
@@ -134,6 +146,7 @@ export async function ask(input: AskInput): Promise<AskOutput> {
     maxTokens: 8000,
     exigirCompleta: true,
   }));
+  const llmResponse = citarLasFuentes(respuesta, chunks);
 
   // 5. Extraer y validar citations
   const citations = extractCitations(llmResponse, chunks);
@@ -328,6 +341,21 @@ async function buscarElegidas(slugs: string[]): Promise<{ elegidas: KBChunk[]; d
   ]);
   return { elegidas, desarrollo };
 }
+
+/** Las fichas que citaron las respuestas anteriores: la repregunta suele ser sobre ellas. */
+async function buscarCitadas(previas: TurnoPrevio[]): Promise<KBChunk[]> {
+  const refs = [...new Set(previas.flatMap((t) => t.refs))].slice(-MAX_CITADAS);
+  if (refs.length === 0) return [];
+  try {
+    // Las unidades tienen dos fragmentos; las demás fichas, uno.
+    return await buscarPorId(refs.flatMap((r) => [`chunk-${r}`, `chunk-${r}-perfil`, `chunk-${r}-reglas`]));
+  } catch (err) {
+    log.error('no se pudieron traer las fichas citadas', { error: (err as Error).message });
+    return [];
+  }
+}
+
+const MAX_CITADAS = 8;
 
 /** Cuántas erratas y preguntas oficiales se suman al contexto, además del límite. */
 const MAX_ACLARACIONES = 5;
@@ -595,7 +623,13 @@ const IDIOMA_DE_LA_RESPUESTA: Record<Idioma, string> = {
     'and end with "*Source: …*" instead of "*Fuente: …*".',
 };
 
-function buildUserPrompt(question: string, chunks: KBChunk[], lang: Idioma, elegidas = 0): string {
+function buildUserPrompt(
+  question: string,
+  chunks: KBChunk[],
+  lang: Idioma,
+  elegidas = 0,
+  previas: TurnoPrevio[] = [],
+): string {
   const context = chunks
     .map(
       (c, i) =>
@@ -611,15 +645,23 @@ function buildUserPrompt(question: string, chunks: KBChunk[], lang: Idioma, eleg
           .join(', ')}. La respuesta tiene que tratar sobre ellas.\n`
       : '';
 
+  // Los números de cita de antes apuntan a otros fragmentos: van sin ellos.
+  const conversacion =
+    previas.length > 0
+      ? `\nEsta pregunta sigue una consulta. Lo anterior:\n\n${previas
+          .map((t) => `Pregunta: ${t.question}\nRespuesta: ${t.answer.replace(/\s*\[cita:\d+\]/g, '')}`)
+          .join('\n\n')}\n\nLa situación es la misma, con lo que agrega la pregunta nueva. Si eso cambia lo que habías contestado, decilo.\n`
+      : '';
+
   return `Contexto de la base de conocimiento de TOW:
 
 ${context}
 
 ---
-
+${conversacion}
 Pregunta del usuario: ${question}
 ${eligio}
-Citá con el formato [cita:N], donde N es el número del fragmento, en cualquier idioma. Si el contexto no alcanza, decilo.
+Citá con el formato [cita:N], donde N es el número del fragmento, en cualquier idioma. En la línea de la fuente también va el [cita:N] de cada ficha, y sólo podés nombrar fichas del contexto. Si el contexto no alcanza, decilo.
 Que ninguna regla del contexto hable de algo no prueba que esté prohibido ni permitido. Si los fragmentos no resuelven la duda, el veredicto es que el reglamento cargado no la aclara; después podés decir qué es lo más probable, avisando que es una deducción.
 Los fragmentos de fuente "faq" son erratas y respuestas oficiales, posteriores al reglamento: si uno resuelve la duda, manda sobre cualquier deducción; citalo y decí que es una aclaración oficial. Si no viene al caso, no lo menciones.
 Si lo que cuenta el jugador encaja en más de una regla del contexto y el resultado cambia, no elijas una: decí en una línea qué distingue cada caso y qué pasa en cada uno.
@@ -630,6 +672,34 @@ ${IDIOMA_DE_LA_RESPUESTA[lang]}`;
 /** El modelo a veces cita sin corchetes ("cita:4 — cita:6") o junta dos en uno. */
 function conCorchetes(texto: string): string {
   return texto.replace(/\[?\bcita:\s*(\d+)\]?/g, '[cita:$1]');
+}
+
+/**
+ * Le pone el número a lo que la línea de la fuente nombra sin citar.
+ *
+ * "*Fuente: Reglamento · Golpe Letal*" es una cita para quien la lee, pero sin
+ * [cita:N] no llegaba a la lista de abajo.
+ */
+export function citarLasFuentes(texto: string, chunks: KBChunk[]): string {
+  const porLargo = chunks
+    .map((c, i) => ({ n: i + 1, titulo: c.title.split(' — ')[0] ?? c.title }))
+    .filter((c) => c.titulo.length > 2 && !texto.includes(`[cita:${c.n}]`))
+    .sort((a, b) => b.titulo.length - a.titulo.length);
+  return texto.replace(/^\W*(?:Fuente|Source)s?:.*$/gim, (linea) => {
+    // Cada tramo entre separadores nombra una ficha: si ya tiene número, no se toca.
+    const usadas = new Set<string>();
+    return linea
+      .split(/( · | \/ |; |, | — )/)
+      .map((tramo) => {
+        if (tramo.includes('[cita:')) return tramo;
+        const limpio = tramo.replace(/^\W*(?:Fuente|Source)s?:\s*/i, '').replace(/[*.\s]+$/, '');
+        const ficha = porLargo.find((c) => c.titulo.toLowerCase() === limpio.trim().toLowerCase());
+        if (!ficha || usadas.has(ficha.titulo)) return tramo;
+        usadas.add(ficha.titulo);
+        return tramo.replace(limpio, `${limpio} [cita:${ficha.n}]`);
+      })
+      .join('');
+  });
 }
 
 /**
@@ -653,7 +723,7 @@ export function extractCitations(text: string, chunks: KBChunk[]): Citation[] {
       n,
       ref: chunk.ref,
       title: chunk.title,
-      text: chunk.text.slice(0, 200) + (chunk.text.length > 200 ? '…' : ''),
+      text: chunk.text,
       source: chunk.source,
     });
   }

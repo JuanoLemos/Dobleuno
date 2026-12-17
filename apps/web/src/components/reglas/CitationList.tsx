@@ -1,17 +1,10 @@
-/**
- * Cliente: CitationList — muestra las citas de la respuesta del oracle.
- * Ola 5.
- */
-import { ScrollText, BookOpen, Sword, Package, HelpCircle, Map } from 'lucide-react';
+/** Las fichas que citó el oráculo. Al tocar una se abre entera. */
+import { BookOpen, HelpCircle, Map, Package, Sword } from 'lucide-react';
 import type { Citation } from '@dobleuno/shared';
-import { Card } from '../ui/Card.js';
+
 import { tx } from '../../lib/idioma.js';
 
-interface CitationListProps {
-  citations: Citation[];
-}
-
-const SOURCE_ICONS = {
+const ICONOS = {
   unit: Sword,
   rule: BookOpen,
   item: Package,
@@ -25,42 +18,34 @@ function etiquetaDeFuente(source: Citation['source']): string {
     rule: tx('Regla', 'Rule'),
     item: tx('Objeto', 'Item'),
     scenario: tx('Escenario', 'Scenario'),
-    faq: tx('Pregunta frecuente', 'FAQ'),
+    faq: tx('Aclaración oficial', 'Official clarification'),
   }[source];
 }
 
-export function CitationList({ citations }: CitationListProps) {
-  if (citations.length === 0) {
-    return null;
-  }
+interface CitationListProps {
+  citations: Citation[];
+  onCita: (indice: number) => void;
+}
 
+export function CitationList({ citations, onCita }: CitationListProps) {
+  if (citations.length === 0) return null;
   return (
-    <div className="space-y-2">
-      <h3 className="flex items-center gap-1.5 text-xs uppercase tracking-widest text-parchment-300">
-        <ScrollText size={12} /> {tx('Citas', 'Citations')} ({citations.length})
-      </h3>
-      <ul className="space-y-2">
-        {citations.map((c, i) => {
-          const Icon = SOURCE_ICONS[c.source];
-          const label = etiquetaDeFuente(c.source);
-          return (
-            <li key={`${c.ref}-${i}`}>
-              <Card>
-                <div className="flex items-start gap-2">
-                  <Icon size={14} className="mt-0.5 flex-shrink-0 text-bronze-400" />
-                  <div className="flex-1">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-bronze-400">
-                      [{i + 1}] {label} · {c.ref}
-                    </p>
-                    <p className="mt-0.5 text-sm font-serif text-parchment-50">{c.title}</p>
-                    <p className="mt-1 text-xs text-parchment-300">{c.text}</p>
-                  </div>
-                </div>
-              </Card>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
+    <ul className="codex-citas" aria-label={tx('Citas', 'Citations')}>
+      {citations.map((c, i) => {
+        const Icono = ICONOS[c.source];
+        return (
+          <li key={`${c.ref}-${i}`}>
+            <button type="button" onClick={() => onCita(i)}>
+              <span className="codex-accent">[{i + 1}]</span>
+              <span className="min-w-0 flex-1">
+                {c.title}
+                <small>{etiquetaDeFuente(c.source)}</small>
+              </span>
+              <Icono size={18} className="codex-muted shrink-0" aria-hidden />
+            </button>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

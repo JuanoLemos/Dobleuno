@@ -250,14 +250,43 @@ describe('Oráculo — validación de citas', () => {
     expect(res.citations).toHaveLength(1);
   });
 
-  it('trunca el texto de la cita a 200 caracteres', async () => {
+  it('manda el texto entero de la cita', async () => {
     dbExecute.mockResolvedValue(queryResult([chunkRow({ text: 'x'.repeat(500) })]));
     llmAnswers('Largo [cita:1].');
 
-    const res = await ask({ question: '¿Se trunca el texto de la cita?' });
+    const res = await ask({ question: '¿Se corta el texto de la cita?' });
 
-    expect(res.citations[0]?.text).toHaveLength(201);
-    expect(res.citations[0]?.text.endsWith('…')).toBe(true);
+    expect(res.citations[0]?.text).toHaveLength(500);
+  });
+
+  it('numera lo que la línea de la fuente nombra sin citar', async () => {
+    dbExecute.mockResolvedValue(
+      queryResult([
+        chunkRow({ id: 'a', ref: 'rule-a', title: 'Golpe Letal' }),
+        chunkRow({ id: 'b', ref: 'rule-b', title: 'Infantería' }),
+      ]),
+    );
+    llmAnswers('No, Golpe Letal no sirve.\n\n*Fuente: Reglamento TOW · Golpe Letal · Infantería [cita:2]*');
+
+    const res = await ask({ question: '¿Y contra un monstruo?' });
+
+    expect(res.answer).toContain('No, Golpe Letal no sirve.');
+    expect(res.answer).toContain('Golpe Letal [cita:1] · Infantería [cita:2]*');
+    expect(res.citations.map((c) => c.ref)).toEqual(['rule-a', 'rule-b']);
+  });
+
+  it('al seguir una consulta, busca y responde con lo anterior', async () => {
+    await ask({
+      question: '¿Y si va montado?',
+      history: [{ question: '¿Mi general huye?', answer: 'No huye [cita:3].', refs: ['rule-fear'] }],
+    });
+
+    const prompt = (createCompletion.mock.calls[0]?.[0] as { messages: Array<{ content: string }> })
+      .messages[1]?.content;
+    expect(prompt).toContain('Pregunta: ¿Mi general huye?\nRespuesta: No huye.');
+    const consultas = dbExecute.mock.calls.map((c) => JSON.stringify((c[0] as { queryChunks: unknown }).queryChunks));
+    expect(consultas[0]).toContain('¿Mi general huye?');
+    expect(consultas.some((c) => c.includes('chunk-rule-fear'))).toBe(true);
   });
 });
 

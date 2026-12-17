@@ -8,6 +8,10 @@ Cada versión lista los cambios técnicos. Donde existe, se anida abajo la **bit
 ## [Unreleased]
 
 ### Added
+- **El oráculo recuerda las consultas** (las últimas 40, en el dispositivo). Una repregunta tiene en cuenta
+  lo anterior y las fichas ya citadas. `POST /api/ask` acepta `history`.
+- **Citas completas**: se abren enteras en una ventana, y lo que la línea de la fuente nombra sin número
+  también entra en la lista.
 - **Erratas y preguntas oficiales** (577, en los dos idiomas): en la ficha de cada regla, objeto o unidad,
   en `/aclaraciones` con buscador, y en el oráculo, que las cita y les da prioridad. Se bajan con
   `npm run mirror:faq`. `GET /api/rulings`. Migración `0010`.

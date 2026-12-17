@@ -4,7 +4,7 @@
  */
 import { api } from './api.js';
 import { lang } from './idioma.js';
-import type { Citation } from '@dobleuno/shared';
+import type { Citation, TurnoPrevio } from '@dobleuno/shared';
 
 export interface AskResponse {
   answer: string;
@@ -21,6 +21,8 @@ export const askApi = {
     limit?: number;
     /** Slugs de las reglas elegidas. */
     rules?: string[];
+    /** Lo ya preguntado en esta consulta. */
+    history?: TurnoPrevio[];
   }): Promise<AskResponse> {
     return api('/api/ask', { method: 'POST', body: { ...input, lang: lang() } });
   },

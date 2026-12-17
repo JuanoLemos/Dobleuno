@@ -23,6 +23,8 @@ export interface FichaPedida {
   tipo: 'regla' | 'objeto';
   slug: string;
   nombre: string;
+  /** El texto a mostrar si la ficha no se puede traer. */
+  respaldo?: string;
 }
 
 export function FichaEnVentana({ ficha, onClose }: { ficha: FichaPedida; onClose: () => void }) {
@@ -36,23 +38,25 @@ export function FichaEnVentana({ ficha, onClose }: { ficha: FichaPedida; onClose
         if (cancelado) return;
         setDato(d);
         setAviso(
-          d ? null : tx('No está en el reglamento cargado.', 'It is not in the loaded rulebook.'),
+          d || ficha.respaldo ? null : tx('No está en el reglamento cargado.', 'It is not in the loaded rulebook.'),
         );
       })
       .catch((err: unknown) => {
-        if (!cancelado) setAviso(mensajeDeError(err));
+        if (!cancelado) setAviso(ficha.respaldo ? null : mensajeDeError(err));
       });
     return () => {
       cancelado = true;
     };
-  }, [ficha.tipo, ficha.slug]);
+  }, [ficha.tipo, ficha.slug, ficha.respaldo]);
 
   const desarrollan = (dato && 'explainedBy' in dato && dato.explainedBy) || [];
 
   return (
     <Ventana titulo={dato ? nombreVisible(dato) : ficha.nombre} onClose={onClose}>
       {aviso && <p className="codex-muted">{aviso}</p>}
-      {dato && <p className="whitespace-pre-line leading-relaxed">{textoVisible(dato)}</p>}
+      {!aviso && (
+        <p className="whitespace-pre-line leading-relaxed">{dato ? textoVisible(dato) : ficha.respaldo}</p>
+      )}
       {desarrollan.map((r) => (
         <section key={r.slug} className="codex-seccion">
           <h3 className="text-xl">{nombreVisible(r)}</h3>

@@ -967,3 +967,53 @@ a.codex-block:hover {
   font-size: 1.0625rem;
   line-height: 1.35;
 }
+
+/* Citas y consultas del oráculo */
+.codex-cita {
+  margin-inline: 0.125rem;
+  padding: 0.25rem 0.125rem;
+  font-size: 0.8125em;
+  color: var(--codex-accent);
+}
+.codex-citas li,
+.codex-anteriores li {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--codex-line);
+}
+.codex-citas li button,
+.codex-anteriores li button:first-child {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.625rem;
+  padding-block: 0.5rem;
+  text-align: left;
+}
+.codex-anteriores li button:first-child {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+}
+.codex-citas small,
+.codex-anteriores small {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--codex-muted);
+}
+.codex-anteriores summary {
+  display: flex;
+  min-height: 2.75rem;
+  cursor: pointer;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--codex-accent);
+}
+.codex-anteriores summary svg {
+  transform: rotate(-90deg);
+}
+.codex-anteriores[open] summary svg {
+  transform: none;
+}
