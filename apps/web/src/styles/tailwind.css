@@ -1,3 +1,5 @@
+@import './tema.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -25,7 +27,7 @@
     padding-bottom: env(safe-area-inset-bottom);
   }
 
-  /* Scrollbar minimalista en dark */
+  /* Scrollbar minimalista */
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -56,13 +58,13 @@
 
   /* Texturas del brand kit — sobre la card, oscurecidas para legibilidad */
   .card-texture-iron {
-    background-image: linear-gradient(rgba(26, 20, 16, 0.82), rgba(26, 20, 16, 0.82)),
+    background-image: linear-gradient(rgb(var(--c-forge-1) / var(--velo)), rgb(var(--c-forge-1) / var(--velo))),
       url('/brand/tile-iron-plate.png');
     background-size: cover;
     background-position: center;
   }
   .card-texture-leather {
-    background-image: linear-gradient(rgba(26, 20, 16, 0.82), rgba(26, 20, 16, 0.82)),
+    background-image: linear-gradient(rgb(var(--c-forge-1) / var(--velo)), rgb(var(--c-forge-1) / var(--velo))),
       url('/brand/tile-leather-tome.png');
     background-size: cover;
     background-position: center;

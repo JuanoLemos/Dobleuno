@@ -23,7 +23,7 @@ export function Sigil({ size = 'mini', className, brandSrc }: SigilProps) {
     return (
       <img
         src={brandSrc}
-        alt="Dobleuno"
+        alt="dobleUno"
         className={cn('sigil-mark', className)}
         width={dims.mini.w}
         height={dims.mini.h}

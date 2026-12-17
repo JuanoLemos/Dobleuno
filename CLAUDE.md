@@ -38,7 +38,7 @@ Si `codebase-memory-mcp` está disponible como servidor MCP:
 | $PLAN | `doc/plan/` | PLAN.md y PLAN-OLEADAS.md |
 | $QA | `doc/qa/` | Resultados de evaluaciones de prompts |
 | $LEGAL | `doc/legal/` | Análisis de licencias y compliance |
-| $TESTING | `npm test` | 308 tests (233 server + 75 web) + 11 live skip; `npm run parse:test` corre los de scripts |
+| $TESTING | `npm test` | 312 tests (233 server + 79 web) + 11 live skip; `npm run parse:test` corre los de scripts |
 | $BUGS | `doc/arch/bugs.md` | Bug tracker (P1/P2/P3, severidad, estado) |
 | $INCIDENTS | `doc/arch/incidentes.md` | Incidentes runtime y crashes |
 | $BITACORA | `doc/arch/bitacora.md` | Índice de sesiones (1 línea c/u, append-only) |

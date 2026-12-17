@@ -1,5 +1,5 @@
 /**
- * Dobleuno — System Prompt de Crónicas (relato de batalla)
+ * dobleUno — System Prompt de Crónicas (relato de batalla)
  * Versión: 0.1 · 2026-09-14
  *
  * Prompt separado del asistente de mesa a propósito: DOBLEUNO_SYSTEM_PROMPT
@@ -25,7 +25,7 @@ const TONOS: Record<TonoCronica, string> = {
   sobrio: `**Tono: sobrio.** Escribís como un parte de batalla militar. Frases cortas, sin adjetivos de más, sin metáforas. Qué pasó, en qué orden, con qué resultado. Alguien tiene que poder leerlo en treinta segundos y saber cómo terminó.`,
 };
 
-export const CRONICA_SYSTEM_PROMPT = `# Dobleuno — Cronista de Batalla (v${CRONICA_PROMPT_VERSION})
+export const CRONICA_SYSTEM_PROMPT = `# dobleUno — Cronista de Batalla (v${CRONICA_PROMPT_VERSION})
 
 ## Identidad
 

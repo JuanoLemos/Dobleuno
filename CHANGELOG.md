@@ -8,6 +8,11 @@ Cada versión lista los cambios técnicos. Donde existe, se anida abajo la **bit
 ## [Unreleased]
 
 ### Added
+- **Colores crema**, además de los oscuros: se eligen en el menú y quedan en el dispositivo. Los de los dos
+  temas están en `styles/tema.css`, con un test que exige contraste 4,5:1.
+- Sección **Favoritos** en el menú, con las reglas guardadas por capítulo. Reemplaza al filtro de Reglas.
+- En Ejércitos, las listas se agrupan por ejército.
+- El nombre se escribe **dobleUno** en toda la app.
 - **Fichas más fáciles de leer**: títulos, viñetas, tablas, perfiles de armas y ambientación como en el
   original, con límites, excepciones y números resaltados. Los asteriscos del reglamento se explican.
   `formatoDeLineas` en `parse-tow.ts`, migración `0011`.

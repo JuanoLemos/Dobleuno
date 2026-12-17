@@ -12,6 +12,7 @@ import { Lock, LogIn, LogOut, MapPin, Menu, WifiOff } from 'lucide-react';
 import { InfoDelClub } from './InfoDelClub.js';
 import { BolaDeCristal } from '../BolaDeCristal.js';
 import { SelectorDeIdioma } from '../SelectorDeIdioma.js';
+import { SelectorDeTema } from '../SelectorDeTema.js';
 import { Sigil } from '../Sigil.js';
 import { Ventana } from '../codex/Ventana.js';
 import { authClient } from '../../lib/auth-client.js';
@@ -31,9 +32,9 @@ export function Encabezado() {
   return (
     <header className="codex-encabezado codex-no-print pt-safe">
       <div className="codex-wide flex items-center gap-1">
-        <Link to="/" className="mr-auto flex items-center gap-2" aria-label={tx('Dobleuno, inicio', 'Dobleuno, home')}>
+        <Link to="/" className="mr-auto flex items-center gap-2" aria-label={tx('dobleUno, inicio', 'dobleUno, home')}>
           <Sigil size="mini" />
-          <span className="font-serif text-lg">Dobleuno</span>
+          <span className="font-serif text-lg">dobleUno</span>
         </Link>
         {!online && (
           <span className="codex-mal flex items-center gap-1.5 text-sm">
@@ -104,6 +105,7 @@ function MenuPrincipal({ onClose, onClub }: { onClose: () => void; onClub: () =>
         ))}
         <section>
           <h3>{tx('Configuración', 'Settings')}</h3>
+          <SelectorDeTema />
           <SelectorDeIdioma enMenu />
           {usuario ? (
             <>

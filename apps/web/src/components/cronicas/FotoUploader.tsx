@@ -89,7 +89,7 @@ export function FotoUploader({ cronicaId, fotos, onChange, editable }: FotoUploa
               {editable ? (
                 <button
                   onClick={() => void borrar(f)}
-                  className="touch-target absolute right-1 top-1 rounded-full bg-black/60 p-1.5 text-parchment-100 hover:bg-blood-500"
+                  className="touch-target absolute right-1 top-1 rounded-full bg-black/60 p-1.5 text-claro hover:bg-blood-500"
                   aria-label={tx('Borrar foto', 'Delete photo')}
                 >
                   <Trash2 size={14} />

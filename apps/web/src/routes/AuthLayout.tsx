@@ -16,7 +16,7 @@ export function AuthLayout() {
           <Link to="/" aria-label={tx('Volver al inicio', 'Back to home')}>
             <Sigil className="h-28 w-auto" />
           </Link>
-          <h1 className="font-serif text-3xl">Dobleuno</h1>
+          <h1 className="font-serif text-3xl">dobleUno</h1>
           <p className="text-sm text-parchment-300">{tx('El compañero de mesa para The Old World', 'The tabletop companion for The Old World')}</p>
         </div>
         <Outlet />

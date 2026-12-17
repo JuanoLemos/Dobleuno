@@ -1,0 +1,27 @@
+/**
+ * El tema de la app: oscuro o crema. Queda guardado en el dispositivo.
+ *
+ * Los colores están en styles/tema.css. Al abrir, lo aplica public/tema.js.
+ */
+import { create } from 'zustand';
+
+export type Tema = 'oscuro' | 'claro';
+
+const CLAVE = 'dobleuno-tema';
+const FONDO: Record<Tema, string> = { oscuro: '#100c08', claro: '#f5ecd7' };
+
+interface EstadoDeTema {
+  tema: Tema;
+  elegir: (tema: Tema) => void;
+}
+
+export const useTema = create<EstadoDeTema>()((set) => ({
+  tema: localStorage.getItem(CLAVE) === 'claro' ? 'claro' : 'oscuro',
+  elegir: (tema) => {
+    localStorage.setItem(CLAVE, tema);
+    document.documentElement.dataset.tema = tema;
+    // El color de la barra del sistema, en el celular.
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', FONDO[tema]);
+    set({ tema });
+  },
+}));

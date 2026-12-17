@@ -41,6 +41,9 @@ const LibroCapitulo = lazy(() =>
 const Aclaraciones = lazy(() =>
   import('./routes/Aclaraciones.js').then((m) => ({ default: m.Aclaraciones })),
 );
+const Favoritos = lazy(() =>
+  import('./routes/Favoritos.js').then((m) => ({ default: m.Favoritos })),
+);
 const Oraculo = lazy(() => import('./routes/Oraculo.js').then((m) => ({ default: m.Oraculo })));
 const Sobre = lazy(() => import('./routes/Sobre.js').then((m) => ({ default: m.Sobre })));
 const Legal = lazy(() => import('./routes/Legal.js').then((m) => ({ default: m.Legal })));
@@ -70,7 +73,7 @@ export default function App() {
       {/* Título base. Las rutas del Codex lo pisan con el suyo; al salir de
           ellas, Helmet restaura este en vez de dejar el de la página anterior. */}
       <Helmet>
-        <title>Dobleuno</title>
+        <title>dobleUno</title>
       </Helmet>
       <Routes>
         {/* Ingreso: sin encabezado */}
@@ -114,6 +117,7 @@ export default function App() {
           { path: '/libro', element: <Libro /> },
           { path: '/libro/:capitulo', element: <LibroCapitulo /> },
           { path: '/aclaraciones', element: <Aclaraciones /> },
+          { path: '/favoritos', element: <Favoritos /> },
           { path: '/oraculo', element: <Oraculo /> },
           { path: '/sobre', element: <Sobre /> },
         ].map((r) => (

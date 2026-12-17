@@ -18,7 +18,7 @@ const variantStyles: Record<ButtonVariant, string> = {
     'bg-forge-2 text-parchment-50 border border-forge-3 hover:bg-forge-3 active:bg-forge-4',
   ghost: 'text-parchment-200 hover:bg-forge-2 active:bg-forge-3',
   danger:
-    'bg-blood-700 text-parchment-50 hover:bg-blood-600 active:bg-blood-800 border border-blood-600',
+    'bg-blood-700 text-claro hover:bg-blood-600 active:bg-blood-800 border border-blood-600',
 };
 
 const sizeStyles: Record<ButtonSize, string> = {

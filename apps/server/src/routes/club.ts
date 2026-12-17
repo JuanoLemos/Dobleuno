@@ -21,11 +21,11 @@ import { log } from '../lib/logger.js';
 export const clubRouter: Router = Router();
 
 // ─── Seed ─────────────────────────────────────────────────────────────────
-// Si la tabla está vacía, sembramos con un placeholder "Dobleuno".
+// Si la tabla está vacía, sembramos con un placeholder "dobleUno".
 // Eso permite que la app muestre info aunque el admin no haya editado nada.
 
 const SEED: Omit<typeof clubInfo.$inferInsert, 'id' | 'createdAt' | 'updatedAt'> = {
-  nombre: 'Dobleuno',
+  nombre: 'dobleUno',
   descripcion:
     'Club de Warhammer: The Old World. Software libre, no comercial, hecho por y para los clubes.',
   direccion: null,

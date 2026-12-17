@@ -7,24 +7,32 @@
  *
  * Toda clase lleva el prefijo `codex-`. Los tokens cuelgan de
  * `body[data-skin='codex']`, que pone `usePielCodex`. Desde la ola 15 la usa la
- * app entera; los mismos valores están en tailwind.config.ts.
+ * app entera. Los colores salen de tema.css.
  */
 
-body[data-skin='codex'] {
-  color-scheme: dark;
-  --codex-bg: #100c08;
-  --codex-bg-elev: #1a1410;
-  --codex-fg: #e6dcc8;
-  /* 5.4:1 sobre el fondo. Era #7a7165 (4:1), que en un celular no se lee bien. */
-  --codex-muted: #8f8577;
-  --codex-accent: #a08550;
-  --codex-border: rgba(230, 220, 200, 0.22);
-  --codex-line: rgba(230, 220, 200, 0.1);
+/* Se declaran también donde el tema queda fijo en oscuro: una variable se
+   resuelve donde se declara, y desde el body heredarían la del tema elegido. */
+body[data-skin='codex'],
+.auth-bg {
+  --codex-bg: rgb(var(--c-forge-0));
+  --codex-bg-elev: rgb(var(--c-forge-1));
+  --codex-fg: rgb(var(--c-parchment-50));
+  --codex-muted: rgb(var(--c-parchment-400));
+  --codex-accent: rgb(var(--c-bronze-400));
+  --codex-mal: rgb(var(--c-blood-400));
+  --codex-border: rgb(var(--c-parchment-50) / 0.22);
+  --codex-line: rgb(var(--c-parchment-50) / 0.1);
   --codex-grain-opacity: 0.04;
-  --codex-grain-color: rgba(230, 220, 200, 0.6);
+  --codex-grain-color: rgb(var(--c-parchment-50) / 0.6);
 
-  background: var(--codex-bg);
   color: var(--codex-fg);
+}
+body[data-skin='codex'] {
+  background: var(--codex-bg);
+}
+:root[data-tema='claro'] body[data-skin='codex'] {
+  --codex-border: rgb(var(--c-parchment-50) / 0.38);
+  --codex-line: rgb(var(--c-parchment-50) / 0.18);
 }
 
 /* El grano va como pseudo-elemento fixed, nunca como opacity sobre el body.
@@ -315,7 +323,6 @@ a.codex-block:hover {
   font-size: 1rem;
   text-overflow: ellipsis;
   color: var(--codex-fg);
-  color-scheme: dark;
   background: var(--codex-bg-elev);
   border: 1px solid var(--codex-border);
   border-radius: 0;
@@ -530,7 +537,7 @@ a.codex-block:hover {
 /* ===== Listas de ejército ===== */
 
 .codex-mal {
-  color: #e0735f;
+  color: var(--codex-mal);
 }
 
 .codex-lista-datos {
@@ -550,7 +557,6 @@ a.codex-block:hover {
   padding: 0 0.75rem;
   font-size: 1rem;
   color: var(--codex-fg);
-  color-scheme: dark;
   background: var(--codex-bg-elev);
   border: 1px solid var(--codex-border);
   border-radius: 0;
@@ -582,7 +588,7 @@ a.codex-block:hover {
   border-color: var(--codex-accent);
 }
 .codex-boton[data-peligro] {
-  color: #e0735f;
+  color: var(--codex-mal);
 }
 .codex-boton:disabled {
   opacity: 0.45;
@@ -594,7 +600,7 @@ a.codex-block:hover {
   border: 1px solid var(--codex-line);
 }
 .codex-unidad[data-problema] {
-  border-color: #e0735f;
+  border-color: var(--codex-mal);
 }
 .codex-unidad-cabeza {
   display: flex;
@@ -815,10 +821,14 @@ a.codex-block:hover {
   inset: 0;
   background: linear-gradient(
     to bottom,
-    rgba(16, 12, 8, 0.72) 0%,
-    rgba(16, 12, 8, 0.52) 60%,
-    rgba(16, 12, 8, 0.9) 100%
+    rgb(var(--c-forge-0) / 0.72) 0%,
+    rgb(var(--c-forge-0) / 0.52) 60%,
+    rgb(var(--c-forge-0) / 0.9) 100%
   );
+}
+/* La imagen es oscura: en crema hace falta taparla más para que el texto se lea. */
+:root[data-tema='claro'] .codex-hero-overlay {
+  background: rgb(var(--c-forge-0) / 0.86);
 }
 
 /* ===== Texto secundario ===== */

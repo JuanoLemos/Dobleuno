@@ -27,7 +27,7 @@ export function AccionesDeRegla({ regla, conTexto = false }: { regla: ReglaGuard
         onClick={() => alternarFavorita(regla)}
       >
         <Star size={20} fill={favorita ? 'currentColor' : 'none'} aria-hidden />
-        {conTexto && (favorita ? tx('En favoritas', 'In favourites') : tx('Guardar en favoritas', 'Add to favourites'))}
+        {conTexto && (favorita ? tx('En favoritos', 'In favourites') : tx('Guardar en favoritos', 'Add to favourites'))}
       </button>
       <button
         type="button"

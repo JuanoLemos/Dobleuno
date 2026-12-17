@@ -13,7 +13,7 @@ export function Toast() {
         'animate-slide-up rounded-full px-4 py-2 text-sm font-medium shadow-lifted',
         'max-w-[90vw]',
         toast.type === 'success' && 'bg-bronze-500 text-forge-0',
-        toast.type === 'error' && 'bg-blood-500 text-parchment-50',
+        toast.type === 'error' && 'bg-blood-500 text-claro',
         toast.type === 'info' && 'bg-forge-3 text-parchment-50',
       )}
       onClick={dismiss}

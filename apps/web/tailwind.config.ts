@@ -1,45 +1,24 @@
 import type { Config } from 'tailwindcss';
 
+function escala(nombre: string, pasos: number[]): Record<string, string> {
+  return Object.fromEntries(
+    pasos.map((p) => [p, `rgb(var(--c-${nombre}-${p}) / <alpha-value>)`]),
+  );
+}
+
 const config: Config = {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
-  darkMode: 'class',
   theme: {
     extend: {
       colors: {
-        // La paleta del Codex (styles/codex.css): tinta, pergamino y oro viejo.
-        forge: {
-          0: '#100c08',
-          1: '#1a1410',
-          2: '#241c16',
-          3: '#3a3027',
-          4: '#4d4034',
-        },
+        // Los valores están en styles/tema.css, uno por tema.
+        forge: escala('forge', [0, 1, 2, 3, 4]),
         // Rojo: errores, borrar y el rival. No es color de acción.
-        blood: {
-          200: '#eda092',
-          300: '#e88a79',
-          400: '#e0735f',
-          500: '#a01919',
-          600: '#7e1313',
-          700: '#5e0e0e',
-          800: '#3e0808',
-        },
-        bronze: {
-          200: '#c4a76c',
-          300: '#b39759',
-          400: '#a08550',
-          500: '#8a7142',
-          600: '#735e37',
-          700: '#5c4b2c',
-        },
-        parchment: {
-          50: '#e6dcc8',
-          100: '#ddd2bc',
-          200: '#cbbfa9',
-          300: '#a99e8c',
-          400: '#8f8577',
-          500: '#8f8577',
-        },
+        blood: escala('blood', [200, 300, 400, 500, 600, 700, 800]),
+        bronze: escala('bronze', [200, 300, 400, 500, 600, 700]),
+        parchment: escala('parchment', [50, 100, 200, 300, 400, 500]),
+        // Sobre una foto o un fondo rojo, en los dos temas.
+        claro: '#e6dcc8',
       },
       // Esquinas rectas, como las fichas. `rounded-full` queda para los puntos.
       borderRadius: { DEFAULT: '0', lg: '0', xl: '0', '2xl': '0', '3xl': '0' },

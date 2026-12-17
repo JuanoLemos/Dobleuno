@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { Plus, ScrollText, Trash2 } from 'lucide-react';
+import { ejercitoDe } from '@dobleuno/shared';
 
 import { Button } from '../components/ui/Button.js';
 import { Card } from '../components/ui/Card.js';
@@ -12,8 +13,7 @@ import { listsApi } from '../lib/lists-api.js';
 import { useUIStore } from '../lib/store.js';
 import { mensajeDeError } from '../lib/errores.js';
 import { etiqueta } from '../lib/etiquetas.js';
-import { localeActual } from '../lib/idioma.js';
-import { tx } from '../lib/idioma.js';
+import { localeActual, tx } from '../lib/idioma.js';
 
 interface ListRow {
   id: string;
@@ -21,6 +21,16 @@ interface ListRow {
   faction: string;
   totalPoints: number;
   updatedAt: string;
+}
+
+/** Las listas de cada ejército juntas, en orden alfabético de ejército. */
+export function porEjercito(listas: ListRow[]): Array<[string, ListRow[]]> {
+  const grupos = new Map<string, ListRow[]>();
+  for (const l of listas) {
+    const ejercito = ejercitoDe(l.faction);
+    grupos.set(ejercito, [...(grupos.get(ejercito) ?? []), l]);
+  }
+  return [...grupos].sort(([a], [b]) => etiqueta(a).localeCompare(etiqueta(b), localeActual()));
 }
 
 export function Listas() {
@@ -91,29 +101,34 @@ export function Listas() {
           </div>
         </Card>
       ) : (
-        <ul className="space-y-2">
-          {lists.map((l) => (
-            <li key={l.id}>
-              <Card texture="iron">
-                <div className="flex items-center justify-between gap-2">
-                  <Link to={`/listas/${l.id}`} className="flex-1">
-                    <p className="font-serif text-lg text-parchment-50">{l.name}</p>
-                    <p className="text-xs text-parchment-300">
-                      {etiqueta(l.faction)} · {l.totalPoints} pts · {new Date(l.updatedAt).toLocaleDateString(localeActual())}
-                    </p>
-                  </Link>
-                  <button
-                    onClick={() => remove(l.id)}
-                    className="touch-target flex items-center justify-center rounded-full p-2 text-blood-400 hover:bg-forge-2"
-                    aria-label={tx('Eliminar', 'Delete')}
-                  >
-                    <Trash2 size={16} />
-                  </button>
-                </div>
-              </Card>
-            </li>
-          ))}
-        </ul>
+        porEjercito(lists).map(([ejercito, suyas]) => (
+          <section key={ejercito}>
+            <h2 className="mb-2 font-serif text-xl">{etiqueta(ejercito)}</h2>
+            <ul className="space-y-2">
+                {suyas.map((l) => (
+                  <li key={l.id}>
+                    <Card texture="iron">
+                      <div className="flex items-center justify-between gap-2">
+                        <Link to={`/listas/${l.id}`} className="flex-1">
+                          <p className="font-serif text-lg text-parchment-50">{l.name}</p>
+                          <p className="text-xs text-parchment-300">
+                            {l.totalPoints} {tx('puntos', 'points')} · {new Date(l.updatedAt).toLocaleDateString(localeActual())}
+                          </p>
+                        </Link>
+                        <button
+                          onClick={() => remove(l.id)}
+                          className="touch-target flex items-center justify-center rounded-full p-2 text-blood-400 hover:bg-forge-2"
+                          aria-label={tx('Eliminar', 'Delete')}
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
+                    </Card>
+                  </li>
+                ))}
+              </ul>
+          </section>
+        ))
       )}
     </div>
   );

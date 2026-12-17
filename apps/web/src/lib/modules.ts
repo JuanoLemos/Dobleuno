@@ -13,6 +13,7 @@ import {
   Info,
   ScrollText,
   Search,
+  Star,
   Swords,
   Users,
 } from 'lucide-react';
@@ -42,6 +43,7 @@ export const MENU: GrupoDeSecciones[] = [
       { label: () => tx('Unidades', 'Units'), route: '/unidades', icon: Users },
       { label: () => tx('Objetos', 'Items'), route: '/items', icon: Gem },
       { label: () => tx('Erratas y preguntas', 'Errata and FAQ'), route: '/aclaraciones', icon: FileCheck },
+      { label: () => tx('Favoritos', 'Favourites'), route: '/favoritos', icon: Star },
       { label: () => tx('Oráculo', 'Oracle'), route: '/oraculo', icon: BolaDeCristal },
     ],
   },
@@ -55,7 +57,7 @@ export const MENU: GrupoDeSecciones[] = [
     ],
   },
   {
-    titulo: () => 'Dobleuno',
+    titulo: () => 'dobleUno',
     secciones: [{ label: () => tx('Sobre la app', 'About the app'), route: '/sobre', icon: Info }],
   },
 ];

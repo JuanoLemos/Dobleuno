@@ -1,0 +1,66 @@
+/**
+ * Los colores de la app, en sus dos temas. Los usan Tailwind (tailwind.config.ts)
+ * y la piel del Codex (codex.css). Van como "r g b" para poder darles opacidad.
+ *
+ * El tema está en `<html data-tema>`: lo pone public/tema.js antes de pintar y
+ * lo cambia lib/tema.ts. El ingreso, que va sobre un mapa oscuro, queda siempre oscuro.
+ */
+
+:root,
+.auth-bg {
+  color-scheme: dark;
+  --c-forge-0: 16 12 8;
+  --c-forge-1: 26 20 16;
+  --c-forge-2: 36 28 22;
+  --c-forge-3: 58 48 39;
+  --c-forge-4: 77 64 52;
+  --c-blood-200: 237 160 146;
+  --c-blood-300: 232 138 121;
+  --c-blood-400: 224 115 95;
+  --c-blood-500: 160 25 25;
+  --c-blood-600: 126 19 19;
+  --c-blood-700: 94 14 14;
+  --c-blood-800: 62 8 8;
+  --c-bronze-200: 196 167 108;
+  --c-bronze-300: 179 151 89;
+  --c-bronze-400: 160 133 80;
+  --c-bronze-500: 138 113 66;
+  --c-bronze-600: 115 94 55;
+  --c-bronze-700: 92 75 44;
+  --c-parchment-50: 230 220 200;
+  --c-parchment-100: 221 210 188;
+  --c-parchment-200: 203 191 169;
+  --c-parchment-300: 169 158 140;
+  --c-parchment-400: 143 133 119;
+  --c-parchment-500: 143 133 119;
+  --velo: 0.82;
+}
+
+:root[data-tema='claro'] {
+  color-scheme: light;
+  --c-forge-0: 245 236 215;
+  --c-forge-1: 236 224 198;
+  --c-forge-2: 226 212 182;
+  --c-forge-3: 203 184 143;
+  --c-forge-4: 185 164 120;
+  --c-blood-200: 132 32 26;
+  --c-blood-300: 148 36 26;
+  --c-blood-400: 163 38 26;
+  --c-blood-500: 160 25 25;
+  --c-blood-600: 126 19 19;
+  --c-blood-700: 140 22 22;
+  --c-blood-800: 94 14 14;
+  --c-bronze-200: 90 63 16;
+  --c-bronze-300: 106 75 22;
+  --c-bronze-400: 118 84 26;
+  --c-bronze-500: 106 75 22;
+  --c-bronze-600: 143 109 44;
+  --c-bronze-700: 176 141 74;
+  --c-parchment-50: 42 31 20;
+  --c-parchment-100: 55 41 27;
+  --c-parchment-200: 71 56 39;
+  --c-parchment-300: 91 74 54;
+  --c-parchment-400: 102 85 64;
+  --c-parchment-500: 102 85 64;
+  --velo: 0.94;
+}

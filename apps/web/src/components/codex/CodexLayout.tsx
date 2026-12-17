@@ -38,7 +38,7 @@ export function CodexLayout({ titulo, descripcion, children }: CodexLayoutProps)
             <a href="https://tow.whfb.app" rel="noopener noreferrer" target="_blank">
               tow.whfb.app
             </a>
-            {tx('. Dobleuno no está afiliado ni respaldado por Games Workshop. Warhammer: The Old World es marca registrada de Games Workshop Limited.', '. Dobleuno is not affiliated with or endorsed by Games Workshop. Warhammer: The Old World is a registered trademark of Games Workshop Limited.')}
+            {tx('. dobleUno no está afiliado ni respaldado por Games Workshop. Warhammer: The Old World es marca registrada de Games Workshop Limited.', '. dobleUno is not affiliated with or endorsed by Games Workshop. Warhammer: The Old World is a registered trademark of Games Workshop Limited.')}
           </p>
         </div>
       </footer>

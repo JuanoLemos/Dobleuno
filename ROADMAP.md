@@ -60,7 +60,7 @@ para abrirla a un club están en [`doc/legal/`](doc/legal/ANALISIS-LICENCIAS-COM
 
 ## Próximas olas
 
-Pedidas el 2026-12-17, después de usar la app en el celular (olas 13 a 20 hechas; 21 y 22
+Pedidas el 2026-12-17, después de usar la app en el celular (olas 13 a 21 hechas; 22
 pendientes). El orden es una propuesta: primero lo
 que hoy da un dato equivocado, después lo que otras olas necesitan.
 
@@ -144,12 +144,12 @@ hechizos** y se sumaron. 10 aclaraciones no tienen ficha propia y se leen sólo 
 - [x] Ruta de navegación (breadcrumb) en las fichas: sección, capítulo y regla.
 - [x] Que no se vean asteriscos de formato, y que los propios del reglamento digan qué significan.
 
-### Ola 21 — Aspecto y navegación ⏳
+### Ola 21 — Aspecto y navegación ✅
 
-- [ ] Modo claro, en tono crema, con selector en el menú y contraste verificado.
-- [ ] Escribir el nombre "dobleUno" en toda la app.
-- [ ] Ejércitos agrupados también al entrar a esa sección, no sólo al armar una lista.
-- [ ] Sección propia de Favoritos en el menú. Hoy es un filtro dentro de Reglas.
+- [x] Modo claro, en tono crema, con selector en el menú y contraste verificado.
+- [x] Escribir el nombre "dobleUno" en toda la app.
+- [x] Ejércitos agrupados también al entrar a esa sección, no sólo al armar una lista.
+- [x] Sección propia de Favoritos en el menú. Hoy es un filtro dentro de Reglas.
 
 ### Ola 22 — App para una sola persona ⏳
 

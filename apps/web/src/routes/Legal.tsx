@@ -3,7 +3,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { tx } from '../lib/idioma.js';
 
 /**
- * Páginas legales de Dobleuno.
+ * Páginas legales de dobleUno.
  * - /legal/privacy  → Política de Privacidad
  * - /legal/terms    → Términos de Servicio
  *

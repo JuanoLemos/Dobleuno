@@ -10,8 +10,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'sigil.svg', 'robots.txt'],
       manifest: {
-        name: 'Dobleuno',
-        short_name: 'Dobleuno',
+        name: 'dobleUno',
+        short_name: 'dobleUno',
         description: 'El compañero de mesa para Warhammer: The Old World',
         theme_color: '#100c08',
         background_color: '#100c08',

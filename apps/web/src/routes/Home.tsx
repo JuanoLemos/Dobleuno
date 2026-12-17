@@ -175,7 +175,7 @@ export function Home() {
               <div className="flex justify-start">
                 <div className="bubble-answer max-w-md rounded-2xl px-4 py-3">
                   <p className="mb-1 text-[10px] uppercase tracking-widest text-bronze-400">
-                    Dobleuno
+                    dobleUno
                   </p>
                   <p className="text-sm leading-relaxed text-parchment-50">
                     <FormattedMessage id="home.oracle.answer" />
@@ -300,7 +300,7 @@ export function Home() {
       {/* Footer */}
       <footer className="border-t border-forge-3">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-8 text-xs text-parchment-400 md:px-8">
-          <p>© 2026 Dobleuno</p>
+          <p>© 2026 dobleUno</p>
           <p>
             {tx('Fuente de reglas:', 'Rules source:')}{' '}
             <a

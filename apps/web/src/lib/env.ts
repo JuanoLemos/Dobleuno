@@ -24,7 +24,7 @@ const EnvSchema = z.object({
     .refine((v) => v === '' || URL.canParse(v), {
       message: 'VITE_API_URL debe ser una URL absoluta, o vacío para usar el mismo origen',
     }),
-  VITE_APP_NAME: z.string().default('Dobleuno'),
+  VITE_APP_NAME: z.string().default('dobleUno'),
   VITE_APP_VERSION: z.string().default('0.0.0'),
   VITE_DEFAULT_LOCALE: z.enum(['es-AR', 'en']).default('es-AR'),
 });

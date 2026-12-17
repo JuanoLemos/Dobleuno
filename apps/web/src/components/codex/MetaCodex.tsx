@@ -24,7 +24,7 @@ interface MetaCodexProps {
 export function MetaCodex({ titulo, descripcion }: MetaCodexProps) {
   return (
     <Helmet>
-      <title>{titulo} · Dobleuno</title>
+      <title>{titulo} · dobleUno</title>
       <meta name="description" content={descripcion} />
       <meta name="robots" content="noindex, nofollow" />
     </Helmet>

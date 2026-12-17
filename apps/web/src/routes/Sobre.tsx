@@ -66,8 +66,8 @@ export function Sobre() {
     <CodexLayout
       titulo={tx('Sobre', 'About')}
       descripcion={tx(
-        'Qué es el Codex de Dobleuno, cómo se arma y bajo qué términos.',
-        'What the Dobleuno Codex is, how it is built and under what terms.',
+        'Qué es el Codex de dobleUno, cómo se arma y bajo qué términos.',
+        'What the dobleUno Codex is, how it is built and under what terms.',
       )}
     >
       <section className="codex-narrow py-6 md:py-12">
@@ -76,8 +76,8 @@ export function Sobre() {
         </h1>
         <p className="max-w-2xl text-lg leading-relaxed">
           {tx(
-            'El Codex es el reglamento de Warhammer: The Old World, para buscar y recorrer desde Dobleuno. Encontrás una regla, la leés y la tenés a mano al lado de la mesa, aunque no haya señal.',
-            'The Codex is the Warhammer: The Old World rulebook, ready to search and browse from Dobleuno. Find a rule, read it and keep it at hand next to the table, even offline.',
+            'El Codex es el reglamento de Warhammer: The Old World, para buscar y recorrer desde dobleUno. Encontrás una regla, la leés y la tenés a mano al lado de la mesa, aunque no haya señal.',
+            'The Codex is the Warhammer: The Old World rulebook, ready to search and browse from dobleUno. Find a rule, read it and keep it at hand next to the table, even offline.',
           )}
         </p>
         <hr className="codex-divider-accent mt-6" />
@@ -166,11 +166,11 @@ export function Sobre() {
         <p>
           {tx(
             <>
-              El código de Dobleuno se distribuye bajo{' '}
+              El código de dobleUno se distribuye bajo{' '}
               <strong className="codex-accent">CC BY 4.0</strong>.
             </>,
             <>
-              Dobleuno&apos;s code is distributed under{' '}
+              dobleUno&apos;s code is distributed under{' '}
               <strong className="codex-accent">CC BY 4.0</strong>.
             </>,
           )}

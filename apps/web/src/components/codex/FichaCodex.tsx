@@ -100,7 +100,7 @@ export function FichaCodex({
 
       {/* Encabezado que solo existe en papel: la hoja sale de contexto. */}
       <div className="codex-print-only mb-4 border-b-2 border-black pb-2">
-        <p className="font-serif text-2xl">Dobleuno · {nombre}</p>
+        <p className="font-serif text-2xl">dobleUno · {nombre}</p>
         <p className="text-xs">
           {tx('Fuente', 'Source')}: tow.whfb.app
           {fuente.page && ` · ${tx('pág.', 'p.')} ${fuente.page}`}
