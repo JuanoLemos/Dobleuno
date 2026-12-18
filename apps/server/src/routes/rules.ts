@@ -129,8 +129,10 @@ function filtroTexto(columna: AnyPgColumn, q?: string): SQL | undefined {
 function ordenar(nombres: Nombres, lang: Idioma, q?: string): SQL[] {
   const termino = q && sinAcentos(q.trim());
   const visible = lang === 'es' ? sql`coalesce(${nombres.es}, ${nombres.en})` : sql`${nombres.en}`;
-  const alfabetico = asc(plano(visible));
-  if (!termino) return [alfabetico];
+  // El id desempata: dos fichas con el mismo nombre en español ("Hacha del
+  // Verdugo") salían en cualquier orden, y el modo local tiene que dar lo mismo.
+  const alfabetico = [asc(plano(visible)), asc(nombres.id)];
+  if (!termino) return alfabetico;
   // El nombre cuenta en cualquiera de los dos idiomas: quien juega con el
   // reglamento en inglés busca "Killing Blow" aunque lea la app en español.
   const grupo = (columna: SQL): SQL => sql`case
@@ -141,7 +143,7 @@ function ordenar(nombres: Nombres, lang: Idioma, q?: string): SQL[] {
     end`;
   return [
     sql`least(${grupo(sql`${nombres.en}`)}, ${grupo(sql`coalesce(${nombres.es}, '')`)})`,
-    alfabetico,
+    ...alfabetico,
   ];
 }
 
@@ -163,15 +165,16 @@ function ordenarReglas(lang: Idioma, q?: string): SQL[] {
 }
 
 interface Nombres {
+  id: AnyPgColumn;
   en: AnyPgColumn;
   /** null en la fila = sin traducir. */
   es: SQL;
 }
 
 const NOMBRES = {
-  reglas: { en: specialRules.name, es: sql`${specialRules.nameEs}` },
-  items: { en: magicItems.name, es: sql`${magicItems.nameEs}` },
-  unidades: { en: units.name, es: sql`${units.es}->>'name'` },
+  reglas: { id: specialRules.id, en: specialRules.name, es: sql`${specialRules.nameEs}` },
+  items: { id: magicItems.id, en: magicItems.name, es: sql`${magicItems.nameEs}` },
+  unidades: { id: units.id, en: units.name, es: sql`${units.es}->>'name'` },
 } satisfies Record<string, Nombres>;
 
 /** `sinAcentos`, del lado de Postgres y sólo para lo que tiene un nombre. */
@@ -291,10 +294,12 @@ rulesRouter.get('/rules/:slug', async (req, res) => {
 
     // Lo que sigue de las que se muestran enteras: de "Formación en Orden
     // Cerrado" se sale a "Orden de Combate", que es donde está el bono.
-    const siguientes = enteras
-      .flatMap((f) => [...f.related, ...f.links])
-      .filter((s) => !fichas.has(s) && s !== regla.slug);
-    const deSeguido =
+    const siguientes = [
+      ...new Set(
+        enteras.flatMap((f) => [...f.related, ...f.links]).filter((s) => !fichas.has(s) && s !== regla.slug),
+      ),
+    ];
+    const encontradas =
       siguientes.length > 0
         ? await db
             .select({
@@ -305,6 +310,10 @@ rulesRouter.get('/rules/:slug', async (req, res) => {
             .from(specialRules)
             .where(inArray(specialRules.slug, siguientes))
         : [];
+    // En el orden en que las nombran, no en el que las devuelve la base.
+    const deSeguido = siguientes
+      .map((s) => encontradas.find((f) => f.slug === s))
+      .filter((f) => f !== undefined);
     res.json({
       ...regla,
       rulings: await aclaracionesDe(regla.id),

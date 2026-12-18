@@ -23,9 +23,15 @@ import { sql } from 'drizzle-orm';
 import { db, toRows } from '../db/client.js';
 import { callLLM } from './llm-helper.js';
 import { log } from './logger.js';
+import {
+  INSTRUCCIONES_SELECTOR,
+  leerNombres,
+  MAX_REGLAS,
+  normalizarNombre,
+} from '@dobleuno/shared/oraculo';
 
-/** Cuántas reglas se le piden al LLM como máximo. */
-export const MAX_REGLAS = 6;
+export { leerNombres, MAX_REGLAS } from '@dobleuno/shared/oraculo';
+
 
 /** Corto a propósito: es un paso previo, la respuesta todavía no empezó. */
 const TIMEOUT_MS = 8_000;
@@ -41,12 +47,6 @@ interface Indice {
 
 let indice: Indice | null = null;
 
-function normalizar(nombre: string): string {
-  return nombre
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim();
-}
 
 async function cargarIndice(): Promise<Indice> {
   if (indice && indice.venceEn > Date.now()) return indice;
@@ -59,33 +59,14 @@ async function cargarIndice(): Promise<Indice> {
   for (const f of filas) {
     const nombre = String(f.title);
     nuevo.nombres.push(nombre);
-    nuevo.idPorNombre.set(normalizar(nombre), String(f.id));
+    nuevo.idPorNombre.set(normalizarNombre(nombre), String(f.id));
   }
   // Una base sin sembrar no se cachea: si no, seguiría "vacía" después del seed.
   if (nuevo.nombres.length > 0) indice = nuevo;
   return nuevo;
 }
 
-const INSTRUCCIONES =
-  'Sos un índice del reglamento de Warhammer: The Old World. Un jugador hace una consulta en ' +
-  'castellano, muchas veces describiendo una situación sin nombrar la regla. Identificá qué ' +
-  'reglas hay que leer para contestarla. Si lo que cuenta puede corresponder a más de una regla ' +
-  'parecida, incluí cada una: por ejemplo, "seguir" a un enemigo es "Follow Up" si cedió terreno y ' +
-  '"Pursuit" si retrocedió en buen orden o huyó, y "girar" a una unidad es "Turn" (90° o 180°) o "Wheel". Respondé sólo JSON: {"reglas":["..."]} con hasta ' +
-  `${MAX_REGLAS} nombres oficiales en inglés, del más al menos probable. Usá únicamente nombres ` +
-  'de esta lista, copiados tal cual. Si ninguna regla de la lista viene al caso, devolvé una ' +
-  'lista vacía.\n';
 
-/** Saca los nombres del JSON del LLM. Cualquier otra forma es una lista vacía. */
-export function leerNombres(respuesta: string): string[] {
-  try {
-    const json = JSON.parse(respuesta) as { reglas?: unknown } | null;
-    const reglas = json?.reglas;
-    return Array.isArray(reglas) ? reglas.filter((r): r is string => typeof r === 'string') : [];
-  } catch {
-    return [];
-  }
-}
 
 /**
  * Ids de los chunks de las reglas que vienen al caso, de más a menos probable.
@@ -100,7 +81,7 @@ export async function seleccionarReglas(pregunta: string): Promise<string[]> {
     if (nombres.length === 0) return [];
 
     const respuesta = await callLLM({
-      system: INSTRUCCIONES + nombres.join('\n'),
+      system: INSTRUCCIONES_SELECTOR + nombres.join('\n'),
       user: pregunta,
       temperature: 0,
       maxTokens: 300,
@@ -111,7 +92,7 @@ export async function seleccionarReglas(pregunta: string): Promise<string[]> {
     });
 
     const ids = leerNombres(respuesta)
-      .map((n) => idPorNombre.get(normalizar(n)))
+      .map((n) => idPorNombre.get(normalizarNombre(n)))
       .filter((id): id is string => id !== undefined);
     return [...new Set(ids)].slice(0, MAX_REGLAS);
   } catch (err) {
