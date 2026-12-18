@@ -4,7 +4,7 @@
  * El menú de tres líneas junta lo que antes eran dos barras de pestañas: las
  * secciones, el club, el idioma y la cuenta.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { FormattedMessage } from 'react-intl';
 import { KeyRound, Lock, LogIn, LogOut, MapPin, Menu, WifiOff } from 'lucide-react';
@@ -21,7 +21,8 @@ import { tx } from '../../lib/idioma.js';
 import { CON_CLUB, MENU } from '../../lib/modules.js';
 import { useUIStore } from '../../lib/store.js';
 
-export function Encabezado() {
+/** `barra`: una segunda fila fija, debajo (la ruta del reglamento). */
+export function Encabezado({ barra }: { barra?: ReactNode } = {}) {
   const [menu, setMenu] = useState(false);
   const [club, setClub] = useState(false);
   const online = useUIStore((s) => s.online);
@@ -67,6 +68,7 @@ export function Encabezado() {
         />
       )}
       {club && <InfoDelClub onClose={() => setClub(false)} />}
+      {barra}
     </header>
   );
 }

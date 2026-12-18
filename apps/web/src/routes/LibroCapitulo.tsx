@@ -5,13 +5,15 @@
  * plegadas: en "Reglas especiales" son 560 de 644, y casi nadie las lee todas.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { agruparCapitulo, armarLibro, VARIOS_EJERCITOS } from '@dobleuno/shared';
 
 import { CodexLayout } from '../components/codex/CodexLayout.js';
 import { TextoDeRegla } from '../components/codex/TextoDeRegla.js';
 import { Figuras } from '../components/codex/Figuras.js';
 import { AvisoDeCache } from '../components/codex/AvisoDeCache.js';
+import { BarraDelLibro } from '../components/codex/BarraDelLibro.js';
+import { IndiceDeTitulos, type GrupoDeTitulos } from '../components/codex/IndiceDeTitulos.js';
 import {
   leerCapitulo,
   listarSecciones,
@@ -38,6 +40,9 @@ export function LibroCapitulo() {
   const [error, setError] = useState<string | null>(null);
   const [capitulos, setCapitulos] = useState<string[]>([]);
   const hoja = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
+  /** La regla que está arriba de la pantalla: cierra la ruta del encabezado. */
+  const [leyendo, setLeyendo] = useState<CodexRule | null>(null);
 
   useEffect(() => {
     void listarSecciones().then((s) =>
@@ -49,6 +54,7 @@ export function LibroCapitulo() {
     let cancelado = false;
     setReglas(null);
     setError(null);
+    setLeyendo(null);
     void leerCapitulo(capitulo)
       .then((r) => {
         if (cancelado) return;
@@ -95,7 +101,9 @@ export function LibroCapitulo() {
     const observador = new IntersectionObserver(
       (entradas) => {
         const r = porSlug.get(entradas.find((e) => e.isIntersecting)?.target.id ?? '');
-        if (r) guardarMarcador({ capitulo, regla: r.slug, name: r.name, nameEs: r.nameEs });
+        if (!r) return;
+        setLeyendo(r);
+        guardarMarcador({ capitulo, regla: r.slug, name: r.name, nameEs: r.nameEs });
       },
       { rootMargin: '-15% 0px -80% 0px' },
     );
@@ -104,20 +112,44 @@ export function LibroCapitulo() {
   }, [reglas, capitulo, grupos]);
 
   const titulo = etiqueta(capitulo);
+
+  const titulos: GrupoDeTitulos[] = grupos.map((g) => ({
+    id: g.ejercito ?? 'todos',
+    nombre: g.ejercito === null || grupos.length === 1 ? undefined : nombreDeGrupo(g.ejercito),
+    titulos: g.reglas.map((r) => ({ id: r.slug, nombre: nombreVisible(r), dato: r.sourcePage ? `${tx('pág.', 'p.')} ${r.sourcePage}` : undefined })),
+  }));
+
+  // Ir a un título: si está en un grupo plegado, abrirlo. Se mueve acá y no por
+  // el hash, para que elegir dos veces el mismo también lleve.
+  const irA = (slug: string) => {
+    void navigate(`#${slug}`, { replace: true });
+    requestAnimationFrame(() => {
+      const destino = document.getElementById(slug);
+      destino?.closest('details')?.setAttribute('open', '');
+      destino?.scrollIntoView();
+    });
+  };
   const i = capitulos.indexOf(capitulo);
   const anterior = capitulos[i - 1];
   const siguiente = i >= 0 ? capitulos[i + 1] : undefined;
 
   return (
     <CodexLayout
+      barra={
+        <BarraDelLibro
+          ruta={[
+            { label: tx('Reglamento', 'Rulebook'), to: '/libro' },
+            ...(leyendo ? [{ label: titulo, to: `/libro/${capitulo}` }] : []),
+          ]}
+          actual={leyendo ? nombreVisible(leyendo) : titulo}
+          indice={<IndiceDeTitulos titulo={titulo} grupos={titulos} onElegir={irA} />}
+        />
+      }
       titulo={titulo}
       descripcion={tx(`${titulo}: capítulo del reglamento de The Old World.`, `${titulo}: a chapter of The Old World rulebook.`)}
     >
       <div className="codex-narrow codex-libro" ref={hoja}>
-        <Link to="/libro" className="codex-volver codex-no-print">
-          ← {tx('Índice del reglamento', 'Rulebook contents')}
-        </Link>
-        <h1 className="font-serif text-3xl leading-tight md:text-5xl">{titulo}</h1>
+        <h1 className="mt-6 font-serif text-3xl leading-tight md:text-5xl">{titulo}</h1>
         <hr className="codex-divider-accent my-4" />
 
         {error && <p>{error}</p>}
@@ -129,34 +161,6 @@ export function LibroCapitulo() {
               ? tx('Este capítulo no está guardado en el dispositivo.', 'This chapter is not saved on this device.')
               : tx('Ese capítulo no está en el reglamento.', 'That chapter is not in the rulebook.')}
           </p>
-        )}
-
-        {reglas && reglas.length > 0 && (
-          <details className="codex-no-print mb-6">
-            <summary className="flex min-h-11 cursor-pointer items-center codex-accent">
-              {tx('En este capítulo', 'In this chapter')}
-            </summary>
-            <ul className="codex-indice">
-              {grupos.map((g) =>
-                g.ejercito === null ? (
-                  g.reglas.map((r) => (
-                    <li key={r.slug}>
-                      <Link to={`#${r.slug}`} replace>
-                        {nombreVisible(r)}
-                      </Link>
-                    </li>
-                  ))
-                ) : (
-                  <li key={g.ejercito}>
-                    <Link to={`#${g.reglas[0]?.slug}`} replace>
-                      {nombreDeGrupo(g.ejercito)}
-                      <span className="codex-muted">{g.reglas.length}</span>
-                    </Link>
-                  </li>
-                ),
-              )}
-            </ul>
-          </details>
         )}
 
         {grupos.map((g) => {

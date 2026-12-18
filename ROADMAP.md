@@ -173,6 +173,14 @@ en [`doc/plan/PLAN-APK.md`](doc/plan/PLAN-APK.md).
   ([`doc/guias/APK.md`](doc/guias/APK.md)); el .apk pesa 48 MB; falta jugar una partida sólo con el
   teléfono.
 
+### Ola 29 — Moverse por el reglamento ✅
+
+Pedida el 2026-12-18.
+
+- [x] Botón de tres líneas con todos los títulos, en el índice y dentro de cada capítulo, para ir directo a
+  uno. Reemplaza "En este capítulo".
+- [x] Ruta de navegación fija arriba a la izquierda.
+
 ### Idea a evaluar — Consultar al oráculo con una foto 💡
 
 Fuera de las olas 13 a 22: no se implementa sin decisión del usuario.

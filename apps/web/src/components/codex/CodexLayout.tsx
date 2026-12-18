@@ -15,16 +15,18 @@ interface CodexLayoutProps {
   titulo: string;
   descripcion: string;
   children: ReactNode;
+  /** Segunda fila del encabezado, fija al bajar. */
+  barra?: ReactNode;
 }
 
-export function CodexLayout({ titulo, descripcion, children }: CodexLayoutProps) {
+export function CodexLayout({ titulo, descripcion, children, barra }: CodexLayoutProps) {
   usePielCodex();
   const { pathname } = useLocation();
 
   return (
     <div className="codex-surface">
       <MetaCodex titulo={titulo} descripcion={descripcion} />
-      <Encabezado />
+      <Encabezado barra={barra} />
 
       <main>{children}</main>
 

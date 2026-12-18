@@ -903,8 +903,8 @@ a.codex-block:hover {
 }
 .codex-libro article {
   padding-block: 1rem;
-  /* Que el encabezado fijo no tape el título al llegar por un enlace. */
-  scroll-margin-top: 3.5rem;
+  /* Que el encabezado fijo (con la ruta) no tape el título al llegar por un enlace. */
+  scroll-margin-top: 6.5rem;
 }
 .codex-libro article h2 {
   display: flex;
@@ -1029,6 +1029,32 @@ a.codex-block:hover {
 }
 
 /* ===== Ruta de la ficha ===== */
+
+/* En el reglamento la ruta va fija, en el encabezado, con el índice a la derecha. */
+.codex-barra-libro {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-top: 1px solid var(--codex-line);
+}
+.codex-barra-libro .codex-migas {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.codex-barra-libro .codex-icono {
+  margin-right: -0.75rem;
+}
+.codex-indice button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2.75rem;
+  text-align: left;
+  border-bottom: 1px solid var(--codex-line);
+  color: var(--codex-fg);
+}
 
 .codex-migas ol {
   display: flex;

@@ -8,6 +8,10 @@ Cada versión lista los cambios técnicos. Donde existe, se anida abajo la **bit
 ## [Unreleased]
 
 ### Added
+- **Índice de títulos en el reglamento:** un botón de tres líneas, a la derecha del encabezado, lista los
+  capítulos (en `/libro`) o las reglas del capítulo, con filtro y las de cada ejército plegadas. Lleva al
+  título elegido aunque esté plegado. Reemplaza el desplegable "En este capítulo".
+- **Ruta fija en el encabezado del reglamento:** Reglamento / capítulo / la regla que se está leyendo.
 - **Modo local para la app instalada** (`apps/web/src/local/`): la API contestada sin servidor. El
   reglamento viaja en un JSON (`npm run exportar:local -w @dobleuno/server`); listas, batallas, crónicas y
   fotos se guardan en archivos de la app; el oráculo busca con un índice propio que reproduce el de
