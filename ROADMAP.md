@@ -180,6 +180,7 @@ Pedida el 2026-12-18.
 - [x] Botón de tres líneas con todos los títulos, en el índice y dentro de cada capítulo, para ir directo a
   uno. Reemplaza "En este capítulo".
 - [x] Ruta de navegación fija arriba a la izquierda.
+- [x] Buscador fijo debajo de la ruta, que encuentra aunque la palabra esté a medias o mal escrita.
 
 ### Idea a evaluar — Consultar al oráculo con una foto 💡
 

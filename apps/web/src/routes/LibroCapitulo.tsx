@@ -105,7 +105,8 @@ export function LibroCapitulo() {
         setLeyendo(r);
         guardarMarcador({ capitulo, regla: r.slug, name: r.name, nameEs: r.nameEs });
       },
-      { rootMargin: '-15% 0px -80% 0px' },
+      // Debajo del encabezado fijo (ruta y buscador, unos 150 px).
+      { rootMargin: '-170px 0px -70% 0px' },
     );
     for (const el of hoja.current.querySelectorAll('article')) observador.observe(el);
     return () => observador.disconnect();

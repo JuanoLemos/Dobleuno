@@ -437,3 +437,19 @@ export async function statsLocales(): Promise<{ rules: number; items: number }> 
   const [rules, items] = await Promise.all([db.rules.count(), db.items.count()]);
   return { rules, items };
 }
+
+// ─── Buscador del reglamento ─────────────────────────────────────────────
+
+export interface Encontrada {
+  tipo: 'regla' | 'objeto' | 'unidad';
+  slug: string;
+  nombre: string;
+  nombreEs: string | null;
+  capitulo?: string;
+}
+
+/** Reglas, objetos y unidades por palabras, aunque estén mal escritas. */
+export async function buscarEnReglamento(q: string, signal?: AbortSignal): Promise<Encontrada[]> {
+  const res = await api<{ results: Encontrada[] }>(`/api/buscar?q=${encodeURIComponent(q)}&limit=30`, { signal });
+  return res.results;
+}

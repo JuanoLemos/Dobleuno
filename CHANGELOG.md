@@ -15,6 +15,10 @@ Cada versión lista los cambios técnicos. Donde existe, se anida abajo la **bit
   todas (menú, índice, fichas, sumar unidad, crónica). Lo que está bajo el dedo o el mouse se resalta, y el
   índice abre en la regla que se está leyendo. El menú principal pasa a un ícono de cuadrícula; las tres
   líneas quedan para el índice.
+- **Buscador fijo en el reglamento**, debajo de la ruta: reglas, objetos y unidades por palabras, en los
+  dos idiomas, sin acentos, con palabras a medias y con hasta 1 letra mal (2 en palabras largas).
+  Pesa más el nombre que el texto. `GET /api/buscar`; el mismo código (`@dobleuno/shared/buscador`) en el
+  servidor y en la app instalada.
 - **Ruta fija en el encabezado del reglamento:** Reglamento / capítulo / la regla que se está leyendo.
 - **Modo local para la app instalada** (`apps/web/src/local/`): la API contestada sin servidor. El
   reglamento viaja en un JSON (`npm run exportar:local -w @dobleuno/server`); listas, batallas, crónicas y

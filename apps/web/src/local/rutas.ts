@@ -34,6 +34,7 @@ const RUTAS: Array<[string, RegExp, Manejador]> = [
   ['GET', /^\/api\/units\/([^/]+)$/, ({ params }) => codex.unidad(params[0]!)],
   ['GET', /^\/api\/rulings$/, ({ query }) => codex.aclaraciones(query)],
   ['GET', /^\/api\/kb\/stats$/, () => codex.estadisticas()],
+  ['GET', /^\/api\/buscar$/, ({ query }) => codex.buscarFichas(query)],
 
   ['POST', /^\/api\/ask$/, ({ body }) => preguntar(body)],
 

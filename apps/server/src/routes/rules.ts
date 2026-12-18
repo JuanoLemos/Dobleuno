@@ -41,6 +41,7 @@ import { CAPITULOS_DE_GUIA, esEjercito, LARGO_DE_REGLA_CORTA } from '@dobleuno/s
 
 import { db, isDbHealthy } from '../db/client.js';
 import { units, specialRules, magicItems, rulings } from '../db/schema/kb.js';
+import { buscarEnReglamento } from '../lib/buscador.js';
 import { cargarEjercito, listarEjercitos } from '../lib/ejercitos.js';
 import { log } from '../lib/logger.js';
 import { IdiomaSchema, sinAcentos, type Idioma } from '../lib/texto.js';
@@ -663,6 +664,26 @@ rulesRouter.get('/kb/search', async (req, res) => {
   } catch (err) {
     log.error('Search failed', { error: (err as Error).message });
     res.status(500).json({ error: 'Search failed' });
+  }
+});
+
+// ─── Buscador del reglamento ──────────────────────────────────────────────
+
+const BuscarSchema = z.object({
+  q: z.string().trim().min(1).max(120),
+  limit: z.coerce.number().int().min(1).max(50).default(30),
+});
+
+/** Reglas, objetos y unidades por palabras, aunque estén mal escritas. */
+rulesRouter.get('/buscar', async (req, res) => {
+  const parsed = BuscarSchema.safeParse(req.query);
+  if (!parsed.success) return res.status(400).json({ error: 'Bad request', details: parsed.error.flatten() });
+  if (!(await exigirDb(res))) return;
+  try {
+    return res.json({ results: await buscarEnReglamento(parsed.data.q, parsed.data.limit) });
+  } catch (err) {
+    log.error('GET /buscar failed', { error: err instanceof Error ? err.message : String(err) });
+    return res.status(500).json({ error: 'Search failed' });
   }
 });
 

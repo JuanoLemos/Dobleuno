@@ -16,6 +16,7 @@ import {
   type ObjetoDeEjercito,
   type ResultadoDeLista,
 } from '@dobleuno/shared';
+import { buscar, fichasBuscables, indexar as indexarBusqueda, type Indice } from '@dobleuno/shared/buscador';
 import { sinAcentos, type Idioma } from '@dobleuno/shared/texto';
 import { composicionDe, enlazarReglas, indexarReglas, type IndiceDeReglas } from '@dobleuno/shared/unidades';
 
@@ -27,7 +28,7 @@ import {
   type FilaUnidad,
   type Reglamento,
 } from './reglamento.js';
-import { NoEncontrado, type Consulta } from './errores.js';
+import { ErrorLocal, NoEncontrado, type Consulta } from './errores.js';
 
 // ─── Ayudas ──────────────────────────────────────────────────────────────
 
@@ -399,4 +400,20 @@ export async function estadisticas() {
     itemsTranslated: rg.magicItems.filter((o) => o.descriptionEs !== null).length,
     unitsTranslated: rg.units.filter((u) => u.es !== null).length,
   };
+}
+
+// ─── Buscador del reglamento ─────────────────────────────────────────────
+
+let indiceDeBusqueda: Indice | null = null;
+
+/** Lo mismo que `GET /api/buscar` del servidor: el mismo código, sobre el paquete. */
+export async function buscarFichas(q: Consulta) {
+  const texto = (q.q ?? '').trim().slice(0, 120);
+  if (!texto) throw new ErrorLocal(400, 'Bad request');
+  const rg = await reglamento();
+  indiceDeBusqueda ??= indexarBusqueda(
+    fichasBuscables({ reglas: rg.specialRules, objetos: rg.magicItems, unidades: rg.units }),
+  );
+  const limite = Math.min(50, Math.max(1, Number.parseInt(q.limit ?? '30', 10) || 30));
+  return { results: buscar(indiceDeBusqueda, texto, limite) };
 }
