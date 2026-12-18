@@ -71,6 +71,7 @@ vía `diligencia-lock.json`; las de dominio (TOW) son del proyecto.
 |---|---|---|---|
 | doc/plan/PLAN.md | — | 2026-09-13 | Plan de ejecución de alto nivel |
 | doc/plan/PLAN-OLEADAS.md | — | 2026-09-13 | Brief por ola (0.5 → 7.1) |
+| doc/plan/PLAN-APK.md | — | 2026-12-17 | App instalable (.apk), olas 23 a 28 |
 | doc/qa/prompt-v0.1-results.md | — | 2026-07-09 | Resultados de la suite live del prompt |
 
 ## Legal

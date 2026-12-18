@@ -158,16 +158,17 @@ hechizos** y se sumaron. 10 aclaraciones no tienen ficha propia y se leen sólo 
 - [x] **Mesas y datos del club.** Fuera del menú y de la portada, sin borrar nada. Vuelven con `CON_CLUB`
   en `apps/web/src/lib/modules.ts`.
 
-### Idea a evaluar — App instalable (.apk) con todo adentro 💡
+### Olas 23 a 28 — App instalable (.apk) con todo adentro ⏳
 
-Pedida el 2026-12-17, para uso propio: la base de datos y el sistema en el teléfono, sin la computadora.
+Pedida el 2026-12-17, para uso propio: los datos y el sistema en el teléfono, sin la computadora. Plan completo
+en [`doc/plan/PLAN-APK.md`](doc/plan/PLAN-APK.md).
 
-- [ ] Hoy el teléfono es la pantalla: la base (Postgres) y el servidor (Node) corren en la computadora y no
-  entran tal cual en un .apk. Hay que pasar los datos a una base del teléfono (SQLite) y las consultas del
-  servidor a la app. El cliente se puede empaquetar con Capacitor.
-- [ ] El reglamento, las listas y las batallas andarían sin señal. El oráculo seguiría necesitando internet y
-  la clave de DeepSeek.
-- [ ] Definir cómo se respaldan los datos y cómo se actualiza el reglamento.
+- [ ] **23 — Prueba de que se puede:** un .apk mínimo que guarda datos, lee el reglamento y llama a DeepSeek.
+- [ ] **24 — El reglamento sin señal.**
+- [ ] **25 — Ejércitos y batallas en el teléfono,** con respaldo en un archivo.
+- [ ] **26 — Oráculo,** sin encontrar menos que hoy. Sigue necesitando internet y la clave de DeepSeek.
+- [ ] **27 — Crónicas y fotos.**
+- [ ] **28 — Terminación:** botón atrás, ícono, peso y guía de actualización.
 
 ### Idea a evaluar — Consultar al oráculo con una foto 💡
 
