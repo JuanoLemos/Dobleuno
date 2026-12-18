@@ -181,6 +181,8 @@ Pedida el 2026-12-18.
   uno. Reemplaza "En este capítulo".
 - [x] Ruta de navegación fija arriba a la izquierda.
 - [x] Buscador fijo debajo de la ruta, que encuentra aunque la palabra esté a medias o mal escrita.
+- [x] Reglas separadas de lo informativo: aclaraciones en recuadro de Nota, ambientación ocultable y
+  capítulos de guía marcados.
 
 ### Idea a evaluar — Consultar al oráculo con una foto 💡
 

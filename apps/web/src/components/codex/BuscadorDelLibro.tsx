@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, X } from 'lucide-react';
+import { esGuia } from '@dobleuno/shared';
 
 import { buscarEnReglamento, type Encontrada } from '../../lib/codex-api.js';
 import { mensajeDeError } from '../../lib/errores.js';
@@ -21,7 +22,8 @@ function nombreDe(r: Encontrada): string {
 function queEs(r: Encontrada): string {
   if (r.tipo === 'objeto') return tx('Objeto mágico', 'Magic item');
   if (r.tipo === 'unidad') return tx('Unidad', 'Unit');
-  return r.capitulo ? etiqueta(r.capitulo) : tx('Regla', 'Rule');
+  if (!r.capitulo) return tx('Regla', 'Rule');
+  return esGuia(r.capitulo) ? `${tx('Guía', 'Guide')} · ${etiqueta(r.capitulo)}` : etiqueta(r.capitulo);
 }
 
 /** Lleva a la regla dentro del libro; a los objetos y unidades, a su ficha. */

@@ -7,6 +7,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Menu, Search } from 'lucide-react';
 
+import { EtiquetaGuia } from './EtiquetaGuia.js';
 import { Ventana } from './Ventana.js';
 import { sinAcentos } from '@dobleuno/shared/texto';
 import { tx } from '../../lib/idioma.js';
@@ -16,6 +17,8 @@ export interface Titulo {
   nombre: string;
   /** Algo chico a la derecha: cuántas reglas, la página. */
   dato?: string | number;
+  /** Capítulo de guía, no de reglas de la batalla. */
+  guia?: boolean;
 }
 
 export interface GrupoDeTitulos {
@@ -78,7 +81,10 @@ export function IndiceDeTitulos({
             aria-current={t.id === actual ? 'true' : undefined}
             onClick={() => elegir(t.id)}
           >
-            {t.nombre}
+            <span className="flex min-w-0 items-center gap-2">
+              {t.nombre}
+              {t.guia && <EtiquetaGuia />}
+            </span>
             {t.dato !== undefined && <span className="codex-muted">{t.dato}</span>}
           </button>
         </li>

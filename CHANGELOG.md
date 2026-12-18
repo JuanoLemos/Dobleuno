@@ -15,6 +15,11 @@ Cada versión lista los cambios técnicos. Donde existe, se anida abajo la **bit
   todas (menú, índice, fichas, sumar unidad, crónica). Lo que está bajo el dedo o el mouse se resalta, y el
   índice abre en la regla que se está leyendo. El menú principal pasa a un ícono de cuadrícula; las tres
   líneas quedan para el índice.
+- **Reglas separadas de lo informativo:** las aclaraciones en cursiva del original ("Tené en cuenta que…",
+  "Notas: …", 427 líneas) van en un recuadro de Nota; los ejemplos, aparte; la ambientación queda más tenue y
+  se oculta con la pluma de la barra del reglamento (se recuerda en el dispositivo). Los capítulos de guía
+  (escenarios, campañas, juego equilibrado…) llevan la etiqueta "Guía". `clasificarCursiva` en
+  `lib/formato.ts`.
 - **Buscador fijo en el reglamento**, debajo de la ruta: reglas, objetos y unidades por palabras, en los
   dos idiomas, sin acentos, con palabras a medias y con hasta 1 letra mal (2 en palabras largas).
   Pesa más el nombre que el texto. `GET /api/buscar`; el mismo código (`@dobleuno/shared/buscador`) en el

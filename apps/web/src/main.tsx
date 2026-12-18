@@ -6,6 +6,8 @@ import { registerSW } from 'virtual:pwa-register';
 
 import App from './App.js';
 import { ProveedorDeIdioma } from './components/ProveedorDeIdioma.js';
+// La preferencia de ambientación se aplica antes de dibujar.
+import './lib/ambientacion.js';
 import { MODO_LOCAL } from './local/modo.js';
 import { prepararNativo } from './local/nativo.js';
 import './styles/tailwind.css';

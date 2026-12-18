@@ -21,6 +21,23 @@ function UnBloque({ bloque: b }: { bloque: Bloque }) {
       return <h3>{b.texto}</h3>;
     case 'ambientacion':
       return <p className="codex-ambientacion">{b.texto}</p>;
+    case 'aclaracion':
+      return (
+        <aside className="codex-aclaracion">
+          <b>{tx('Nota', 'Note')}</b>
+          <p>
+            <Prosa texto={b.texto.replace(/^notas?:\s*/i, '')} />
+          </p>
+        </aside>
+      );
+    case 'ejemplo':
+      return (
+        <aside className="codex-ejemplo">
+          <p>
+            <Prosa texto={b.texto} />
+          </p>
+        </aside>
+      );
     case 'nota':
       return <Nota texto={b.texto} />;
     case 'lista': {

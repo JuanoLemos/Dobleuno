@@ -4,6 +4,7 @@
  */
 import type { ReactNode } from 'react';
 
+import { BotonAmbientacion } from './BotonAmbientacion.js';
 import { BuscadorDelLibro } from './BuscadorDelLibro.js';
 import { Migas, type Miga } from './Migas.js';
 
@@ -12,6 +13,7 @@ export function BarraDelLibro({ ruta, actual, indice }: { ruta: Miga[]; actual: 
     <>
       <div className="codex-wide codex-barra-libro">
         <Migas ruta={ruta} actual={actual} />
+        <BotonAmbientacion />
         {indice}
       </div>
       <div className="codex-wide">

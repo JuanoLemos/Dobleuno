@@ -1,11 +1,12 @@
 /** /libro — el índice del reglamento, para leerlo de corrido. */
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { armarLibro } from '@dobleuno/shared';
+import { armarLibro, esGuia } from '@dobleuno/shared';
 
 import { CodexLayout } from '../components/codex/CodexLayout.js';
 import { AvisoDeCache } from '../components/codex/AvisoDeCache.js';
 import { BarraDelLibro } from '../components/codex/BarraDelLibro.js';
+import { EtiquetaGuia } from '../components/codex/EtiquetaGuia.js';
 import { IndiceDeTitulos } from '../components/codex/IndiceDeTitulos.js';
 import { listarCapitulos, nombreVisible, type Faceta, type MotivoDeCache } from '../lib/codex-api.js';
 import { etiqueta } from '../lib/etiquetas.js';
@@ -41,7 +42,7 @@ export function Libro() {
                 id: p.id,
                 nombre: nombreDeParte(p.id),
                 abierto: true,
-                titulos: p.capitulos.map((c) => ({ id: c, nombre: etiqueta(c), dato: cuantas.get(c) })),
+                titulos: p.capitulos.map((c) => ({ id: c, nombre: etiqueta(c), dato: cuantas.get(c), guia: esGuia(c) })),
               }))}
               onElegir={(c) => navigate(`/libro/${c}`)}
             />
@@ -81,7 +82,10 @@ export function Libro() {
               {p.capitulos.map((c) => (
                 <li key={c}>
                   <Link to={`/libro/${c}`}>
-                    {etiqueta(c)}
+                    <span className="flex items-center gap-2">
+                      {etiqueta(c)}
+                      {esGuia(c) && <EtiquetaGuia />}
+                    </span>
                     <span className="codex-muted">{cuantas.get(c)}</span>
                   </Link>
                 </li>

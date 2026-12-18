@@ -66,3 +66,20 @@ describe('lo que se resalta', () => {
     expect(partirEncabezado('No hace nada. Salvo esto: algo.')).toEqual(['', 'No hace nada. Salvo esto: algo.']);
   });
 });
+
+describe('cursivas del reglamento', () => {
+  it('separa aclaraciones, ejemplos y ambientación', async () => {
+    const { clasificarCursiva } = await import('../lib/formato.js');
+    expect(clasificarCursiva('Tené en cuenta que este modificador no es acumulativo.')).toBe('aclaracion');
+    expect(clasificarCursiva('Notas: el portador es Impetuoso.')).toBe('aclaracion');
+    expect(clasificarCursiva('Note that this modifier is not cumulative.')).toBe('aclaracion');
+    expect(clasificarCursiva('Por ejemplo, Jonathan decide su lista.')).toBe('ejemplo');
+    expect(clasificarCursiva('El Hechicero Skaven apunta con una garra carnosa.')).toBe('ambientacion');
+  });
+
+  it('una aclaración con asterisco no queda como nota del libro', () => {
+    expect(armarBloques('*Tené en cuenta que se tira todo.', ['i'])).toEqual([
+      { tipo: 'aclaracion', texto: 'Tené en cuenta que se tira todo.' },
+    ]);
+  });
+});

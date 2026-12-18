@@ -6,12 +6,28 @@
  * el original. Si no coincide con la cantidad de líneas, todo va como párrafos.
  */
 export type Bloque =
-  | { tipo: 'parrafo' | 'ambientacion' | 'titulo' | 'nota'; texto: string }
+  | { tipo: 'parrafo' | 'ambientacion' | 'aclaracion' | 'ejemplo' | 'titulo' | 'nota'; texto: string }
   | { tipo: 'lista'; numerada: boolean; items: string[] }
   | { tipo: 'tabla'; encabezado: string[]; filas: string[][] }
   | { tipo: 'perfil'; nombre: string; valores: Array<[string, string]>; reglas: string[] };
 
 const CELDA = /^t(\d+)\.(\d+)\.(\d+)(h?)$/;
+
+/**
+ * El original pone en cursiva tanto la ambientación como las aclaraciones de
+ * una regla ("Tené en cuenta que…", "Notas: …") y los ejemplos. Las dos últimas
+ * se juegan: se separan por cómo empiezan, en los dos idiomas.
+ */
+const ACLARACION =
+  /^\*?\s*(?:ten[eé]?r? en cuenta|not[aá] que|notas?\b|cabe se[nñ]alar|record[aá]|importante|aclaraci[oó]n|observ[aá]|note\b|notes\b|remember|it is worth noting|bear in mind)/i;
+const EJEMPLO = /^(?:por ejemplo|for example|ejemplo|example|en este [\p{L} ]*de ejemplo|in this example)/iu;
+
+/** Una línea en cursiva: aclaración, ejemplo o ambientación. */
+export function clasificarCursiva(linea: string): 'aclaracion' | 'ejemplo' | 'ambientacion' {
+  if (ACLARACION.test(linea)) return 'aclaracion';
+  if (EJEMPLO.test(linea)) return 'ejemplo';
+  return 'ambientacion';
+}
 
 export function armarBloques(texto: string, formato: string[] = []): Bloque[] {
   const lineas = texto.split('\n');
@@ -63,13 +79,17 @@ export function armarBloques(texto: string, formato: string[] = []): Bloque[] {
 
     const ultimo = bloques.at(-1);
     if (clase === 'w') bloques.push(perfil(linea));
-    else if (/^\*+\s*\S/.test(linea)) bloques.push({ tipo: 'nota', texto: linea });
+    else if (/^\*+\s*\S/.test(linea)) {
+      // "*Tené en cuenta…" es una aclaración; "*Extremadamente común", una nota del libro.
+      const sin = linea.replace(/^\*+\s*/, '');
+      bloques.push(ACLARACION.test(sin) ? { tipo: 'aclaracion', texto: sin } : { tipo: 'nota', texto: linea });
+    }
     else if (clase === 'l' || clase === 'o') {
       const numerada = clase === 'o';
       if (ultimo?.tipo === 'lista' && ultimo.numerada === numerada) ultimo.items.push(linea);
       else bloques.push({ tipo: 'lista', numerada, items: [linea] });
     } else if (clase === 'h') bloques.push({ tipo: 'titulo', texto: linea });
-    else bloques.push({ tipo: clase === 'i' ? 'ambientacion' : 'parrafo', texto: linea });
+    else bloques.push({ tipo: clase === 'i' ? clasificarCursiva(linea) : 'parrafo', texto: linea });
   });
   cerrarTabla();
   return bloques;

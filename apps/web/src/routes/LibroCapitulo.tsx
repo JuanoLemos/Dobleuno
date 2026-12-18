@@ -6,13 +6,14 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { agruparCapitulo, armarLibro, VARIOS_EJERCITOS } from '@dobleuno/shared';
+import { agruparCapitulo, armarLibro, esGuia, VARIOS_EJERCITOS } from '@dobleuno/shared';
 
 import { CodexLayout } from '../components/codex/CodexLayout.js';
 import { TextoDeRegla } from '../components/codex/TextoDeRegla.js';
 import { Figuras } from '../components/codex/Figuras.js';
 import { AvisoDeCache } from '../components/codex/AvisoDeCache.js';
 import { BarraDelLibro } from '../components/codex/BarraDelLibro.js';
+import { EtiquetaGuia } from '../components/codex/EtiquetaGuia.js';
 import { IndiceDeTitulos, type GrupoDeTitulos } from '../components/codex/IndiceDeTitulos.js';
 import {
   leerCapitulo,
@@ -151,6 +152,12 @@ export function LibroCapitulo() {
     >
       <div className="codex-narrow codex-libro" ref={hoja}>
         <h1 className="mt-6 font-serif text-3xl leading-tight md:text-5xl">{titulo}</h1>
+        {esGuia(capitulo) && (
+          <p className="mt-2 flex items-center gap-2 text-sm codex-muted">
+            <EtiquetaGuia />
+            {tx('Cómo organizar partidas: no son reglas de la batalla.', 'How to organise games: not battle rules.')}
+          </p>
+        )}
         <hr className="codex-divider-accent my-4" />
 
         {error && <p>{error}</p>}

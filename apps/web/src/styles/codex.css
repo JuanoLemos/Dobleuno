@@ -1114,7 +1114,7 @@ a.codex-block:hover {
     animation: none;
   }
 }
-.codex-barra-libro .codex-icono {
+.codex-barra-libro .codex-icono:last-child {
   margin-right: -0.75rem;
 }
 .codex-indice button {
@@ -1202,6 +1202,42 @@ a.codex-block:hover {
 .codex-ambientacion {
   font-style: italic;
   color: var(--codex-muted);
+  opacity: 0.85;
+}
+/* Leer sólo las reglas: la ambientación se oculta (botón de la pluma). */
+html[data-ambientacion='oculta'] .codex-ambientacion {
+  display: none;
+}
+/* Las aclaraciones se juegan: recuadro con el acento. */
+.codex-aclaracion {
+  padding: 0.625rem 0.75rem;
+  background: var(--codex-bg-elev);
+  border-left: 3px solid var(--codex-accent);
+  border-radius: 0 0.5rem 0.5rem 0;
+}
+.codex-aclaracion > b {
+  display: block;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: var(--codex-accent);
+}
+.codex-ejemplo {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.9375rem;
+  border-left: 3px solid var(--codex-line);
+}
+.codex-guia {
+  display: inline-block;
+  flex-shrink: 0;
+  padding: 0.0625rem 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--codex-muted);
+  border: 1px solid var(--codex-line);
+  border-radius: 999px;
+}
+.codex-ambientacion-boton[aria-pressed='true'] {
+  opacity: 0.55;
 }
 .codex-nota {
   padding-top: 0.625rem;
