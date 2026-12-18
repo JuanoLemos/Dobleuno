@@ -24,3 +24,6 @@ apps/web/public/datos/
 apps/web/android/app/src/main/assets/public/
 *.keystore
 *.jks
+
+# Originales de Gemini (pesados): a la app entran convertidos a WebP
+doc/marca/inbox/

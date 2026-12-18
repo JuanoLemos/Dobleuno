@@ -1,14 +1,24 @@
-<svg width="32" height="38" viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="dobleUno">
   <defs>
-    <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#c41e3a"/>
-      <stop offset="1" stop-color="#5e0e0e"/>
-    </linearGradient>
-    <linearGradient id="br" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#e0c283"/>
-      <stop offset="1" stop-color="#7d5a07"/>
-    </linearGradient>
+    <pattern id="raya-s" width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="2.4" stroke="#1E2B30" stroke-width="0.8"/>
+    </pattern>
   </defs>
-  <path d="M50 4 L96 4 L96 60 Q96 96 50 116 Q4 96 4 60 L4 4 Z" fill="url(#g1)" stroke="url(#br)" stroke-width="3"/>
-  <text x="50" y="68" text-anchor="middle" font-family="DM Serif Display, serif" font-size="44" fill="#f7f5f0" font-weight="bold">2·1</text>
+  <!-- Sello circular con anillo graduado -->
+  <circle cx="60" cy="60" r="57" fill="#E4E2D5"/>
+  <circle cx="60" cy="60" r="53" fill="none" stroke="#1E2B30" stroke-width="4" stroke-dasharray="5.55 5.55"/>
+  <circle cx="60" cy="60" r="55" fill="none" stroke="#1E2B30" stroke-width="1"/>
+  <circle cx="60" cy="60" r="51" fill="none" stroke="#1E2B30" stroke-width="1"/>
+  <!-- Dado uno -->
+  <g transform="rotate(-12 45 52)">
+    <rect x="30" y="37" width="32" height="32" rx="4" fill="url(#raya-s)" transform="translate(4 4)"/>
+    <rect x="28" y="35" width="32" height="32" rx="4" fill="#E4E2D5" stroke="#1E2B30" stroke-width="2"/>
+    <circle cx="44" cy="51" r="5" fill="#9B2335"/>
+  </g>
+  <!-- Dado dos -->
+  <g transform="rotate(10 76 70)">
+    <rect x="62" y="56" width="32" height="32" rx="4" fill="url(#raya-s)" transform="translate(4 4)"/>
+    <rect x="60" y="54" width="32" height="32" rx="4" fill="#E4E2D5" stroke="#1E2B30" stroke-width="2"/>
+    <circle cx="76" cy="70" r="5" fill="#9B2335"/>
+  </g>
 </svg>

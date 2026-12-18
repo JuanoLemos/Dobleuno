@@ -10,6 +10,7 @@ import { BookOpen, ScrollText, Swords, ArrowRight } from 'lucide-react';
 
 import { BolaDeCristal } from '../components/BolaDeCristal.js';
 import { Encabezado } from '../components/shell/Encabezado.js';
+import { Sigil } from '../components/Sigil.js';
 import { authClient } from '../lib/auth-client.js';
 import { cn } from '../lib/cn.js';
 import '../styles/portal.css';
@@ -364,57 +365,7 @@ function FeatureCard({
   );
 }
 
-/**
- * HeroSigil — versión grande del sigil "doble/uno" en heater shield,
- * fiel al portal-dobleuno.html. Se usa solo en la home (no en el app).
- */
+/** HeroSigil — el sigilo en grande, sólo en la home. */
 function HeroSigil() {
-  return (
-    <svg
-      className="sigil-mark"
-      width="240"
-      height="288"
-      viewBox="0 0 100 120"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id="hero-g" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#c41e3a" />
-          <stop offset="1" stopColor="#5e0e0e" />
-        </linearGradient>
-        <linearGradient id="hero-br" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#e0c283" />
-          <stop offset="1" stopColor="#7d5a07" />
-        </linearGradient>
-      </defs>
-      <path
-        d="M50 4 L96 4 L96 60 Q96 96 50 116 Q4 96 4 60 L4 4 Z"
-        fill="url(#hero-g)"
-        stroke="url(#hero-br)"
-        strokeWidth="3"
-      />
-      <text
-        x="50"
-        y="62"
-        textAnchor="middle"
-        fontFamily="DM Serif Display, serif"
-        fontSize="40"
-        fill="#f7f5f0"
-        fontStyle="italic"
-      >
-        doble
-      </text>
-      <text
-        x="50"
-        y="92"
-        textAnchor="middle"
-        fontFamily="DM Serif Display, serif"
-        fontSize="32"
-        fill="#e0c283"
-      >
-        uno
-      </text>
-    </svg>
-  );
+  return <Sigil size="full" className="h-60 w-60" />;
 }

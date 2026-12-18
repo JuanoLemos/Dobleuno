@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="dobleUno">
+  <defs>
+    <pattern id="raya-d" width="2.2" height="2.2" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+      <line x1="0" y1="0" x2="0" y2="2.2" stroke="#1E2B30" stroke-width="0.9"/>
+    </pattern>
+    <pattern id="raya-l" width="3.6" height="3.6" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)">
+      <line x1="0" y1="0" x2="0" y2="3.6" stroke="#1E2B30" stroke-width="0.7"/>
+    </pattern>
+  </defs>
+  <rect width="120" height="120" fill="#E4E2D5"/>
+  <g transform="translate(-1 -5)" stroke="#1E2B30" stroke-width="1.8" stroke-linejoin="round">
+    <!-- Dado uno, en perspectiva isométrica: cara de arriba lisa, costados rayados -->
+    <polygon points="18,39 44,54 44,84 18,69" fill="url(#raya-d)"/>
+    <polygon points="44,54 70,39 70,69 44,84" fill="url(#raya-l)"/>
+    <polygon points="44,24 70,39 44,54 18,39" fill="#E4E2D5"/>
+    <ellipse cx="44" cy="39" rx="5.4" ry="3.1" fill="#9B2335" stroke="none"/>
+    <!-- Dado dos -->
+    <polygon points="52,61 78,76 78,106 52,91" fill="#E4E2D5"/>
+    <polygon points="52,61 78,76 78,106 52,91" fill="url(#raya-d)"/>
+    <polygon points="78,76 104,61 104,91 78,106" fill="#E4E2D5"/>
+    <polygon points="78,76 104,61 104,91 78,106" fill="url(#raya-l)"/>
+    <polygon points="78,46 104,61 78,76 52,61" fill="#E4E2D5"/>
+    <ellipse cx="78" cy="61" rx="5.4" ry="3.1" fill="#9B2335" stroke="none"/>
+  </g>
+</svg>

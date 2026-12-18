@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dobleUno — tres logos de dados</title>
+<style>
+  :root { --tinta:#1E2B30; --noche:#151E22; --papel:#E4E2D5; --agua:#9DB4AE; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--papel); color: var(--tinta); font: 16px/1.45 'Alegreya Sans', system-ui, sans-serif; padding: 32px 20px 64px; }
+  main { max-width: 980px; margin: 0 auto; display: grid; gap: 28px; }
+  h1 { font: 700 28px Georgia, serif; }
+  .opcion { border: 1px solid var(--tinta); outline: .5px solid var(--tinta); outline-offset: 3px; padding: 20px; }
+  h2 { font: 700 21px Georgia, serif; }
+  p { color: rgb(30 43 48 / .75); margin: 2px 0 16px; max-width: 64ch; }
+  .fila { display: flex; flex-wrap: wrap; align-items: end; gap: 22px; }
+  .icono { width: 76px; height: 76px; border-radius: 18px; display: grid; place-items: center; overflow: hidden; }
+  .oscuro { background: var(--noche); } .claro { background: var(--agua); }
+  .firma { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--noche); color: var(--papel); }
+  .firma span { font: 700 22px Georgia, serif; letter-spacing: .02em; }
+  .chico { font-size: 13px; color: rgb(30 43 48 / .6); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Logo de dados: tres versiones</h1>
+
+  <section class="opcion">
+    <h2>A. Dados en el marco de mapa</h2>
+    <p>La primera propuesta. Marco cuadrado con graduación. A 24 px el marco compite con los dados.</p>
+    <div class="fila">
+      <img src="logo-dados.svg" width="120" alt="">
+      <img src="logo-dados.svg" width="48" alt="">
+      <img src="logo-dados.svg" width="24" alt="">
+      <div class="icono oscuro"><img src="logo-dados.svg" width="76" alt=""></div>
+      <div class="icono claro"><img src="logo-dados.svg" width="76" alt=""></div>
+      <div class="firma"><img src="logo-dados.svg" width="30" alt=""><span>dobleUno</span></div>
+    </div>
+  </section>
+
+  <section class="opcion">
+    <h2>B. Dados en el sello</h2>
+    <p>Los mismos dados, más grandes, dentro de un sello redondo graduado como el borde de un mapa. Entra bien en el ícono redondo de Android.</p>
+    <div class="fila">
+      <img src="logo-dados-sello.svg" width="120" alt="">
+      <img src="logo-dados-sello.svg" width="48" alt="">
+      <img src="logo-dados-sello.svg" width="24" alt="">
+      <div class="icono oscuro"><img src="logo-dados-sello.svg" width="66" alt=""></div>
+      <div class="icono claro"><img src="logo-dados-sello.svg" width="66" alt=""></div>
+      <div class="firma"><img src="logo-dados-sello.svg" width="30" alt=""><span>dobleUno</span></div>
+    </div>
+  </section>
+
+  <section class="opcion">
+    <h2>C. Dados en perspectiva</h2>
+    <p>Dos dados en isométrica, sin marco: cara de arriba lisa con el punto carmín y costados rayados como un grabado. Es la silueta más reconocible a lo lejos.</p>
+    <div class="fila">
+      <img src="logo-dados-iso.svg" width="120" alt="">
+      <img src="logo-dados-iso.svg" width="48" alt="">
+      <img src="logo-dados-iso.svg" width="24" alt="">
+      <div class="icono oscuro"><img src="logo-dados-iso.svg" width="76" alt=""></div>
+      <div class="icono claro"><img src="logo-dados-iso.svg" width="76" alt=""></div>
+      <div class="firma"><img src="logo-dados-iso.svg" width="30" alt=""><span>dobleUno</span></div>
+    </div>
+  </section>
+
+  <p class="chico">Tamaños: 120 px, 48 px (encabezado), 24 px (pestaña), ícono de la app en oscuro y en claro, y la firma con el nombre.</p>
+</main>
+</body>
+</html>

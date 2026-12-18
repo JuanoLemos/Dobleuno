@@ -1,32 +1,39 @@
+import { useId } from 'react';
+
 import { cn } from '../lib/cn.js';
 
 interface SigilProps {
   size?: 'mini' | 'full';
   className?: string;
-  /** Si se pasa, usa una PNG del brand kit. Si no, usa el SVG inline (default). */
+  /** Si se pasa, usa una imagen en lugar del SVG inline. */
   brandSrc?: string;
 }
 
-const dims = { mini: { w: 32, h: 38 } };
+const LADO = { mini: 32, full: 96 } as const;
+
+const TINTA = '#1E2B30';
+const PAPEL = '#E4E2D5';
+const CARMIN = '#9B2335';
 
 /**
- * Sigilo "2·1" en heater shield.
+ * El sigilo de dobleUno: dos dados en planta, cada uno con un punto carmín (el doble
+ * uno), dentro de un sello redondo con anillo graduado de mapa. Ver doc/marca/brief.md.
  *
- * - size="mini" (default): SVG inline compacto, 32×38, ideal para header.
- *   brandSrc="..."  →  PNG del brand kit (apps/web/public/brand/).
- *
- * El SVG inline es el fallback liviano. Para hero/landing usamos el iluminado
- * del brand kit (más impactante, pero más pesado).
+ * Es el mismo dibujo que public/sigil.svg, del que salen los íconos de la PWA y del APK.
+ * El tamaño final lo puede pisar `className` (por ejemplo `h-28 w-auto`).
  */
 export function Sigil({ size = 'mini', className, brandSrc }: SigilProps) {
+  const raya = `raya-${useId().replace(/:/g, '')}`;
+  const lado = LADO[size];
+
   if (brandSrc) {
     return (
       <img
         src={brandSrc}
         alt="dobleUno"
         className={cn('sigil-mark', className)}
-        width={dims.mini.w}
-        height={dims.mini.h}
+        width={lado}
+        height={lado}
         loading="eager"
         decoding="sync"
       />
@@ -35,39 +42,31 @@ export function Sigil({ size = 'mini', className, brandSrc }: SigilProps) {
   return (
     <svg
       className={cn('sigil-mark', className)}
-      width={dims.mini.w}
-      height={dims.mini.h}
-      viewBox="0 0 100 120"
+      width={lado}
+      height={lado}
+      viewBox="0 0 120 120"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
       <defs>
-        <linearGradient id={`g-${size}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#c41e3a" />
-          <stop offset="1" stopColor="#7e1313" />
-        </linearGradient>
-        <linearGradient id={`br-${size}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#e0c283" />
-          <stop offset="1" stopColor="#7d5a07" />
-        </linearGradient>
+        <pattern id={raya} width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="2.4" stroke={TINTA} strokeWidth="0.8" />
+        </pattern>
       </defs>
-      <path
-        d="M50 4 L96 4 L96 60 Q96 96 50 116 Q4 96 4 60 L4 4 Z"
-        fill={`url(#g-${size})`}
-        stroke={`url(#br-${size})`}
-        strokeWidth="3"
-      />
-      <text
-        x="50"
-        y="68"
-        textAnchor="middle"
-        fontFamily="DM Serif Display, serif"
-        fontSize="44"
-        fill="#f7f5f0"
-        fontWeight="bold"
-      >
-        2·1
-      </text>
+      <circle cx="60" cy="60" r="57" fill={PAPEL} />
+      <circle cx="60" cy="60" r="53" fill="none" stroke={TINTA} strokeWidth="4" strokeDasharray="5.55 5.55" />
+      <circle cx="60" cy="60" r="55" fill="none" stroke={TINTA} strokeWidth="1" />
+      <circle cx="60" cy="60" r="51" fill="none" stroke={TINTA} strokeWidth="1" />
+      <g transform="rotate(-12 45 52)">
+        <rect x="30" y="37" width="32" height="32" rx="4" fill={`url(#${raya})`} transform="translate(4 4)" />
+        <rect x="28" y="35" width="32" height="32" rx="4" fill={PAPEL} stroke={TINTA} strokeWidth="2" />
+        <circle cx="44" cy="51" r="5" fill={CARMIN} />
+      </g>
+      <g transform="rotate(10 76 70)">
+        <rect x="62" y="56" width="32" height="32" rx="4" fill={`url(#${raya})`} transform="translate(4 4)" />
+        <rect x="60" y="54" width="32" height="32" rx="4" fill={PAPEL} stroke={TINTA} strokeWidth="2" />
+        <circle cx="76" cy="70" r="5" fill={CARMIN} />
+      </g>
     </svg>
   );
 }

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Dobleuno">
+  <defs>
+    <pattern id="raya" width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="2.4" stroke="#1E2B30" stroke-width="0.8"/>
+    </pattern>
+  </defs>
+  <rect x="2" y="2" width="116" height="116" fill="#E4E2D5"/>
+  <!-- Marco graduado de mapa -->
+  <path d="M10 8 H110 M112 10 V110 M110 112 H10 M8 110 V10" fill="none" stroke="#1E2B30" stroke-width="4" stroke-dasharray="10 10"/>
+  <rect x="6" y="6" width="108" height="108" fill="none" stroke="#1E2B30" stroke-width="1"/>
+  <rect x="10" y="10" width="100" height="100" fill="none" stroke="#1E2B30" stroke-width="0.8"/>
+  <!-- Dado uno -->
+  <g transform="rotate(-10 45 50)">
+    <rect x="30" y="35" width="34" height="34" rx="4" fill="url(#raya)" transform="translate(4 4)"/>
+    <rect x="28" y="33" width="34" height="34" rx="4" fill="#E4E2D5" stroke="#1E2B30" stroke-width="1.8"/>
+    <circle cx="45" cy="50" r="4.6" fill="#9B2335"/>
+  </g>
+  <!-- Dado dos -->
+  <g transform="rotate(9 76 72)">
+    <rect x="61" y="57" width="34" height="34" rx="4" fill="url(#raya)" transform="translate(4 4)"/>
+    <rect x="59" y="55" width="34" height="34" rx="4" fill="#E4E2D5" stroke="#1E2B30" stroke-width="1.8"/>
+    <circle cx="76" cy="72" r="4.6" fill="#9B2335"/>
+  </g>
+</svg>

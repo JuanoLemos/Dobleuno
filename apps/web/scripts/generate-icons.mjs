@@ -1,17 +1,22 @@
 /**
- * Script para generar los iconos de la PWA desde el sigilo SVG.
- * Lee `public/sigil.svg` y produce PNGs en `public/icons/`:
- *   - icon-192.png       (192x192)
- *   - icon-512.png       (512x512)
- *   - icon-maskable.png  (512x512 con padding para Android adaptive)
- *   - apple-touch-icon.png (180x180)
+ * Genera los íconos de la PWA y del APK desde el sigilo (`public/sigil.svg`).
  *
- * Uso: node scripts/generate-icons.mjs
- * Dep: sharp (ya en devDependencies)
+ * PWA, en `public/icons/`:
+ *   - icon-192.png, icon-512.png, apple-touch-icon.png (180)
+ *   - icon-maskable.png (512, sigilo en el 70 % central)
+ *
+ * Android, en `android/app/src/main/res/mipmap-*`:
+ *   - ic_launcher.png y ic_launcher_round.png (48 dp)
+ *   - ic_launcher_foreground.png (108 dp; el sigilo ocupa los 66 dp seguros)
+ *   y el color de fondo del ícono adaptable en `values/ic_launcher_background.xml`.
+ *
+ * El fondo es la tinta nocturna de la marca (doc/marca/brief.md).
+ *
+ * Uso: npm run icons:generate -w apps/web
  */
 
 import sharp from 'sharp';
-import { readFileSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -19,49 +24,66 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = dirname(__dirname);
 const SIGIL = join(ROOT, 'public', 'sigil.svg');
 const OUT_DIR = join(ROOT, 'public', 'icons');
+const RES = join(ROOT, 'android', 'app', 'src', 'main', 'res');
+
+const FONDO_HEX = '#151E22';
+const FONDO = { r: 0x15, g: 0x1e, b: 0x22, alpha: 1 };
+const TRANSPARENTE = { r: 0, g: 0, b: 0, alpha: 0 };
+
+/** Densidades de Android: factor sobre 1 dp. */
+const DENSIDADES = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
+
+/** El sigilo a `lado` px, centrado en un lienzo de `lienzo` px. */
+async function sigiloEn(svg, lienzo, lado, fondo, redondo = false) {
+  const sigilo = await sharp(svg, { density: 384 }).resize(lado, lado).png().toBuffer();
+  const capas = [{ input: sigilo, gravity: 'center' }];
+  if (redondo) {
+    const r = lienzo / 2;
+    capas.push({
+      input: Buffer.from(`<svg width="${lienzo}" height="${lienzo}"><circle cx="${r}" cy="${r}" r="${r}"/></svg>`),
+      blend: 'dest-in',
+    });
+  }
+  return sharp({ create: { width: lienzo, height: lienzo, channels: 4, background: fondo } })
+    .composite(capas)
+    .png();
+}
 
 async function main() {
-  if (!existsSync(OUT_DIR)) {
-    mkdirSync(OUT_DIR, { recursive: true });
-  }
-
+  if (!existsSync(OUT_DIR)) mkdirSync(OUT_DIR, { recursive: true });
   const svg = readFileSync(SIGIL);
-  const svgBuffer = Buffer.from(svg);
 
-  const targets = [
-    { name: 'icon-192.png', size: 192 },
-    { name: 'icon-512.png', size: 512 },
-    { name: 'apple-touch-icon.png', size: 180 },
-  ];
-
-  for (const { name, size } of targets) {
-    await sharp(svgBuffer)
-      .resize(size, size, { fit: 'contain', background: { r: 10, g: 10, b: 10, alpha: 1 } })
-      .png()
-      .toFile(join(OUT_DIR, name));
-    console.log(`✓ ${name} (${size}x${size})`);
+  // PWA: el sigilo ocupa el 84 % del cuadrado.
+  for (const [nombre, lado] of [
+    ['icon-192.png', 192],
+    ['icon-512.png', 512],
+    ['apple-touch-icon.png', 180],
+  ]) {
+    await (await sigiloEn(svg, lado, Math.round(lado * 0.84), FONDO)).toFile(join(OUT_DIR, nombre));
+    console.log(`✓ ${nombre}`);
   }
+  await (await sigiloEn(svg, 512, Math.round(512 * 0.7), FONDO)).toFile(join(OUT_DIR, 'icon-maskable.png'));
+  console.log('✓ icon-maskable.png');
 
-  // Maskable: 512x512 con padding 10% (área segura central)
-  const maskableSize = 512;
-  const safeArea = Math.round(maskableSize * 0.7); // 70% del canvas
-  const innerSvg = await sharp(svgBuffer)
-    .resize(safeArea, safeArea, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
-    .png()
-    .toBuffer();
-
-  await sharp({
-    create: {
-      width: maskableSize,
-      height: maskableSize,
-      channels: 4,
-      background: { r: 10, g: 10, b: 10, alpha: 1 },
-    },
-  })
-    .composite([{ input: innerSvg, gravity: 'center' }])
-    .png()
-    .toFile(join(OUT_DIR, 'icon-maskable.png'));
-  console.log(`✓ icon-maskable.png (${maskableSize}x${maskableSize}, safe area 70%)`);
+  // Android.
+  if (!existsSync(RES)) {
+    console.log('· sin proyecto Android, se saltean los mipmap');
+    return;
+  }
+  for (const [densidad, f] of Object.entries(DENSIDADES)) {
+    const dir = join(RES, `mipmap-${densidad}`);
+    const icono = Math.round(48 * f);
+    const frente = Math.round(108 * f);
+    await (await sigiloEn(svg, icono, Math.round(icono * 0.84), FONDO)).toFile(join(dir, 'ic_launcher.png'));
+    await (await sigiloEn(svg, icono, Math.round(icono * 0.84), FONDO, true)).toFile(join(dir, 'ic_launcher_round.png'));
+    await (await sigiloEn(svg, frente, Math.round(66 * f), TRANSPARENTE)).toFile(join(dir, 'ic_launcher_foreground.png'));
+    console.log(`✓ mipmap-${densidad}`);
+  }
+  writeFileSync(
+    join(RES, 'values', 'ic_launcher_background.xml'),
+    `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">${FONDO_HEX}</color>\n</resources>\n`,
+  );
+  console.log(`✓ ic_launcher_background ${FONDO_HEX}`);
 }
 
 main().catch((err) => {

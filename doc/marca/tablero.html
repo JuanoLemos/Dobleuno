@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dobleUno — tablero de marca (C)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Alegreya+SC:wght@400;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --tinta: #1E2B30; --noche: #151E22; --papel: #E4E2D5;
+    --agua: #9DB4AE; --ocre: #B08A3E; --carmin: #9B2335;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    background:
+      linear-gradient(rgb(30 43 48 / .06) 1px, transparent 1px) 0 0 / 48px 48px,
+      linear-gradient(90deg, rgb(30 43 48 / .06) 1px, transparent 1px) 0 0 / 48px 48px,
+      var(--papel);
+    color: var(--tinta);
+    font: 16px/1.45 'Alegreya Sans', sans-serif;
+    padding: 48px 24px 96px;
+  }
+  main { max-width: 1040px; margin: 0 auto; }
+  h1, h2 { font-family: 'Alegreya', serif; font-weight: 700; }
+  h2 { font-size: 25px; margin-bottom: 4px; }
+  .nota { color: rgb(30 43 48 / .7); max-width: 62ch; margin-bottom: 20px; }
+  section { margin-top: 64px; }
+  /* Graduación de mapa bajo cada título */
+  .grad { height: 5px; border: 1px solid var(--tinta); margin: 10px 0 20px;
+    background: repeating-linear-gradient(90deg, var(--tinta) 0 24px, transparent 24px 48px); }
+  .marco { border: 1px solid var(--tinta); outline: .5px solid var(--tinta); outline-offset: 3px; background: var(--papel); }
+
+  header { display: flex; align-items: center; gap: 28px; }
+  header img { width: 132px; }
+  .marca { font-family: 'Alegreya SC', serif; font-size: 64px; letter-spacing: .14em; line-height: 1; }
+  .lema { font-family: 'Alegreya', serif; font-style: italic; font-size: 20px; margin-top: 8px; }
+
+  .simbolos { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 32px; }
+  .simbolo { padding: 24px; }
+  .simbolo h3 { font: 700 20px 'Alegreya', serif; }
+  .simbolo p { font-size: 14px; color: rgb(30 43 48 / .7); margin: 4px 0 16px; }
+  .tamanios { display: flex; align-items: end; gap: 20px; }
+  .icono { width: 72px; height: 72px; border-radius: 16px; display: grid; place-items: center; overflow: hidden; }
+  .icono.oscuro { background: var(--noche); }
+  .icono.oscuro img { filter: none; }
+  .icono.claro { background: var(--agua); }
+
+  .paleta { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; }
+  .color { height: 120px; padding: 10px; display: flex; flex-direction: column; justify-content: end; font-size: 14px; }
+  .color b { font: 700 16px 'Alegreya', serif; }
+
+  .tipos { display: grid; grid-template-columns: 1.3fr 1fr; gap: 32px; }
+  .t1 { font: 700 39px/1.15 'Alegreya', serif; }
+  .t2 { font: italic 20px/1.55 'Alegreya', serif; margin-top: 8px; }
+  .t3 { font: 400 16px/1.55 'Alegreya', serif; margin-top: 12px; max-width: 60ch; }
+  .region { font: 400 25px 'Alegreya SC', serif; letter-spacing: .3em; }
+  .ui { font-variant-numeric: tabular-nums; }
+  .ui div { display: flex; justify-content: space-between; border-bottom: 1px solid rgb(30 43 48 / .25); padding: 6px 0; }
+
+  /* Pantalla de ejemplo */
+  .pantallas { display: flex; flex-wrap: wrap; gap: 40px; }
+  .tel { width: 320px; height: 640px; border: 10px solid var(--tinta); border-radius: 36px; overflow: hidden;
+    background: var(--noche); color: var(--papel); display: flex; flex-direction: column; }
+  .tel.claro { background: var(--papel); color: var(--tinta); border-color: #3a4a50; }
+  .barra { display: flex; align-items: center; gap: 10px; padding: 18px 16px 12px; }
+  .barra img { width: 30px; }
+  .barra span { font: 700 20px 'Alegreya', serif; }
+  .tel .grad { margin: 0 16px 12px; border-color: currentColor; background: repeating-linear-gradient(90deg, currentColor 0 16px, transparent 16px 32px); }
+  .ejercito { margin: 0 16px 12px; padding: 12px; border: 1px solid currentColor; outline: .5px solid currentColor; outline-offset: 3px; }
+  .ejercito b { font: 700 18px 'Alegreya', serif; display: block; }
+  .ejercito small { opacity: .7; }
+  .pts { display: flex; justify-content: space-between; margin-top: 8px; font-variant-numeric: tabular-nums; }
+  .bar { height: 6px; margin-top: 6px; border: 1px solid currentColor;
+    background: linear-gradient(90deg, var(--ocre) var(--p), transparent var(--p)); }
+  .rival { color: var(--carmin); }
+  .tel.oscuro .rival { color: #D46A78; }
+  .accion { margin: auto 16px 16px; padding: 14px; text-align: center; background: var(--ocre); color: var(--noche); font-weight: 700; }
+  .iconos { margin-left: auto; display: flex; gap: 14px; }
+
+  .huecos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+  .hueco { aspect-ratio: 4 / 3; display: grid; place-items: center; text-align: center; padding: 16px; font-size: 14px;
+    background: repeating-linear-gradient(45deg, rgb(30 43 48 / .08) 0 1px, transparent 1px 6px); }
+  @media (max-width: 700px) { .tipos { grid-template-columns: 1fr; } .marca { font-size: 40px; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="logo-rosa.svg" alt="">
+    <div>
+      <h1 class="marca">dobleUno</h1>
+      <p class="lema">La carta de campaña para The Old World</p>
+    </div>
+  </header>
+
+  <section>
+    <h2>Símbolo</h2>
+    <div class="grad"></div>
+    <p class="nota">Dos puntos carmín: el doble uno del coraje demencial. Los dos conceptos se prueban en tamaño grande, en el encabezado y como ícono de la app.</p>
+    <div class="simbolos">
+      <div class="simbolo marco">
+        <h3>Rosa de los vientos</h3>
+        <p>Orientación, mando, mapa. Lee bien a 24 px porque la silueta es simple.</p>
+        <div class="tamanios">
+          <img src="logo-rosa.svg" width="120" alt="">
+          <img src="logo-rosa.svg" width="48" alt="">
+          <img src="logo-rosa.svg" width="24" alt="">
+          <div class="icono oscuro"><img src="logo-rosa.svg" width="60" alt=""></div>
+          <div class="icono claro"><img src="logo-rosa.svg" width="60" alt=""></div>
+        </div>
+      </div>
+      <div class="simbolo marco">
+        <h3>Dados en planta</h3>
+        <p>Más literal: los dos dados vistos desde arriba, como regimientos en el mapa.</p>
+        <div class="tamanios">
+          <img src="logo-dados.svg" width="120" alt="">
+          <img src="logo-dados.svg" width="48" alt="">
+          <img src="logo-dados.svg" width="24" alt="">
+          <div class="icono oscuro"><img src="logo-dados.svg" width="72" alt=""></div>
+          <div class="icono claro"><img src="logo-dados.svg" width="72" alt=""></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Paleta</h2>
+    <div class="grad"></div>
+    <div class="paleta">
+      <div class="color" style="background:var(--tinta);color:var(--papel)"><b>Tinta de agrimensor</b>#1E2B30 · texto y trazo</div>
+      <div class="color marco"><b>Papel de carta</b>#E4E2D5 · fondo claro</div>
+      <div class="color" style="background:var(--agua)"><b>Aguada de costa</b>#9DB4AE · superficies</div>
+      <div class="color" style="background:var(--ocre)"><b>Ocre de relieve</b>#B08A3E · la acción</div>
+      <div class="color" style="background:var(--carmin);color:var(--papel)"><b>Carmín de frontera</b>#9B2335 · el rival, errores</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Tipografía</h2>
+    <div class="grad"></div>
+    <div class="tipos">
+      <div>
+        <p class="region">Reikland</p>
+        <p class="t1">Caballeros del Reino a la carga</p>
+        <p class="t2">Alegreya para lo que tiene nombre: unidades, ejércitos, capítulos.</p>
+        <p class="t3">Una unidad que falla un chequeo de Pánico huye 2D6 pulgadas hacia el borde de mesa más cercano. Si saca doble uno, se queda y pelea.</p>
+      </div>
+      <div class="ui">
+        <div><span>Personajes</span><span>412 pts</span></div>
+        <div><span>Núcleo</span><span>760 pts</span></div>
+        <div><span>Especiales</span><span>528 pts</span></div>
+        <div><span>Singulares</span><span>300 pts</span></div>
+        <div><b>Total</b><b>2000 / 2000</b></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Una pantalla, dos temas</h2>
+    <div class="grad"></div>
+    <p class="nota">Primera prueba de cómo baja la marca a la app. Cada pantalla la definimos después, una por una.</p>
+    <div class="pantallas">
+      <div class="tel oscuro">
+        <div class="barra"><img src="logo-rosa.svg" alt=""><span>Ejércitos</span><span class="iconos"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="Oráculo"><circle cx="12" cy="11" r="7"/><path d="M7 20h10"/></svg><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="Menú"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/></svg></span></div>
+        <div class="grad"></div>
+        <div class="ejercito"><b>Hueste de Bretonia</b><small>Reino de Bretonia · Grand Melee</small>
+          <div class="pts"><span>1960 pts</span><span>98 %</span></div><div class="bar" style="--p:98%"></div></div>
+        <div class="ejercito"><b>Vanguardia de Altdorf</b><small>Imperio de los Hombres · Combined Arms</small>
+          <div class="pts"><span>1210 pts</span><span>60 %</span></div><div class="bar" style="--p:60%"></div></div>
+        <div class="ejercito rival"><b>Rival: Hordas del Norte</b><small>Última partida · derrota por 140</small></div>
+        <div class="accion">Nuevo ejército</div>
+      </div>
+      <div class="tel claro">
+        <div class="barra"><img src="logo-rosa.svg" alt=""><span>Ejércitos</span><span class="iconos"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="Oráculo"><circle cx="12" cy="11" r="7"/><path d="M7 20h10"/></svg><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="Menú"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/></svg></span></div>
+        <div class="grad"></div>
+        <div class="ejercito"><b>Hueste de Bretonia</b><small>Reino de Bretonia · Grand Melee</small>
+          <div class="pts"><span>1960 pts</span><span>98 %</span></div><div class="bar" style="--p:98%"></div></div>
+        <div class="ejercito"><b>Vanguardia de Altdorf</b><small>Imperio de los Hombres · Combined Arms</small>
+          <div class="pts"><span>1210 pts</span><span>60 %</span></div><div class="bar" style="--p:60%"></div></div>
+        <div class="ejercito rival"><b>Rival: Hordas del Norte</b><small>Última partida · derrota por 140</small></div>
+        <div class="accion">Nuevo ejército</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Imágenes para Nano Banana</h2>
+    <div class="grad"></div>
+    <p class="nota">Estos huecos se llenan con lo que genere Gemini. Los prompts están en prompts-nano-banana.md.</p>
+    <div class="huecos">
+      <div class="hueco marco" style="background:url(inbox/ingreso.jpg) center 60%/cover"></div>
+      <div class="hueco marco" style="background:url(inbox/portada-codex.jpg) center/cover"></div>
+      <div class="hueco marco" style="background:url(inbox/portada-ejercitos.jpg) center/cover"></div>
+      <div class="hueco marco" style="background:url(inbox/portada-batallas.jpg) center/cover"></div>
+      <div class="hueco marco" style="background:url(inbox/portada-cronicas.jpg) center/cover"></div>
+      <div class="hueco marco">Textura de papel de carta</div>
+      <div class="hueco marco">Viñetas grabadas (estados vacíos)</div>
+    </div>
+  </section>
+</main>
+</body>
+</html>
