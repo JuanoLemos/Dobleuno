@@ -1,5 +1,5 @@
 /**
- * Dobleuno — Tests del System Prompt v0.1
+ * Dobleuno — Tests del System Prompt
  *
  * Dos tipos de tests:
  *   1. Estáticos: verifican la estructura del prompt. Corren siempre.
@@ -81,7 +81,7 @@ const model = process.env.DEEPSEEK_MODEL || DEEPSEEK_DEFAULT_MODEL;
 
 describe('System prompt — estructura estática', () => {
   it('tiene una versión declarada', () => {
-    expect(PROMPT_VERSION).toBe('0.1');
+    expect(PROMPT_VERSION).toBe('0.2');
   });
 
   it('tiene una fecha de última actualización', () => {
@@ -96,7 +96,7 @@ describe('System prompt — estructura estática', () => {
     ['## Identidad'],
     ['## Lo que SABÉS'],
     ['## Lo que NO SABÉS'],
-    ['## Capacidades'],
+    ['## Cómo resolver una duda de reglas'],
     ['## Restricciones (NO)'],
     ['## Tono'],
     ['## Formato de respuesta (REGLAS DURAS)'],
@@ -131,17 +131,29 @@ describe('System prompt — estructura estática', () => {
     expect(labels).toEqual(['1', '2', '3', '4', '5']);
   });
 
-  it('menciona las 6 fases de TOW', () => {
-    expect(DOBLEUNO_SYSTEM_PROMPT).toContain('Start');
-    expect(DOBLEUNO_SYSTEM_PROMPT).toContain('Movement');
-    expect(DOBLEUNO_SYSTEM_PROMPT).toContain('Magic');
-    expect(DOBLEUNO_SYSTEM_PROMPT).toContain('Shooting');
-    expect(DOBLEUNO_SYSTEM_PROMPT).toContain('Combat');
-    expect(DOBLEUNO_SYSTEM_PROMPT).toContain('End');
+  // La v0.1 decía "6 fases" con una de magia, que es de 8ª edición.
+  it('nombra las 4 fases de TOW y aclara que no hay fase de magia', () => {
+    expect(DOBLEUNO_SYSTEM_PROMPT).toContain('**4 fases** (Estrategia, Movimiento, Disparo y Combate)');
+    expect(DOBLEUNO_SYSTEM_PROMPT).toContain('no hay fase de magia');
+    expect(DOBLEUNO_SYSTEM_PROMPT).not.toMatch(/6 fases/);
+  });
+
+  it('dice que las reglas salen de los fragmentos y no de la memoria', () => {
+    expect(DOBLEUNO_SYSTEM_PROMPT).toContain('Tu memoria del juego **no es una fuente**');
+    expect(DOBLEUNO_SYSTEM_PROMPT).toContain('## Cómo resolver una duda de reglas');
+    expect(DOBLEUNO_SYSTEM_PROMPT).toContain('**Encadená los fragmentos.**');
+  });
+
+  it('no promete agregar reglas a la base: no hay cómo', () => {
+    expect(DOBLEUNO_SYSTEM_PROMPT).not.toMatch(/la agrego a mi base/i);
+  });
+
+  it('los ejemplos citan con [cita:N], como pide el pedido', () => {
+    expect(DOBLEUNO_SYSTEM_PROMPT).toMatch(/\*Fuente: [^*\n]+\[cita:1\][^*\n]*\*/);
   });
 
   it('declara la versión del prompt en el cuerpo', () => {
-    expect(DOBLEUNO_SYSTEM_PROMPT).toContain('v0.1');
+    expect(DOBLEUNO_SYSTEM_PROMPT).toContain(`v${PROMPT_VERSION}`);
   });
 
   it('el prompt no menciona el LLM provider (debe ser provider-agnostic)', () => {

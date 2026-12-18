@@ -1,6 +1,6 @@
 /**
  * dobleUno — System Prompt del Asistente de Mesa
- * Versión: 0.1 · 2026-07-08
+ * Versión: 0.2 · 2026-12-18
  *
  * Este prompt define el comportamiento del AI que se invoca desde la mesa de juego.
  * Cambios se versionan y revisan antes de pasar a producción.
@@ -9,8 +9,8 @@
 
 import type { PromptContext } from './types.js';
 
-export const PROMPT_VERSION = '0.1';
-export const PROMPT_LAST_UPDATED = '2026-07-08';
+export const PROMPT_VERSION = '0.2';
+export const PROMPT_LAST_UPDATED = '2026-12-18';
 
 /**
  * Prompt base. Se concatena con contexto opcional (fase, unidades, listas)
