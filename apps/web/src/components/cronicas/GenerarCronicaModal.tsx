@@ -69,11 +69,11 @@ export function GenerarCronicaModal({ cronica, onClose, onGenerar }: GenerarCron
       role="dialog"
       aria-modal="true"
       aria-label={tx('Generar crónica', 'Generate chronicle')}
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-3 backdrop-blur-md"
       onClick={onClose}
     >
       <div
-        className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-forge-1 p-5 sm:rounded-2xl"
+        className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-2xl bg-forge-1 p-5 shadow-lifted"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between">

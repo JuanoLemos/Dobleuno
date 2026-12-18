@@ -142,7 +142,7 @@ export function LibroCapitulo() {
             ...(leyendo ? [{ label: titulo, to: `/libro/${capitulo}` }] : []),
           ]}
           actual={leyendo ? nombreVisible(leyendo) : titulo}
-          indice={<IndiceDeTitulos titulo={titulo} grupos={titulos} onElegir={irA} />}
+          indice={<IndiceDeTitulos titulo={titulo} grupos={titulos} actual={leyendo?.slug} onElegir={irA} />}
         />
       }
       titulo={titulo}

@@ -447,30 +447,43 @@ a.codex-block:hover {
 
 /* ===== Ventana — regla u objeto sin salir de donde se está ===== */
 
+/* Ventana emergente: flotante, redondeada y más chica que la pantalla, con lo
+   de atrás desenfocado. La misma para el menú, el índice, las fichas y los
+   selectores. */
 .codex-ventana-fondo {
   position: fixed;
   inset: 0;
   z-index: 50;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.65);
+  padding: calc(0.75rem + env(safe-area-inset-top)) 0.75rem calc(0.75rem + env(safe-area-inset-bottom));
+  background: rgba(0, 0, 0, 0.45);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  animation: codex-aparecer 160ms ease-out;
 }
 .codex-ventana {
   display: flex;
   flex-direction: column;
   width: 100%;
   max-width: 40rem;
-  max-height: 85dvh;
+  max-height: 85%;
+  overflow: hidden;
   color: var(--codex-fg);
   background: var(--codex-bg);
-  border-top: 2px solid var(--codex-accent);
+  border: 1px solid var(--codex-line);
+  border-radius: 1rem;
+  box-shadow: 0 1.5rem 3rem rgba(0, 0, 0, 0.45);
   outline: 0;
+  animation: codex-acercar 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .codex-ventana[data-completa] {
-  height: 100dvh;
+  height: 100%;
   max-height: none;
-  border-top: 0;
+}
+.codex-ventana[data-media] {
+  height: min(36rem, 78%);
 }
 .codex-ventana > header {
   display: flex;
@@ -494,6 +507,7 @@ a.codex-block:hover {
   place-items: center;
   width: 2.75rem;
   height: 2.75rem;
+  border-radius: 999px;
 }
 .codex-ventana-cuerpo {
   flex: 1;
@@ -504,33 +518,43 @@ a.codex-block:hover {
 .codex-ventana a {
   color: var(--codex-accent);
 }
+/* El menú: flotante a la derecha, de arriba hacia abajo. */
 .codex-ventana-fondo[data-lateral] {
-  align-items: stretch;
+  align-items: flex-start;
   justify-content: flex-end;
 }
 .codex-ventana-fondo[data-lateral] .codex-ventana {
-  width: min(20rem, 88vw);
-  max-height: none;
-  border-top: 0;
-  border-left: 1px solid var(--codex-accent);
-  animation: codex-entrar 180ms ease-out;
+  width: min(20rem, 100%);
+  max-height: 100%;
+  animation-name: codex-deslizar;
 }
-@keyframes codex-entrar {
+@keyframes codex-aparecer {
   from {
-    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+@keyframes codex-acercar {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.97);
+  }
+}
+@keyframes codex-deslizar {
+  from {
+    opacity: 0;
+    transform: translateX(1.5rem);
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .codex-ventana-fondo,
+  .codex-ventana,
   .codex-ventana-fondo[data-lateral] .codex-ventana {
     animation: none;
   }
 }
 @media (min-width: 40rem) {
-  .codex-ventana-fondo:not([data-lateral]) {
-    align-items: center;
-  }
   .codex-ventana[data-completa] {
-    height: 90dvh;
+    height: 85%;
   }
 }
 
@@ -1182,4 +1206,41 @@ a.codex-block:hover {
   margin-top: 0.5rem;
   padding-left: 1.125rem;
   list-style: disc;
+}
+
+/* ===== Resaltado al tocar (va al final: gana sobre los colores de arriba) ===== */
+
+/* Lo que está bajo el dedo o el mouse se marca; lo actual, con el acento. */
+.codex-indice a,
+.codex-indice button,
+.codex-menu section > a,
+.codex-menu section > button {
+  border-radius: 0.5rem;
+  transition: background-color 120ms ease, color 120ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.codex-indice a,
+.codex-indice button {
+  padding-inline: 0.5rem;
+}
+.codex-surface .codex-indice a:hover,
+.codex-surface .codex-indice a:active,
+.codex-surface .codex-indice a:focus-visible,
+.codex-indice a:hover,
+.codex-indice button:hover,
+.codex-indice a:active,
+.codex-indice button:active,
+.codex-indice a:focus-visible,
+.codex-indice button:focus-visible,
+.codex-menu section > a:hover,
+.codex-menu section > button:hover,
+.codex-menu section > a:active,
+.codex-menu section > button:active {
+  background: var(--codex-bg-elev);
+  color: var(--codex-accent);
+}
+.codex-indice [aria-current] {
+  background: var(--codex-bg-elev);
+  color: var(--codex-accent);
+  box-shadow: inset 3px 0 0 var(--codex-accent);
 }

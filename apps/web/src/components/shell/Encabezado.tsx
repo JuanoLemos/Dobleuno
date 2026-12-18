@@ -7,7 +7,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { FormattedMessage } from 'react-intl';
-import { KeyRound, Lock, LogIn, LogOut, MapPin, Menu, WifiOff } from 'lucide-react';
+import { KeyRound, LayoutGrid, Lock, LogIn, LogOut, MapPin, WifiOff } from 'lucide-react';
 
 import { InfoDelClub } from './InfoDelClub.js';
 import { BolaDeCristal } from '../BolaDeCristal.js';
@@ -55,7 +55,7 @@ export function Encabezado({ barra }: { barra?: ReactNode } = {}) {
           aria-label={tx('Abrir el menú', 'Open the menu')}
           onClick={() => setMenu(true)}
         >
-          <Menu size={24} />
+          <LayoutGrid size={22} />
         </button>
       </div>
       {menu && (

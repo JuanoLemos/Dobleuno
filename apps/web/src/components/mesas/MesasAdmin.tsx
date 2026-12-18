@@ -61,12 +61,12 @@ export function MesasAdmin({ mesas, sesiones, onClose, onChanged }: MesasAdminPr
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-3 backdrop-blur-md"
       onClick={onClose}
     >
       <div
         className={cn(
-          'flex w-full max-w-2xl flex-col rounded-t-2xl border border-forge-3 bg-forge-1 shadow-lifted sm:rounded-2xl',
+          'flex w-full max-w-2xl flex-col rounded-2xl border border-forge-3 bg-forge-1 shadow-lifted',
           'max-h-[90dvh] overflow-hidden',
         )}
         onClick={(e) => e.stopPropagation()}
@@ -354,12 +354,12 @@ function SesionForm({ sesion, mesas, onClose, onSaved }: SesionFormProps) {
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-[60] flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/45 p-3 backdrop-blur-md"
       onClick={onClose}
     >
       <div
         className={cn(
-          'w-full max-w-md rounded-t-2xl border border-forge-3 bg-forge-1 p-5 shadow-lifted sm:rounded-2xl',
+          'w-full max-w-md rounded-2xl border border-forge-3 bg-forge-1 p-5 shadow-lifted',
           'max-h-[90dvh] overflow-y-auto',
         )}
         onClick={(e) => e.stopPropagation()}
@@ -473,12 +473,12 @@ function MesaForm({ mesa, onClose, onSaved }: MesaFormProps) {
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-[60] flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/45 p-3 backdrop-blur-md"
       onClick={onClose}
     >
       <div
         className={cn(
-          'w-full max-w-md rounded-t-2xl border border-forge-3 bg-forge-1 p-5 shadow-lifted sm:rounded-2xl',
+          'w-full max-w-md rounded-2xl border border-forge-3 bg-forge-1 p-5 shadow-lifted',
           'max-h-[90dvh] overflow-y-auto',
         )}
         onClick={(e) => e.stopPropagation()}

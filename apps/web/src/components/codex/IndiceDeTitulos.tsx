@@ -4,8 +4,8 @@
  * Los grupos largos (las reglas de cada ejército) van plegados, y con muchos
  * títulos aparece un filtro.
  */
-import { useMemo, useState } from 'react';
-import { AlignLeft, Search } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Menu, Search } from 'lucide-react';
 
 import { Ventana } from './Ventana.js';
 import { sinAcentos } from '@dobleuno/shared/texto';
@@ -33,14 +33,23 @@ const CON_FILTRO = 20;
 export function IndiceDeTitulos({
   titulo,
   grupos,
+  actual,
   onElegir,
 }: {
   titulo: string;
   grupos: GrupoDeTitulos[];
+  /** El título que se está leyendo: va marcado y la lista abre en él. */
+  actual?: string;
   onElegir: (id: string) => void;
 }) {
   const [abierto, setAbierto] = useState(false);
   const [filtro, setFiltro] = useState('');
+  const marcado = useRef<HTMLButtonElement>(null);
+
+  // Al abrir, la lista arranca en lo que se está leyendo, como el salto de una conversación.
+  useEffect(() => {
+    if (abierto) marcado.current?.scrollIntoView({ block: 'center' });
+  }, [abierto]);
   const total = grupos.reduce((n, g) => n + g.titulos.length, 0);
 
   const visibles = useMemo(() => {
@@ -63,7 +72,12 @@ export function IndiceDeTitulos({
     <ul className="codex-indice">
       {ts.map((t) => (
         <li key={t.id}>
-          <button type="button" onClick={() => elegir(t.id)}>
+          <button
+            type="button"
+            ref={t.id === actual ? marcado : undefined}
+            aria-current={t.id === actual ? 'true' : undefined}
+            onClick={() => elegir(t.id)}
+          >
             {t.nombre}
             {t.dato !== undefined && <span className="codex-muted">{t.dato}</span>}
           </button>
@@ -82,10 +96,10 @@ export function IndiceDeTitulos({
         aria-label={tx('Ir a un título', 'Go to a heading')}
         onClick={() => setAbierto(true)}
       >
-        <AlignLeft size={22} />
+        <Menu size={22} />
       </button>
       {abierto && (
-        <Ventana titulo={titulo} onClose={() => setAbierto(false)} completa>
+        <Ventana titulo={titulo} onClose={() => setAbierto(false)} media>
           {total > CON_FILTRO && (
             <label className="codex-search mb-3">
               <Search size={16} className="shrink-0" style={{ color: 'var(--codex-muted)' }} />
@@ -104,7 +118,9 @@ export function IndiceDeTitulos({
               <div key={g.id}>{lista(g.titulos)}</div>
             ) : (
               // Con filtro, los grupos que quedan se muestran abiertos.
-              <details key={g.id} className="codex-grupo" open={g.abierto || filtro.trim() !== '' || visibles.length === 1}>
+              <details key={g.id} className="codex-grupo" open={
+                  g.abierto || filtro.trim() !== '' || visibles.length === 1 || g.titulos.some((t) => t.id === actual)
+                }>
                 <summary>
                   {g.nombre}
                   <span className="codex-muted">{g.titulos.length}</span>
