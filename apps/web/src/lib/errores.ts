@@ -24,6 +24,19 @@ function porCodigo(codigo: string): string | null {
       return tx('Esta crónica ya se generó el máximo de veces.', 'This chronicle has already been generated the maximum number of times.');
     case 'Not enough context':
       return tx('La batalla todavía no tiene datos para contar.', 'The battle does not have enough recorded yet.');
+    // Sólo en la app instalada, que le habla a DeepSeek con la clave del usuario.
+    case 'Missing DeepSeek key':
+      return tx(
+        'Falta la clave de DeepSeek. Cargala en Menú → Clave de DeepSeek y respaldo.',
+        'The DeepSeek key is missing. Add it in Menu → DeepSeek key and backup.',
+      );
+    case 'Invalid DeepSeek key':
+      return tx(
+        'DeepSeek rechazó la clave. Revisala en Menú → Clave de DeepSeek y respaldo.',
+        'DeepSeek rejected the key. Check it in Menu → DeepSeek key and backup.',
+      );
+    case 'Not available offline':
+      return tx('Esto no está en la app instalada.', 'This is not available in the installed app.');
     case 'Oracle has no credit':
       return tx('El oráculo se quedó sin saldo en DeepSeek.', 'The oracle has run out of DeepSeek credit.');
     default:

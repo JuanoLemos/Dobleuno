@@ -14,6 +14,7 @@
 import { api, ApiError } from './api.js';
 import { apiBase } from './env.js';
 import { lang } from './idioma.js';
+import { MODO_LOCAL } from '../local/modo.js';
 import type { Cronica, CronicaFoto, TonoCronica, VisibilidadCronica } from '@dobleuno/shared';
 
 export interface GenerarInput {
@@ -75,6 +76,15 @@ export const cronicasApi = {
    * que él mismo genera — si lo seteamos a mano, el server no puede parsear.
    */
   async uploadFoto(cronicaId: string, file: Blob, filename = 'foto.jpg'): Promise<CronicaFoto> {
+    if (MODO_LOCAL) {
+      const [{ subirFoto }, { comoApiError }] = await Promise.all([
+        import('../local/cronicas.js'),
+        import('../local/rutas.js'),
+      ]);
+      return subirFoto(cronicaId, file).catch((err: unknown) => {
+        throw comoApiError(err);
+      });
+    }
     const form = new FormData();
     form.append('foto', file, filename);
 
@@ -105,5 +115,7 @@ export const cronicasApi = {
 
 /** URL absoluta de una foto: el server la sirve desde su propio origen. */
 export function fotoUrl(foto: CronicaFoto): string {
+  // En la app instalada la foto es un archivo del teléfono: la URL ya es completa.
+  if (/^[a-z][a-z0-9+.-]*:/i.test(foto.url)) return foto.url;
   return `${apiBase()}${foto.url}`;
 }

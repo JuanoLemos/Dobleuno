@@ -8,6 +8,10 @@ import { useState } from 'react';
 import type { Figura } from '@dobleuno/shared';
 
 import { lang } from '../../lib/idioma.js';
+import { MODO_LOCAL } from '../../local/modo.js';
+
+/** En la app instalada las figuras viajan con el reglamento. */
+const CARPETA = MODO_LOCAL ? '/datos/figuras' : '/api/media/libro';
 
 export function Figuras({ figuras }: { figuras?: Figura[] }) {
   if (!figuras?.length) return null;
@@ -28,7 +32,7 @@ function UnaFigura({ figura: f }: { figura: Figura }) {
     <figure>
       {!falta && (
         <img
-          src={`/api/media/libro/${encodeURIComponent(f.archivo)}`}
+          src={`${CARPETA}/${encodeURIComponent(f.archivo)}`}
           alt={epigrafe}
           width={f.ancho || undefined}
           height={f.alto || undefined}

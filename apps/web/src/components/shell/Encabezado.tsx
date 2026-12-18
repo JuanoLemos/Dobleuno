@@ -7,12 +7,13 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { FormattedMessage } from 'react-intl';
-import { Lock, LogIn, LogOut, MapPin, Menu, WifiOff } from 'lucide-react';
+import { KeyRound, Lock, LogIn, LogOut, MapPin, Menu, WifiOff } from 'lucide-react';
 
 import { InfoDelClub } from './InfoDelClub.js';
 import { BolaDeCristal } from '../BolaDeCristal.js';
 import { SelectorDeIdioma } from '../SelectorDeIdioma.js';
 import { SelectorDeTema } from '../SelectorDeTema.js';
+import { MODO_LOCAL } from '../../local/modo.js';
 import { Sigil } from '../Sigil.js';
 import { Ventana } from '../codex/Ventana.js';
 import { authClient } from '../../lib/auth-client.js';
@@ -109,6 +110,12 @@ function MenuPrincipal({ onClose, onClub }: { onClose: () => void; onClub: () =>
           <h3>{tx('Configuración', 'Settings')}</h3>
           <SelectorDeTema />
           <SelectorDeIdioma enMenu />
+          {MODO_LOCAL && (
+            <NavLink to="/ajustes" onClick={onClose}>
+              <KeyRound size={20} />
+              {tx('Clave de DeepSeek y respaldo', 'DeepSeek key and backup')}
+            </NavLink>
+          )}
           {/* Entra sin contraseña: no hay sesión que cerrar. */}
           {usuario?.sinIngreso ? null : usuario ? (
             <>

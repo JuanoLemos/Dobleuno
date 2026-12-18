@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:local": "vite --mode apk",
+    "build:apk": "tsc -b && vite build --mode apk && node scripts/podar-apk.mjs && cap sync android",
     "build": "tsc -b && vite build",
     "preview": "vite preview --host",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
@@ -14,6 +16,12 @@
     "icons:generate": "node scripts/generate-icons.mjs"
   },
   "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/preferences": "^9.0.2",
+    "@capacitor/share": "^9.0.2",
     "@dobleuno/shared": "*",
     "clsx": "^2.1.1",
     "dexie": "^4.0.10",
@@ -25,11 +33,13 @@
     "react-hook-form": "^7.54.2",
     "react-intl": "^7.0.0",
     "react-router-dom": "^6.28.0",
+    "snowball-stemmers": "^0.6.0",
     "tailwind-merge": "^2.5.5",
     "zod": "^3.24.1",
     "zustand": "^5.0.2"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.2.0",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.1.0",

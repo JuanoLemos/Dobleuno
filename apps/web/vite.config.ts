@@ -3,10 +3,15 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import path from 'node:path';
 
-export default defineConfig({
+/**
+ * `--mode apk` arma la app instalada: modo local (sin servidor) y sin service
+ * worker, que en un .apk no hace falta — todo ya está en el teléfono.
+ */
+export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
     VitePWA({
+      disable: mode === 'apk',
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'sigil.svg', 'robots.txt'],
       manifest: {
@@ -42,6 +47,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        // El reglamento empaquetado es del modo local: la web lo pide al servidor.
+        globIgnores: ['datos/**'],
         /**
          * Brand kit (escudos, heroes, tiles) tiene assets de 3-7 MB.
          * Default de workbox es 2 MiB → subimos a 10 MiB para que entren
@@ -127,7 +134,7 @@ export default defineConfig({
   },
   build: {
     outDir: 'dist',
-    sourcemap: true,
+    sourcemap: mode !== 'apk',
     target: 'es2022',
     rollupOptions: {
       output: {
@@ -138,4 +145,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));

@@ -3,6 +3,7 @@
  * Lanza ApiError con status + body parseado.
  */
 import { apiBase } from './env.js';
+import { MODO_LOCAL } from '../local/modo.js';
 
 export class ApiError extends Error {
   constructor(
@@ -24,6 +25,12 @@ export async function api<T = unknown>(
   path: string,
   options: RequestOptions = {},
 ): Promise<T> {
+  // En la app instalada no hay servidor: contesta el modo local.
+  if (MODO_LOCAL) {
+    const { pedirLocal } = await import('../local/rutas.js');
+    return pedirLocal<T>(path, options);
+  }
+
   const { body, query, headers, ...rest } = options;
 
   // Build URL with query. La base sale de apiBase(): con VITE_API_URL vacío

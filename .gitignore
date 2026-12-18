@@ -18,3 +18,9 @@ data/translated/
 data/translated.tmp/
 data/images/
 nppBackup/
+
+# Reglamento empaquetado para el modo local (.apk): contenido de Games Workshop
+apps/web/public/datos/
+apps/web/android/app/src/main/assets/public/
+*.keystore
+*.jks
