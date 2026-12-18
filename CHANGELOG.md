@@ -8,6 +8,16 @@ Cada versión lista los cambios técnicos. Donde existe, se anida abajo la **bit
 ## [Unreleased]
 
 ### Added
+- **Modo local para la app instalada** (`apps/web/src/local/`): la API contestada sin servidor. El
+  reglamento viaja en un JSON (`npm run exportar:local -w @dobleuno/server`); listas, batallas, crónicas y
+  fotos se guardan en archivos de la app; el oráculo busca con un índice propio que reproduce el de
+  Postgres (mismas palabras vacías y raíces) y llama a DeepSeek con la clave que carga el usuario.
+- Pantalla **Configuración** (`/ajustes`, sólo en la app instalada): clave de DeepSeek y respaldo en un
+  archivo.
+- **Proyecto Android con Capacitor 9** (`apps/web/android`), `npm run build:apk -w @dobleuno/web`, ícono y
+  arranque con el escudo. Guía en `doc/guias/APK.md`.
+- `packages/shared` suma el armado de las preguntas al oráculo y de las crónicas, que antes estaba sólo en
+  el servidor.
 - **Colores crema**, además de los oscuros: se eligen en el menú y quedan en el dispositivo. Los de los dos
   temas están en `styles/tema.css`, con un test que exige contraste 4,5:1.
 - Sección **Favoritos** en el menú, con las reglas guardadas por capítulo. Reemplaza al filtro de Reglas.

@@ -1,6 +1,6 @@
 # Plan — dobleUno instalable en el teléfono (.apk)
 
-**Fecha:** 2026-12-17 · **Estado:** propuesto, sin empezar · **Olas:** 23 a 28
+**Fecha:** 2026-12-17 · **Estado:** en curso: modo local hecho y verificado en el navegador; falta compilar y probar en el teléfono · **Olas:** 23 a 28
 
 ## Qué se busca
 
@@ -26,10 +26,14 @@ el oráculo, sin señal. Es para uso propio: no va a Google Play ni se comparte 
    local; en la computadora, el servidor. Las pantallas no cambian.
 3. **El reglamento viaja como archivo de sólo lectura**, se carga en memoria y se busca ahí. Con 6 MB no hace
    falta una base.
-4. **Lo que escribe el usuario va a SQLite nativo** (listas, batallas, crónicas) y las fotos al almacenamiento
-   privado de la app. No a IndexedDB: Android puede vaciarla si falta espacio.
-5. **La clave de DeepSeek la carga el usuario en Configuración** y queda en el almacén seguro del teléfono.
-   Nunca va dentro del .apk: de ahí se puede extraer.
+4. **Lo que escribe el usuario va a archivos JSON** en la carpeta privada de la app (listas, batallas,
+   crónicas) y las fotos a la misma carpeta. No a IndexedDB: Android puede vaciarla si falta espacio.
+   *Cambió el 2026-12-18:* el plan decía SQLite. Con decenas de listas y batallas, un archivo por colección
+   alcanza, no suma un plugin nativo y el respaldo es copiar esos archivos. Cada archivo lleva su versión.
+5. **La clave de DeepSeek la carga el usuario en Configuración** y queda en las preferencias de la app,
+   que otras apps no pueden leer. Nunca va dentro del .apk: de ahí se puede extraer.
+   *Cambió el 2026-12-18:* el plan decía almacén cifrado. Capacitor no trae uno oficial; queda pendiente si
+   se quiere sumar uno.
 6. **Sin cuentas.** El teléfono ya es de una sola persona.
 
 **Descartado — llevar Postgres al teléfono (PGlite).** Conservaría las consultas, pero en el teléfono guarda en
@@ -96,6 +100,19 @@ fracasar el plan.
 - Decidir si el servidor se conserva. Hasta acá sigue funcionando como siempre.
 
 **Lista cuando:** se juega una partida entera sólo con el teléfono.
+
+## Cómo va (2026-12-18)
+
+Se hizo en otro orden que el de las olas: primero todo lo que no necesita instalar herramientas.
+
+| Ola | Estado |
+|---|---|
+| 23 | Capacitor 9 y proyecto Android creados. Falta JDK y SDK (pendiente del ok del usuario), la firma y probar en el teléfono |
+| 24 | Hecha. 249 de 249 pedidos del Codex iguales entre servidor y local |
+| 25 | Hecha, con respaldo en archivo. Falta la prueba de desinstalar y reinstalar en el teléfono |
+| 26 | Hecha. Con las 58 preguntas actuales (las 41 originales más las de efectos y foros), entre las 5 primeras: 50 en el servidor y 50 en local |
+| 27 | Hecha, en el navegador. Las fotos no se reducen antes de guardar: límite de 8 MB cada una |
+| 28 | Botón atrás, ícono, arranque y arte sin uso fuera. Guía en [`doc/guias/APK.md`](../guias/APK.md). Falta medir el .apk |
 
 ## Riesgos
 

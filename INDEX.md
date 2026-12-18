@@ -25,6 +25,7 @@ Gestionadas por /updoc. La versión se actualiza tras sync exitoso.
 | Archivo | Versión | Última actualización | Resumen (L0) |
 |---|---|---|---|
 | doc/guias/deploy.md | v2.0.0 | 2026-09-14 | Un VPS, un compose: configurar, levantar, cargar el corpus, backups |
+| doc/guias/APK.md | — | 2026-12-18 | Armar, firmar, instalar y respaldar la app del teléfono |
 | doc/guias/identidad.md | template | 2026-09-14 | Identidad del sistema (canónica de Diligencia) |
 | doc/RELEASING.md | v2.2.0 | 2026-12-17 | Convención de versionado, tabla de releases y fundamento del major |
 | doc/Sources.md | v1.2.0 | 2026-09-14 | Atribución de fuentes y qué se almacena del corpus |
