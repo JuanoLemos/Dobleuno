@@ -163,7 +163,8 @@ hechizos** y se sumaron. 10 aclaraciones no tienen ficha propia y se leen sólo 
 Pedida el 2026-12-17, para uso propio: los datos y el sistema en el teléfono, sin la computadora. Plan completo
 en [`doc/plan/PLAN-APK.md`](doc/plan/PLAN-APK.md).
 
-- [ ] **23 — Prueba de que se puede:** .apk compilado y firmado; falta probarlo en el teléfono.
+- [x] **23 — Prueba de que se puede:** .apk firmado, instalado y probado en el teléfono del usuario (2026-12-18),
+  oráculo incluido.
 - [x] **24 — El reglamento sin señal.** 249 de 249 pedidos del Codex iguales al servidor.
 - [x] **25 — Ejércitos y batallas en el teléfono,** con respaldo en un archivo.
 - [x] **26 — Oráculo,** sin encontrar menos que hoy: 50 de 58 entre las 5 primeras, igual que el servidor.

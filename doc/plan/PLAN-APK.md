@@ -1,6 +1,6 @@
 # Plan — dobleUno instalable en el teléfono (.apk)
 
-**Fecha:** 2026-12-17 · **Estado:** en curso: .apk firmado de 48 MB; falta probarlo en el teléfono · **Olas:** 23 a 28
+**Fecha:** 2026-12-17 · **Estado:** instalado y andando en el teléfono; falta jugar una partida entera sólo con él · **Olas:** 23 a 28
 
 ## Qué se busca
 
@@ -107,7 +107,7 @@ Se hizo en otro orden que el de las olas: primero todo lo que no necesita instal
 
 | Ola | Estado |
 |---|---|
-| 23 | JDK 21 y SDK instalados, .apk compilado y firmado. Falta probarlo en el teléfono |
+| 23 | Hecha. Instalado en el teléfono del usuario el 2026-12-18; todo anda, oráculo incluido |
 | 24 | Hecha. 249 de 249 pedidos del Codex iguales entre servidor y local |
 | 25 | Hecha, con respaldo en archivo. Falta la prueba de desinstalar y reinstalar en el teléfono |
 | 26 | Hecha. Con las 58 preguntas actuales (las 41 originales más las de efectos y foros), entre las 5 primeras: 50 en el servidor y 50 en local |
