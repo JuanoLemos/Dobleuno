@@ -163,14 +163,14 @@ hechizos** y se sumaron. 10 aclaraciones no tienen ficha propia y se leen sólo 
 Pedida el 2026-12-17, para uso propio: los datos y el sistema en el teléfono, sin la computadora. Plan completo
 en [`doc/plan/PLAN-APK.md`](doc/plan/PLAN-APK.md).
 
-- [ ] **23 — Prueba de que se puede:** proyecto Android listo; falta instalar JDK y SDK, firmar y probar en el
-  teléfono.
+- [ ] **23 — Prueba de que se puede:** .apk compilado y firmado; falta probarlo en el teléfono.
 - [x] **24 — El reglamento sin señal.** 249 de 249 pedidos del Codex iguales al servidor.
 - [x] **25 — Ejércitos y batallas en el teléfono,** con respaldo en un archivo.
 - [x] **26 — Oráculo,** sin encontrar menos que hoy: 50 de 58 entre las 5 primeras, igual que el servidor.
 - [x] **27 — Crónicas y fotos.**
 - [ ] **28 — Terminación:** botón atrás, ícono, arranque y guía hechos
-  ([`doc/guias/APK.md`](doc/guias/APK.md)); falta medir el .apk y jugar una partida sólo con el teléfono.
+  ([`doc/guias/APK.md`](doc/guias/APK.md)); el .apk pesa 48 MB; falta jugar una partida sólo con el
+  teléfono.
 
 ### Idea a evaluar — Consultar al oráculo con una foto 💡
 

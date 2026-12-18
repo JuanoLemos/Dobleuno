@@ -22,9 +22,26 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // La firma vive fuera del repo: ~/.gradle/gradle.properties dice dónde
+    // (dobleunoFirma=<ruta a firma.properties>). Ver doc/guias/APK.md.
+    def rutaFirma = project.findProperty('dobleunoFirma')
+    if (rutaFirma != null && file(rutaFirma).exists()) {
+        def firma = new Properties()
+        file(rutaFirma).withInputStream { firma.load(it) }
+        signingConfigs {
+            release {
+                storeFile file(firma['storeFile'])
+                storePassword firma['storePassword']
+                keyAlias firma['keyAlias']
+                keyPassword firma['keyPassword']
+            }
+        }
+        buildTypes.release.signingConfig signingConfigs.release
+    }
     buildTypes {
         release {
-            minifyEnabled true
+            // Sin achicar el código: pesa poco al lado del reglamento y los plugins usan reflexión.
+            minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }

@@ -22,7 +22,15 @@ El código está en `apps/web/src/local/`. Se activa cuando la app corre en el t
 ## Qué hace falta en la computadora
 
 - Node 24 o más (lo pide Capacitor 9).
-- JDK 21 y el SDK de Android (plataforma 37, build-tools, platform-tools). No hace falta Android Studio.
+- JDK 21 y el SDK de Android, sin Android Studio. En esta máquina:
+
+  | Qué | Dónde |
+  |---|---|
+  | JDK 21 (Eclipse Temurin) | `C:\Users\jlemo\dev\jdk-21` |
+  | SDK: plataforma 37.0, build-tools 37.0.0, platform-tools | `C:\Users\jlemo\dev\android-sdk` |
+  | Ruta del SDK para Gradle | `apps/web/android/local.properties` (fuera de git) |
+
+  Antes de compilar: `$env:JAVA_HOME = "C:\Users\jlemo\dev\jdk-21"`.
 - La base local con el reglamento traducido, para armar el paquete de datos.
 
 ## Armar el .apk
@@ -56,13 +64,19 @@ El código está en `apps/web/src/local/`. Se activa cuando la app corre en el t
    .\gradlew.bat assembleRelease
    ```
 
+   Sale en `app/build/outputs/apk/release/app-release.apk`, firmado. Pesa unos 48 MB: 13 del reglamento,
+   25 de figuras y 16 del arte. La primera vez tarda unos 5 minutos porque Gradle baja lo que necesita.
+
 ## Firma
 
 Un .apk sólo se puede instalar encima de otro firmado con la misma clave. Si la clave se pierde, para
 actualizar hay que desinstalar, y desinstalar borra los datos: antes, guardar un respaldo.
 
-- La clave (`*.jks`) va fuera del repo y con copia en otro lado. `.gitignore` ya ignora `*.jks` y `*.keystore`.
-- Sus contraseñas no se escriben en archivos del repo.
+- La clave está en `C:\Users\jlemo\dev\firma\dobleuno.jks` y sus contraseñas en `firma.properties`, al lado.
+  **Hay que copiar esa carpeta a otro lado** (un pendrive, otra nube): sin ella no se actualiza encima.
+- `app/build.gradle` encuentra la firma por `dobleunoFirma` en `~/.gradle/gradle.properties`. Sin esa línea,
+  `assembleRelease` arma un .apk sin firmar, que no se instala.
+- Nada de la firma entra al repo. `.gitignore` además ignora `*.jks` y `*.keystore`.
 
 ## Instalar y actualizar
 
@@ -82,5 +96,7 @@ actualizar hay que desinstalar, y desinstalar borra los datos: antes, guardar un
 | Palabras reducidas a su raíz, contra `to_tsvector` de Postgres | idénticas en español e inglés |
 | `apps/web/src/test/modo-local.test.ts` | 9 tests: Codex, listas, batallas, crónicas y respaldo de ida y vuelta |
 | Recorrido en el navegador sin servidor, a 375 px | Codex, lista, batalla, crónica con foto, oráculo, clave y respaldo |
+
+| `apksigner verify` del .apk | firmado (esquema v2) |
 
 Falta probarlo en el teléfono: arranque, modo avión, botón atrás, compartir el respaldo e instalar encima.
