@@ -23,7 +23,7 @@ function UnBloque({ bloque: b }: { bloque: Bloque }) {
       return <p className="codex-ambientacion">{b.texto}</p>;
     case 'aclaracion':
       return (
-        <aside className="codex-aclaracion">
+        <aside className="codex-nota-regla">
           <b>{tx('Nota', 'Note')}</b>
           <p>
             <Prosa texto={b.texto.replace(/^notas?:\s*/i, '')} />

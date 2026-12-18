@@ -183,6 +183,7 @@ Pedida el 2026-12-18.
 - [x] Buscador fijo debajo de la ruta, que encuentra aunque la palabra esté a medias o mal escrita.
 - [x] Reglas separadas de lo informativo: aclaraciones en recuadro de Nota, ambientación ocultable y
   capítulos de guía marcados.
+- [x] Erratas y FAQs visibles en cada regla del libro, con lo que cambió respecto del impreso.
 
 ### Idea a evaluar — Consultar al oráculo con una foto 💡
 

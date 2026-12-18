@@ -1209,13 +1209,13 @@ html[data-ambientacion='oculta'] .codex-ambientacion {
   display: none;
 }
 /* Las aclaraciones se juegan: recuadro con el acento. */
-.codex-aclaracion {
+.codex-nota-regla {
   padding: 0.625rem 0.75rem;
   background: var(--codex-bg-elev);
   border-left: 3px solid var(--codex-accent);
   border-radius: 0 0.5rem 0.5rem 0;
 }
-.codex-aclaracion > b {
+.codex-nota-regla > b {
   display: block;
   font-size: 0.75rem;
   letter-spacing: 0.04em;
@@ -1225,6 +1225,54 @@ html[data-ambientacion='oculta'] .codex-ambientacion {
   padding: 0.5rem 0.75rem;
   font-size: 0.9375rem;
   border-left: 3px solid var(--codex-line);
+}
+.codex-oficial {
+  margin-block: 0.75rem;
+  border: 1px solid var(--codex-line);
+  border-radius: 0.75rem;
+  font-size: 0.9375rem;
+}
+.codex-oficial-errata {
+  border-color: var(--codex-accent);
+}
+.codex-oficial > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.375rem 0.75rem;
+  cursor: pointer;
+  list-style: none;
+}
+.codex-oficial > summary::-webkit-details-marker {
+  display: none;
+}
+.codex-oficial[open] > summary {
+  border-bottom: 1px solid var(--codex-line);
+}
+.codex-oficial > p,
+.codex-oficial-item {
+  padding: 0.625rem 0.75rem 0;
+}
+.codex-oficial-item:last-child {
+  padding-bottom: 0.75rem;
+}
+.codex-oficial-item + .codex-oficial-item {
+  border-top: 1px solid var(--codex-line);
+  margin-top: 0.625rem;
+}
+.codex-oficial-item > b {
+  display: block;
+  margin-bottom: 0.25rem;
+}
+.codex-sello {
+  flex-shrink: 0;
+  padding: 0.0625rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--codex-bg);
+  background: var(--codex-accent);
+  border-radius: 999px;
 }
 .codex-guia {
   display: inline-block;

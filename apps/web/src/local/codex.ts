@@ -211,7 +211,7 @@ export async function capitulo(chapter: string) {
         (a.bookOrder ?? Number.POSITIVE_INFINITY) - (b.bookOrder ?? Number.POSITIVE_INFINITY) ||
         comparar(a.name, b.name),
     )
-    .map(({ searchText: _, ...resto }) => resto);
+    .map(({ searchText: _, ...resto }) => ({ ...resto, rulings: aclaracionesDe(rg, resto.id) }));
   if (filas.length === 0) throw new NoEncontrado('Chapter not found');
   return { chapter, rules: filas };
 }

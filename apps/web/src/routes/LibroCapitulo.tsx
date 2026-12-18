@@ -12,6 +12,7 @@ import { CodexLayout } from '../components/codex/CodexLayout.js';
 import { TextoDeRegla } from '../components/codex/TextoDeRegla.js';
 import { Figuras } from '../components/codex/Figuras.js';
 import { AvisoDeCache } from '../components/codex/AvisoDeCache.js';
+import { ErratasDeRegla, PreguntasDeRegla } from '../components/codex/AclaracionesDeRegla.js';
 import { BarraDelLibro } from '../components/codex/BarraDelLibro.js';
 import { EtiquetaGuia } from '../components/codex/EtiquetaGuia.js';
 import { IndiceDeTitulos, type GrupoDeTitulos } from '../components/codex/IndiceDeTitulos.js';
@@ -225,8 +226,10 @@ function UnaRegla({ regla: r, capitulo, titulo }: { regla: CodexRule; capitulo: 
           </span>
         )}
       </h2>
+      <ErratasDeRegla aclaraciones={r.rulings} />
       <TextoDeRegla texto={textoVisible(r)} formato={r.format} />
       <Figuras figuras={r.figures} />
+      <PreguntasDeRegla aclaraciones={r.rulings} />
     </article>
   );
 }

@@ -15,6 +15,10 @@ Cada versión lista los cambios técnicos. Donde existe, se anida abajo la **bit
   todas (menú, índice, fichas, sumar unidad, crónica). Lo que está bajo el dedo o el mouse se resalta, y el
   índice abre en la regla que se está leyendo. El menú principal pasa a un ícono de cuadrícula; las tres
   líneas quedan para el índice.
+- **Erratas y FAQs dentro del libro:** cada regla corregida muestra el sello "Errata" sobre el texto (que ya
+  trae la corrección aplicada) y se despliega para ver qué cambió respecto del libro impreso; las preguntas
+  oficiales quedan plegadas debajo, con su sello "FAQ". `GET /api/book/:chapter` trae las aclaraciones de
+  cada regla en una sola consulta.
 - **Reglas separadas de lo informativo:** las aclaraciones en cursiva del original ("Tené en cuenta que…",
   "Notas: …", 427 líneas) van en un recuadro de Nota; los ejemplos, aparte; la ambientación queda más tenue y
   se oculta con la pluma de la barra del reglamento (se recuerda en el dispositivo). Los capítulos de guía

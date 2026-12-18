@@ -32,7 +32,7 @@
  */
 
 import { Router, type Response } from 'express';
-import { and, arrayContains, asc, eq, getTableColumns, inArray, like, or, sql, type SQL } from 'drizzle-orm';
+import { and, arrayContains, arrayOverlaps, asc, eq, getTableColumns, inArray, like, or, sql, type SQL } from 'drizzle-orm';
 import { z } from 'zod';
 
 import type { AnyPgColumn } from 'drizzle-orm/pg-core';
@@ -359,7 +359,20 @@ rulesRouter.get('/book/:chapter', async (req, res) => {
       res.status(404).json({ error: 'Chapter not found' });
       return;
     }
-    res.json({ chapter: req.params.chapter, rules: filas });
+    // Las erratas y preguntas de todo el capítulo, en una sola consulta.
+    const { searchText: __, ...colAclaracion } = getTableColumns(rulings);
+    const aclaraciones = await db
+      .select(colAclaracion)
+      .from(rulings)
+      .where(arrayOverlaps(rulings.refs, filas.map((f) => f.id)))
+      .orderBy(asc(rulings.kind), asc(rulings.document), asc(rulings.sortOrder));
+    res.json({
+      chapter: req.params.chapter,
+      rules: filas.map((f) => ({
+        ...f,
+        rulings: aclaraciones.filter((a) => a.refs.includes(f.id)).map(({ refs: _r, ...a }) => a),
+      })),
+    });
   } catch (err) {
     log.error('Chapter fetch failed', { error: (err as Error).message });
     res.status(500).json({ error: 'Failed to fetch chapter' });

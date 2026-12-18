@@ -34,7 +34,7 @@ export interface CodexRule {
   relatedRules?: Array<{ slug: string; name: string; nameEs: string | null }>;
   /** Si la regla es corta, las que nombra y la desarrollan, con su texto. */
   explainedBy?: ReglaCitada[];
-  /** Erratas y preguntas oficiales. Sólo en el detalle. */
+  /** Erratas y preguntas oficiales. En el detalle y en el capítulo del libro. */
   rulings?: Aclaracion[];
   /** Lugar en el capítulo. Falta en lo que se guardó antes de la ola 16. */
   bookOrder?: number | null;
