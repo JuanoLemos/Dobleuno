@@ -96,7 +96,6 @@ actualizar hay que desinstalar, y desinstalar borra los datos: antes, guardar un
 | Palabras reducidas a su raíz, contra `to_tsvector` de Postgres | idénticas en español e inglés |
 | `apps/web/src/test/modo-local.test.ts` | 9 tests: Codex, listas, batallas, crónicas y respaldo de ida y vuelta |
 | Recorrido en el navegador sin servidor, a 375 px | Codex, lista, batalla, crónica con foto, oráculo, clave y respaldo |
-
 | `apksigner verify` del .apk | firmado (esquema v2) |
 
 Falta probarlo en el teléfono: arranque, modo avión, botón atrás, compartir el respaldo e instalar encima.
