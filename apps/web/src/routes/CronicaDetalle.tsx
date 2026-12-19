@@ -30,7 +30,7 @@ export function CronicaDetalle() {
   const session = authClient.useSession();
   const userId = session.data?.user?.id;
 
-  const esMia = Boolean(cronica && userId && cronica.userId === userId);
+  const esMia = Boolean(cronica && (!userId || cronica.userId === userId));
 
   useEffect(() => {
     if (!id) return;

@@ -5,8 +5,8 @@ export type CardTexture = 'none' | 'iron' | 'leather';
 
 /**
  * Card con textura opcional:
- * - iron: tile-iron-plate.png (cards de unidades, listas)
- * - leather: tile-leather-tome.png (cards de items, libros)
+ * - iron: cuadrícula de carta (cards de unidades, listas)
+ * - leather: rayado de grabado (cards de items, libros)
  * - none: sin textura
  */
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {

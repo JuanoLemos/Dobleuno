@@ -10,10 +10,7 @@
  * app entera. Los colores salen de tema.css.
  */
 
-/* Se declaran también donde el tema queda fijo en oscuro: una variable se
-   resuelve donde se declara, y desde el body heredarían la del tema elegido. */
-body[data-skin='codex'],
-.auth-bg {
+body[data-skin='codex'] {
   --codex-bg: rgb(var(--c-forge-0));
   --codex-bg-elev: rgb(var(--c-forge-1));
   --codex-fg: rgb(var(--c-parchment-50));
@@ -61,7 +58,7 @@ body[data-skin='codex']::before {
 .codex-surface h1,
 .codex-surface h2,
 .codex-surface h3 {
-  font-family: 'DM Serif Display', Georgia, serif;
+  font-family: Alegreya, Georgia, serif;
   color: var(--codex-fg);
   font-weight: 400;
   letter-spacing: -0.025em;
@@ -205,7 +202,7 @@ a.codex-block:hover {
 /* ===== Capitular ===== */
 
 .codex-dropcap::first-letter {
-  font-family: 'DM Serif Display', Georgia, serif;
+  font-family: Alegreya, Georgia, serif;
   font-size: 3.5rem;
   line-height: 0.85;
   float: left;
@@ -458,7 +455,7 @@ a.codex-block:hover {
   align-items: center;
   justify-content: center;
   padding: calc(0.75rem + env(safe-area-inset-top)) 0.75rem calc(0.75rem + env(safe-area-inset-bottom));
-  background: rgba(0, 0, 0, 0.45);
+  background: rgb(var(--c-forge-0) / 0.5);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   animation: codex-aparecer 160ms ease-out;
@@ -495,7 +492,7 @@ a.codex-block:hover {
 }
 .codex-ventana h2,
 .codex-ventana h3 {
-  font-family: 'DM Serif Display', Georgia, serif;
+  font-family: Alegreya, Georgia, serif;
   line-height: 1.2;
 }
 .codex-ventana > header h2 {
@@ -833,7 +830,7 @@ a.codex-block:hover {
 /* ===== Hero ===== */
 
 .codex-hero {
-  background-image: url('/brand/hero-codex.png');
+  background-image: url('/brand/portada-codex.webp');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -850,7 +847,7 @@ a.codex-block:hover {
     rgb(var(--c-forge-0) / 0.9) 100%
   );
 }
-/* La imagen es oscura: en crema hace falta taparla más para que el texto se lea. */
+/* En el tema claro el fondo es papel: se tapa más para que el texto se lea. */
 :root[data-tema='claro'] .codex-hero-overlay {
   background: rgb(var(--c-forge-0) / 0.86);
 }
@@ -910,7 +907,7 @@ a.codex-block:hover {
   border-left: 3px solid var(--codex-accent);
 }
 .codex-seguir strong {
-  font-family: 'DM Serif Display', serif;
+  font-family: Alegreya, Georgia, serif;
   font-size: 1.25rem;
   font-weight: 400;
 }
@@ -941,7 +938,7 @@ a.codex-block:hover {
 }
 .codex-libro article h2 span {
   flex-shrink: 0;
-  font-family: Outfit, sans-serif;
+  font-family: 'Alegreya Sans', sans-serif;
   font-size: 0.875rem;
 }
 .codex-libro article p {
@@ -956,11 +953,11 @@ a.codex-block:hover {
   justify-content: space-between;
   min-height: 3rem;
   cursor: pointer;
-  font-family: 'DM Serif Display', serif;
+  font-family: Alegreya, Georgia, serif;
   font-size: 1.25rem;
 }
 .codex-grupo > summary span {
-  font-family: Outfit, sans-serif;
+  font-family: 'Alegreya Sans', sans-serif;
   font-size: 0.875rem;
 }
 .codex-pasar {
@@ -1103,7 +1100,7 @@ a.codex-block:hover {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: rgba(0, 0, 0, 0.45);
+  background: rgb(var(--c-forge-0) / 0.5);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   animation: codex-aparecer 160ms ease-out;

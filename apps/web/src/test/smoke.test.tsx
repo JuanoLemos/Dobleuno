@@ -140,15 +140,15 @@ describe('encabezado y menú', () => {
     expect(container.querySelectorAll('.sigil-mark')).toHaveLength(1);
   });
 
-  it('el menú lleva a todas las secciones, al idioma y al ingreso', () => {
+  it('el menú lleva a todas las secciones y al idioma, sin ingreso', () => {
     wrap(<TabShell />);
     fireEvent.click(screen.getByRole('button', { name: 'Abrir el menú' }));
     const menu = within(screen.getByRole('dialog', { name: 'Menú' }));
     expect(menu.getByRole('link', { name: 'Oráculo' })).toHaveAttribute('href', '/oraculo');
-    // Sin cuenta, lo que la pide lleva a ingresar.
-    expect(menu.getByRole('link', { name: /Ejércitos/ })).toHaveAttribute('href', '/login');
+    // No hay cuentas: aun sin sesión, cada sección lleva a su pantalla.
+    expect(menu.getByRole('link', { name: /Ejércitos/ })).toHaveAttribute('href', '/listas');
     expect(menu.getByLabelText('Idioma')).toBeInTheDocument();
-    expect(menu.getByRole('link', { name: 'Ingresar o crear cuenta' })).toBeInTheDocument();
+    expect(menu.queryByRole('link', { name: /Ingresar/ })).not.toBeInTheDocument();
   });
 
   it('no ofrece lo del club: la app la usa una sola persona', () => {

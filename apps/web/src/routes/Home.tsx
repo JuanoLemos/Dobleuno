@@ -11,7 +11,6 @@ import { BookOpen, ScrollText, Swords, ArrowRight } from 'lucide-react';
 import { BolaDeCristal } from '../components/BolaDeCristal.js';
 import { Encabezado } from '../components/shell/Encabezado.js';
 import { Sigil } from '../components/Sigil.js';
-import { authClient } from '../lib/auth-client.js';
 import { cn } from '../lib/cn.js';
 import '../styles/portal.css';
 import { usePielCodex } from '../lib/piel-codex.js';
@@ -19,8 +18,6 @@ import { tx } from '../lib/idioma.js';
 
 export function Home() {
   usePielCodex();
-  const session = authClient.useSession();
-  const isLoggedIn = Boolean(session.data?.user);
 
   return (
     <div className="codex-surface antialiased">
@@ -57,7 +54,7 @@ export function Home() {
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
-                to={isLoggedIn ? '/listas' : '/register'}
+                to="/listas"
                 className="cta-primary !text-forge-0 px-6 py-3 text-base font-medium"
               >
                 <FormattedMessage
@@ -119,8 +116,6 @@ export function Home() {
             descId="home.feature.listas.desc"
             ctaId="home.feature.listas.cta"
             iconColor="text-bronze-400"
-            requiresAuth
-            isLoggedIn={isLoggedIn}
           />
           <FeatureCard
             to="/batalla"
@@ -129,8 +124,6 @@ export function Home() {
             descId="home.feature.batallas.desc"
             ctaId="home.feature.batallas.cta"
             iconColor="text-bronze-400"
-            requiresAuth
-            isLoggedIn={isLoggedIn}
           />
         </div>
         <div className="scroll-divider mt-20" />
@@ -267,31 +260,13 @@ export function Home() {
             </p>
           </div>
           <div className="flex flex-wrap justify-start gap-3 md:col-span-5 md:justify-end">
-            {isLoggedIn ? (
-              <Link
-                to="/listas"
-                className="cta-primary !text-forge-0 inline-flex items-center gap-2 px-6 py-3 text-sm font-medium"
-              >
-                <FormattedMessage id="home.cta.bottom" defaultMessage="Entrar al app" />
-                <ArrowRight size={14} />
-              </Link>
-            ) : (
-              <>
-                <Link
-                  to="/login"
-                  className="cta-ghost !text-parchment-50 px-5 py-3 text-sm"
-                >
-                  <FormattedMessage id="home.cta.signin" defaultMessage="Ingresá" />
-                </Link>
-                <Link
-                  to="/register"
-                  className="cta-primary !text-forge-0 inline-flex items-center gap-2 px-5 py-3 text-sm font-medium"
-                >
-                  <FormattedMessage id="home.cta.signup" defaultMessage="Crear cuenta" />
-                  <ArrowRight size={14} />
-                </Link>
-              </>
-            )}
+            <Link
+              to="/listas"
+              className="cta-primary !text-forge-0 inline-flex items-center gap-2 px-6 py-3 text-sm font-medium"
+            >
+              <FormattedMessage id="home.cta.bottom" defaultMessage="Entrar al app" />
+              <ArrowRight size={14} />
+            </Link>
           </div>
         </div>
       </section>
@@ -327,8 +302,6 @@ interface FeatureCardProps {
   descId: string;
   ctaId: string;
   iconColor: string;
-  requiresAuth?: boolean;
-  isLoggedIn?: boolean;
 }
 
 function FeatureCard({
@@ -338,14 +311,10 @@ function FeatureCard({
   descId,
   ctaId,
   iconColor,
-  requiresAuth,
-  isLoggedIn,
 }: FeatureCardProps) {
-  const locked = requiresAuth && !isLoggedIn;
-  const href = locked ? '/login' : to;
   return (
     <Link
-      to={href}
+      to={to}
       className="group rounded-2xl border border-forge-3 bg-forge-1 p-6 transition-all hover:-translate-y-0.5 hover:border-bronze-400"
     >
       <div className={cn('mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-forge-1', iconColor)}>

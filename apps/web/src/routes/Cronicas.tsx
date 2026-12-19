@@ -26,16 +26,12 @@ export function Cronicas() {
   const [loading, setLoading] = useState(true);
   const showToast = useUIStore((s) => s.showToast);
   const session = authClient.useSession();
+  // Sin cuentas: si no hay usuario, todas las crónicas son propias.
   const userId = session.data?.user?.id;
-  const isLoggedIn = Boolean(userId);
+  const esMia = (c: Cronica): boolean => !userId || c.userId === userId;
 
   useEffect(() => {
     let cancelled = false;
-    if (!isLoggedIn) {
-      setCronicas([]);
-      setLoading(false);
-      return;
-    }
     void (async () => {
       try {
         const data = await cronicasApi.list();
@@ -52,10 +48,10 @@ export function Cronicas() {
     return () => {
       cancelled = true;
     };
-  }, [isLoggedIn]);
+  }, []);
 
-  const mias = cronicas.filter((c) => c.userId === userId);
-  const delClub = cronicas.filter((c) => c.userId !== userId);
+  const mias = cronicas.filter(esMia);
+  const delClub = cronicas.filter((c) => !esMia(c));
   const visibles = filtro === 'mias' ? mias : delClub;
 
   return (
@@ -71,15 +67,6 @@ export function Cronicas() {
         <div className="flex min-h-[40vh] items-center justify-center">
           <p className="text-parchment-300">{tx('Cargando…', 'Loading…')}</p>
         </div>
-      ) : !isLoggedIn ? (
-        <Card>
-          <p className="text-sm text-parchment-200">
-            <Link to="/login" className="text-bronze-400 underline-offset-4 hover:underline">
-              {tx('Ingresá', 'Sign in')}
-            </Link>{' '}
-            {tx('para escribir la crónica de tus partidas.', 'to write the chronicle of your games.')}
-          </p>
-        </Card>
       ) : (
         <>
           <div className="flex gap-4 border-b border-parchment-300/20 text-sm">
@@ -119,7 +106,7 @@ export function Cronicas() {
             <ul className="grid gap-3 sm:grid-cols-2">
               {visibles.map((c) => (
                 <li key={c.id}>
-                  <CronicaCard cronica={c} esMia={c.userId === userId} />
+                  <CronicaCard cronica={c} esMia={esMia(c)} />
                 </li>
               ))}
             </ul>

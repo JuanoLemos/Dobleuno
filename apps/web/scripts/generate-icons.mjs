@@ -9,6 +9,7 @@
  *   - ic_launcher.png y ic_launcher_round.png (48 dp)
  *   - ic_launcher_foreground.png (108 dp; el sigilo ocupa los 66 dp seguros)
  *   y el color de fondo del ícono adaptable en `values/ic_launcher_background.xml`.
+ *   - splash.png de cada carpeta drawable: la pantalla de arranque, el sigilo centrado (30 % del lado corto).
  *
  * El fondo es la tinta nocturna de la marca (doc/marca/brief.md).
  *
@@ -16,7 +17,7 @@
  */
 
 import sharp from 'sharp';
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -84,6 +85,22 @@ async function main() {
     `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">${FONDO_HEX}</color>\n</resources>\n`,
   );
   console.log(`✓ ic_launcher_background ${FONDO_HEX}`);
+
+  for (const carpeta of readdirSync(RES).filter((d) => d.startsWith('drawable'))) {
+    const archivo = join(RES, carpeta, 'splash.png');
+    if (!existsSync(archivo)) continue;
+    const { width, height } = await sharp(archivo).metadata();
+    const sigilo = await sharp(svg, { density: 384 })
+      .resize(Math.round(Math.min(width, height) * 0.3))
+      .png()
+      .toBuffer();
+    const salida = await sharp({ create: { width, height, channels: 4, background: FONDO } })
+      .composite([{ input: sigilo, gravity: 'center' }])
+      .png()
+      .toBuffer();
+    writeFileSync(archivo, salida);
+    console.log(`✓ ${carpeta}/splash.png (${width}x${height})`);
+  }
 }
 
 main().catch((err) => {

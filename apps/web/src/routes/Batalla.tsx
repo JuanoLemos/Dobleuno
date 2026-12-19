@@ -9,7 +9,6 @@ import { Plus, Swords, Trash2 } from 'lucide-react';
 import { Button } from '../components/ui/Button.js';
 import { Card } from '../components/ui/Card.js';
 import { battlesApi } from '../lib/battles-api.js';
-import { authClient } from '../lib/auth-client.js';
 import { useUIStore } from '../lib/store.js';
 import { nombreDeEstadoDeBatalla, nombreDeFase } from '../lib/battle-engine.js';
 import { mensajeDeError } from '../lib/errores.js';
@@ -20,17 +19,9 @@ export function Batalla() {
   const [battles, setBattles] = useState<Array<{ id: string; name: string; status: string; turn: number; phase: string }>>([]);
   const [loading, setLoading] = useState(true);
   const showToast = useUIStore((s) => s.showToast);
-  const session = authClient.useSession();
-  const isLoggedIn = Boolean(session.data?.user);
 
   useEffect(() => {
     let cancelled = false;
-    // Desde la Ola 10 /api/battles exige sesión: sin login no hay nada que traer.
-    if (!isLoggedIn) {
-      setBattles([]);
-      setLoading(false);
-      return;
-    }
     void (async () => {
       try {
         const res = await battlesApi.list();
@@ -44,7 +35,7 @@ export function Batalla() {
     return () => {
       cancelled = true;
     };
-  }, [isLoggedIn]);
+  }, []);
 
   async function remove(id: string): Promise<void> {
     if (!window.confirm(tx('¿Eliminar batalla?', 'Delete battle?'))) return;
@@ -73,15 +64,6 @@ export function Batalla() {
 
       {loading ? (
         <p className="text-sm text-parchment-300">{tx('Cargando…', 'Loading…')}</p>
-      ) : !isLoggedIn ? (
-        <Card>
-          <p className="text-sm text-parchment-200">
-            <Link to="/login" className="text-bronze-400 underline-offset-4 hover:underline">
-              {tx('Ingresá', 'Sign in')}
-            </Link>{' '}
-            {tx('para ver y registrar tus batallas.', 'to see and record your battles.')}
-          </p>
-        </Card>
       ) : battles.length === 0 ? (
         <Card>
           <div className="flex flex-col items-center gap-3 py-8 text-center">

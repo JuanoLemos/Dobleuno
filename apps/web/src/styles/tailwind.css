@@ -56,17 +56,18 @@
     @apply flex flex-col items-center justify-center rounded-lg border border-forge-3 bg-forge-2 p-2;
   }
 
-  /* Texturas del brand kit — sobre la card, oscurecidas para legibilidad */
+  /* Texturas de tarjeta: cuadrícula de carta (iron) y rayado de grabado (leather),
+     dibujadas con CSS para no pesar en el APK. */
   .card-texture-iron {
-    background-image: linear-gradient(rgb(var(--c-forge-1) / var(--velo)), rgb(var(--c-forge-1) / var(--velo))),
-      url('/brand/tile-iron-plate.png');
-    background-size: cover;
-    background-position: center;
+    background-image: linear-gradient(rgb(var(--c-parchment-50) / 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--c-parchment-50) / 0.05) 1px, transparent 1px);
+    background-size: 24px 24px;
   }
   .card-texture-leather {
-    background-image: linear-gradient(rgb(var(--c-forge-1) / var(--velo)), rgb(var(--c-forge-1) / var(--velo))),
-      url('/brand/tile-leather-tome.png');
-    background-size: cover;
-    background-position: center;
+    background-image: repeating-linear-gradient(
+      45deg,
+      rgb(var(--c-parchment-50) / 0.04) 0 1px,
+      transparent 1px 6px
+    );
   }
 }

@@ -3,64 +3,69 @@
  * y la piel del Codex (codex.css). Van como "r g b" para poder darles opacidad.
  *
  * El tema está en `<html data-tema>`: lo pone public/tema.js antes de pintar y
- * lo cambia lib/tema.ts. El ingreso, que va sobre un mapa oscuro, queda siempre oscuro.
+ * lo cambia lib/tema.ts.
  */
 
-:root,
-.auth-bg {
+/* Paleta de cartografía grabada (doc/marca/brief.md). Los nombres de las escalas
+   quedan como estaban para no tocar cada clase:
+   forge = tinta (fondos), parchment = papel (texto), bronze = ocre de relieve (la acción),
+   blood = carmín de frontera (el rival, errores, borrar). */
+:root {
   color-scheme: dark;
-  --c-forge-0: 16 12 8;
-  --c-forge-1: 26 20 16;
-  --c-forge-2: 36 28 22;
-  --c-forge-3: 58 48 39;
-  --c-forge-4: 77 64 52;
-  --c-blood-200: 237 160 146;
-  --c-blood-300: 232 138 121;
-  --c-blood-400: 224 115 95;
-  --c-blood-500: 160 25 25;
-  --c-blood-600: 126 19 19;
-  --c-blood-700: 94 14 14;
-  --c-blood-800: 62 8 8;
-  --c-bronze-200: 196 167 108;
-  --c-bronze-300: 179 151 89;
-  --c-bronze-400: 160 133 80;
-  --c-bronze-500: 138 113 66;
-  --c-bronze-600: 115 94 55;
-  --c-bronze-700: 92 75 44;
-  --c-parchment-50: 230 220 200;
-  --c-parchment-100: 221 210 188;
-  --c-parchment-200: 203 191 169;
-  --c-parchment-300: 169 158 140;
-  --c-parchment-400: 143 133 119;
-  --c-parchment-500: 143 133 119;
+  --c-forge-0: 21 30 34;
+  --c-forge-1: 30 43 48;
+  --c-forge-2: 38 54 60;
+  --c-forge-3: 52 71 78;
+  --c-forge-4: 70 91 98;
+  --c-blood-200: 238 176 186;
+  --c-blood-300: 231 148 161;
+  --c-blood-400: 222 118 134;
+  --c-blood-500: 155 35 53;
+  --c-blood-600: 126 28 43;
+  --c-blood-700: 99 22 34;
+  --c-blood-800: 71 15 24;
+  --c-bronze-200: 217 188 126;
+  --c-bronze-300: 201 165 94;
+  --c-bronze-400: 190 151 74;
+  --c-bronze-500: 176 138 62;
+  --c-bronze-600: 124 95 42;
+  --c-bronze-700: 97 74 33;
+  --c-parchment-50: 228 226 213;
+  --c-parchment-100: 211 210 196;
+  --c-parchment-200: 185 187 174;
+  --c-parchment-300: 160 166 160;
+  --c-parchment-400: 140 150 147;
+  --c-parchment-500: 140 150 147;
+  --c-agua: 157 180 174;
   --velo: 0.82;
 }
 
 :root[data-tema='claro'] {
   color-scheme: light;
-  --c-forge-0: 245 236 215;
-  --c-forge-1: 236 224 198;
-  --c-forge-2: 226 212 182;
-  --c-forge-3: 203 184 143;
-  --c-forge-4: 185 164 120;
-  --c-blood-200: 132 32 26;
-  --c-blood-300: 148 36 26;
-  --c-blood-400: 163 38 26;
-  --c-blood-500: 160 25 25;
-  --c-blood-600: 126 19 19;
-  --c-blood-700: 140 22 22;
-  --c-blood-800: 94 14 14;
-  --c-bronze-200: 90 63 16;
-  --c-bronze-300: 106 75 22;
-  --c-bronze-400: 118 84 26;
-  --c-bronze-500: 106 75 22;
-  --c-bronze-600: 143 109 44;
-  --c-bronze-700: 176 141 74;
-  --c-parchment-50: 42 31 20;
-  --c-parchment-100: 55 41 27;
-  --c-parchment-200: 71 56 39;
-  --c-parchment-300: 91 74 54;
-  --c-parchment-400: 102 85 64;
-  --c-parchment-500: 102 85 64;
+  --c-forge-0: 228 226 213;
+  --c-forge-1: 217 215 201;
+  --c-forge-2: 205 203 188;
+  --c-forge-3: 179 179 163;
+  --c-forge-4: 154 156 142;
+  --c-blood-200: 126 28 43;
+  --c-blood-300: 138 31 48;
+  --c-blood-400: 155 35 53;
+  --c-blood-500: 155 35 53;
+  --c-blood-600: 126 28 43;
+  --c-blood-700: 138 31 48;
+  --c-blood-800: 99 22 34;
+  --c-bronze-200: 98 74 28;
+  --c-bronze-300: 102 77 29;
+  --c-bronze-400: 106 80 30;
+  --c-bronze-500: 102 77 29;
+  --c-bronze-600: 151 116 51;
+  --c-bronze-700: 176 138 62;
+  --c-parchment-50: 30 43 48;
+  --c-parchment-100: 39 55 61;
+  --c-parchment-200: 52 70 76;
+  --c-parchment-300: 60 78 84;
+  --c-parchment-400: 70 88 93;
+  --c-parchment-500: 70 88 93;
+  --c-agua: 157 180 174;
   --velo: 0.94;
 }

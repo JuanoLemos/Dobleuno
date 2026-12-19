@@ -18,13 +18,17 @@ const config: Config = {
         bronze: escala('bronze', [200, 300, 400, 500, 600, 700]),
         parchment: escala('parchment', [50, 100, 200, 300, 400, 500]),
         // Sobre una foto o un fondo rojo, en los dos temas.
-        claro: '#e6dcc8',
+        claro: '#e4e2d5',
+        // Aguada de costa: superficies secundarias y agua en los mapas.
+        agua: 'rgb(var(--c-agua) / <alpha-value>)',
       },
       // Esquinas rectas, como las fichas. `rounded-full` queda para los puntos.
       borderRadius: { DEFAULT: '0', lg: '0', xl: '0', '2xl': '0', '3xl': '0' },
       fontFamily: {
-        serif: ['"DM Serif Display"', 'serif'],
-        sans: ['Outfit', 'system-ui', 'sans-serif'],
+        // Alegreya para lo que tiene nombre; Alegreya SC sólo para nombres de mapa.
+        serif: ['Alegreya', 'Georgia', 'serif'],
+        sc: ['"Alegreya SC"', 'Alegreya', 'serif'],
+        sans: ['"Alegreya Sans"', 'system-ui', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'monospace'],
       },
       boxShadow: {

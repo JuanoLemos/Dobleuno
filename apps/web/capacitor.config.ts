@@ -9,7 +9,7 @@ const config: CapacitorConfig = {
   appId: 'app.dobleuno',
   appName: 'dobleUno',
   webDir: 'dist',
-  backgroundColor: '#100c08',
+  backgroundColor: '#151e22',
   android: {
     // Nada de tráfico sin cifrar: lo único que sale es DeepSeek, por HTTPS.
     allowMixedContent: false,

@@ -4,7 +4,6 @@ import { FormattedMessage } from 'react-intl';
 import { Helmet } from 'react-helmet-async';
 
 import { TabShell } from './components/shell/TabShell.js';
-import { AuthLayout } from './routes/AuthLayout.js';
 import { Toast } from './components/ui/Toast.js';
 
 const Home = lazy(() => import('./routes/Home.js').then((m) => ({ default: m.Home })));
@@ -53,10 +52,6 @@ const Cronicas = lazy(() => import('./routes/Cronicas.js').then((m) => ({ defaul
 const CronicaDetalle = lazy(() =>
   import('./routes/CronicaDetalle.js').then((m) => ({ default: m.CronicaDetalle })),
 );
-const Login = lazy(() => import('./routes/auth/Login.js').then((m) => ({ default: m.Login })));
-const Register = lazy(() =>
-  import('./routes/auth/Register.js').then((m) => ({ default: m.Register })),
-);
 
 function Loading() {
   return (
@@ -77,26 +72,6 @@ export default function App() {
         <title>dobleUno</title>
       </Helmet>
       <Routes>
-        {/* Ingreso: sin encabezado */}
-        <Route element={<AuthLayout />}>
-          <Route
-            path="/login"
-            element={
-              <Suspense fallback={<Loading />}>
-                <Login />
-              </Suspense>
-            }
-          />
-          <Route
-            path="/register"
-            element={
-              <Suspense fallback={<Loading />}>
-                <Register />
-              </Suspense>
-            }
-          />
-        </Route>
-
         {/* Portada */}
         <Route
           path="/"

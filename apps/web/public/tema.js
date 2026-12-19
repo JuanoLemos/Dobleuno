@@ -2,5 +2,5 @@
 // El resto está en src/lib/tema.ts.
 if (localStorage.getItem('dobleuno-tema') === 'claro') {
   document.documentElement.dataset.tema = 'claro';
-  document.querySelector('meta[name="theme-color"]').content = '#f5ecd7';
+  document.querySelector('meta[name="theme-color"]').content = '#e4e2d5';
 }

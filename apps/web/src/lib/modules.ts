@@ -25,8 +25,6 @@ export interface Seccion {
   label: () => string;
   route: string;
   icon: ComponentType<{ size?: number | string; className?: string }>;
-  /** Pide cuenta: sin ingresar, lleva a la pantalla de ingreso. */
-  requiresAuth?: boolean;
 }
 
 export interface GrupoDeSecciones {
@@ -56,12 +54,12 @@ export const MENU: GrupoDeSecciones[] = [
   {
     titulo: () => tx('Tu mesa', 'Your table'),
     secciones: [
-      { label: () => tx('Ejércitos', 'Armies'), route: '/listas', icon: ScrollText, requiresAuth: true },
-      { label: () => tx('Batallas', 'Battles'), route: '/batalla', icon: Swords, requiresAuth: true },
+      { label: () => tx('Ejércitos', 'Armies'), route: '/listas', icon: ScrollText },
+      { label: () => tx('Batallas', 'Battles'), route: '/batalla', icon: Swords },
       ...(CON_CLUB
-        ? [{ label: () => tx('Mesas del club', 'Club tables'), route: '/mesas', icon: CalendarDays, requiresAuth: true }]
+        ? [{ label: () => tx('Mesas del club', 'Club tables'), route: '/mesas', icon: CalendarDays }]
         : []),
-      { label: () => tx('Crónicas', 'Chronicles'), route: '/cronicas', icon: Images, requiresAuth: true },
+      { label: () => tx('Crónicas', 'Chronicles'), route: '/cronicas', icon: Images },
     ],
   },
   {

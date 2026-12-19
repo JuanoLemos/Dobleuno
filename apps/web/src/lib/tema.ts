@@ -8,7 +8,7 @@ import { create } from 'zustand';
 export type Tema = 'oscuro' | 'claro';
 
 const CLAVE = 'dobleuno-tema';
-const FONDO: Record<Tema, string> = { oscuro: '#100c08', claro: '#f5ecd7' };
+const FONDO: Record<Tema, string> = { oscuro: '#151e22', claro: '#e4e2d5' };
 
 interface EstadoDeTema {
   tema: Tema;

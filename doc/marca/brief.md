@@ -17,6 +17,20 @@ El nombre sale del **doble uno**: en Warhammer, sacar dos unos en un chequeo de 
 es el coraje demencial — la tirada que salva la batalla. Los dos puntos son la firma de la
 marca y aparecen en el logo, el ícono y los estados de carga.
 
+## Principio rector: mobile-first
+
+dobleUno es un **asistente de batalla que se usa en el celular, en una mesa del club**.
+Todo se diseña y se prueba primero en un teléfono (375 px de ancho) y recién después en
+pantallas grandes:
+
+- Una mano libre: la otra tiene dados, cinta o miniaturas. Acciones principales al
+  alcance del pulgar, en la mitad de abajo.
+- Objetivos táctiles de 44 px como mínimo y separados entre sí.
+- Legible a distancia de brazo y con luz de salón: cuerpo de 16 px o más, contraste
+  4.5:1 como piso (lo controla `src/test/tema.test.ts`).
+- Nada que dependa de pasar el mouse por encima.
+- Flujos cortos: lo que se hace durante la partida, en uno o dos toques.
+
 ## Paleta
 
 | Nombre | Hex | Uso |

@@ -10,6 +10,7 @@ import { ProveedorDeIdioma } from './components/ProveedorDeIdioma.js';
 import './lib/ambientacion.js';
 import { MODO_LOCAL } from './local/modo.js';
 import { prepararNativo } from './local/nativo.js';
+import './styles/fuentes.js';
 import './styles/tailwind.css';
 
 // Service worker sólo en la web de producción: la app instalada ya tiene todo adentro.
