@@ -14,6 +14,9 @@ import { Figuras } from '../components/codex/Figuras.js';
 import { AvisoDeCache } from '../components/codex/AvisoDeCache.js';
 import { ErratasDeRegla, PreguntasDeRegla } from '../components/codex/AclaracionesDeRegla.js';
 import { BarraDelLibro } from '../components/codex/BarraDelLibro.js';
+import { VentanaDeEnlace } from '../components/codex/VentanaDeEnlace.js';
+import { useEnlacesVisibles } from '../lib/enlaces-visibles.js';
+import { patrones, type Destino } from '@dobleuno/shared/enlaces';
 import { EtiquetaGuia } from '../components/codex/EtiquetaGuia.js';
 import { IndiceDeTitulos, type GrupoDeTitulos } from '../components/codex/IndiceDeTitulos.js';
 import {
@@ -26,7 +29,7 @@ import {
 } from '../lib/codex-api.js';
 import { mensajeDeError } from '../lib/errores.js';
 import { etiqueta } from '../lib/etiquetas.js';
-import { localeActual, tx } from '../lib/idioma.js';
+import { lang, localeActual, tx } from '../lib/idioma.js';
 import { guardarMarcador } from '../lib/libro.js';
 
 function nombreDeGrupo(ejercito: string | null): string {
@@ -45,6 +48,8 @@ export function LibroCapitulo() {
   const navigate = useNavigate();
   /** La regla que está arriba de la pantalla: cierra la ruta del encabezado. */
   const [leyendo, setLeyendo] = useState<CodexRule | null>(null);
+  // La palabra enlazada que se tocó: abre una sola ventana sobre el capítulo.
+  const [enlace, setEnlace] = useState<Destino[] | null>(null);
 
   useEffect(() => {
     void listarSecciones().then((s) =>
@@ -174,7 +179,7 @@ export function LibroCapitulo() {
 
         {grupos.map((g) => {
           const contenido = g.reglas.map((r) => (
-            <UnaRegla key={r.slug} regla={r} capitulo={capitulo} titulo={titulo} />
+            <UnaRegla key={r.slug} regla={r} capitulo={capitulo} titulo={titulo} onEnlace={setEnlace} />
           ));
           // Un capítulo de un solo grupo no necesita decir de quién es.
           if (g.ejercito === null || grupos.length === 1) return <div key="todos">{contenido}</div>;
@@ -188,6 +193,8 @@ export function LibroCapitulo() {
             </details>
           );
         })}
+
+        {enlace && <VentanaDeEnlace destinos={enlace} onClose={() => setEnlace(null)} />}
 
         {reglas && (anterior || siguiente) && (
           <nav className="codex-pasar codex-no-print" aria-label={tx('Capítulos', 'Chapters')}>
@@ -210,7 +217,28 @@ export function LibroCapitulo() {
   );
 }
 
-function UnaRegla({ regla: r, capitulo, titulo }: { regla: CodexRule; capitulo: string; titulo: string }) {
+function UnaRegla({
+  regla: r,
+  capitulo,
+  titulo,
+  onEnlace,
+}: {
+  regla: CodexRule;
+  capitulo: string;
+  titulo: string;
+  onEnlace: (destinos: Destino[]) => void;
+}) {
+  const visibles = useEnlacesVisibles((s) => s.visibles);
+  const es = lang() === 'es';
+  const lista = useMemo(
+    () =>
+      visibles
+        ? patrones(
+            (r.enlaces ?? []).map((d) => ({ slug: d.slug, nombre: (es && d.nameEs) || d.name, capitulo: d.ruleType })),
+          )
+        : [],
+    [visibles, es, r.enlaces],
+  );
   return (
     <article id={r.slug}>
       <h2>
@@ -227,7 +255,7 @@ function UnaRegla({ regla: r, capitulo, titulo }: { regla: CodexRule; capitulo: 
         )}
       </h2>
       <ErratasDeRegla aclaraciones={r.rulings} />
-      <TextoDeRegla texto={textoVisible(r)} formato={r.format} />
+      <TextoDeRegla texto={textoVisible(r)} formato={r.format} enlaces={{ patrones: lista, onEnlace }} />
       <Figuras figuras={r.figures} />
       <PreguntasDeRegla aclaraciones={r.rulings} />
     </article>

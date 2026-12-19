@@ -8,6 +8,17 @@ Cada versión lista los cambios técnicos. Donde existe, se anida abajo la **bit
 ## [Unreleased]
 
 ### Added
+- **Palabras enlazadas en el reglamento** (el ojo de la barra): marca en el texto los nombres de las reglas
+  a las que enlaza el reglamento original (72 % de los 3.312 enlaces, en los dos idiomas, con plurales y
+  singulares). Tocar una abre esa regla en una ventana sobre lo que se lee, sin más enlaces adentro (un solo
+  nivel); al cerrarla se vuelve al mismo lugar. Si el tramo nombra a dos o más reglas (90 casos, como
+  "Mercenarios") se elige cuál; si dos tramos se pisan gana el más largo. `@dobleuno/shared/enlaces`;
+  `GET /api/book/:chapter` trae los destinos de cada regla.
+- **Consultas y favoritos sobreviven a reinstalar:** se copian a `preferencias.json` en la carpeta de la
+  app al pasarla a segundo plano, entran en el respaldo de Ajustes y en la copia de seguridad de Android, y
+  se recuperan solos en una instalación nueva. La clave de DeepSeek no se copia.
+- **Flecha para bajar en el oráculo:** abajo al medio, aparece cuando la caja de preguntar queda fuera de
+  la pantalla.
 - **Consultar al oráculo con la voz** (ola 30): un micrófono junto a "Preguntar". Lo dicho aparece escrito
   mientras se habla, para revisarlo antes de mandar; se suma a lo que ya estaba escrito. La voz se pasa a
   texto en el dispositivo (Android con `@capacitor-community/speech-recognition`, Chrome con la Web Speech

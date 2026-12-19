@@ -4,8 +4,8 @@
  * Una consulta puede tener varias preguntas: cada una se contesta teniendo en
  * cuenta las de arriba, hasta que se empieza una nueva.
  */
-import { useState } from 'react';
-import { ChevronDown, RotateCcw, Trash2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowDown, ChevronDown, RotateCcw, Trash2 } from 'lucide-react';
 
 import { AskBox } from './AskBox.js';
 import { CitationList } from './CitationList.js';
@@ -20,6 +20,18 @@ export function OraclePanel({ faction }: { faction?: string }) {
   const { consultas, abierta, agregar, abrir } = useConsultas();
   const vaciarReglas = useReglasGuardadas((s) => s.vaciarConsulta);
   const consulta = consultas.find((c) => c.id === abierta);
+  // La caja para preguntar está al final de la charla: si queda más abajo de la pantalla, aparece la flecha.
+  const caja = useRef<HTMLDivElement>(null);
+  const [cajaAbajo, setCajaAbajo] = useState(false);
+  useEffect(() => {
+    const el = caja.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const obs = new IntersectionObserver(([e]) => {
+      if (e) setCajaAbajo(!e.isIntersecting && e.boundingClientRect.top > 0);
+    });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
 
   return (
     <div className="space-y-3">
@@ -27,12 +39,25 @@ export function OraclePanel({ faction }: { faction?: string }) {
         <TurnoDeConsulta key={i} turno={t} />
       ))}
 
+      <div ref={caja} className="scroll-mb-24">
       <AskBox
         faction={faction}
         previas={previasDe(consulta)}
         placeholder={tx('Ej: ¿cuándo se aplica Golpe Letal?', 'E.g. when does Killing Blow apply?')}
         onResult={(res, q) => agregar(consulta?.id ?? null, q, res)}
       />
+      </div>
+
+      {cajaAbajo && (
+        <button
+          type="button"
+          className="codex-ir-abajo"
+          aria-label={tx('Ir al final de la consulta', 'Go to the end of the question')}
+          onClick={() => caja.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })}
+        >
+          <ArrowDown size={22} />
+        </button>
+      )}
 
       {consulta && (
         <button

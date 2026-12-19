@@ -197,6 +197,14 @@ sin gastar saldo de más.
 - [x] Permiso del micrófono la primera vez; aviso claro si se niega o si no hay reconocimiento disponible.
 - [ ] Probar en el teléfono: nombres propios del juego mal transcritos ("Hostigadores", "Liche").
 
+### Ola 31 — Reglamento enlazado y datos a salvo ✅
+
+- [x] Ojo en la barra del reglamento: palabras enlazadas a su regla, un solo nivel, elección en los casos
+  dobles.
+- [x] Consultas al oráculo y reglas favoritas en el respaldo y recuperadas al reinstalar.
+- [x] Flecha para bajar al final de la consulta en el oráculo.
+- [ ] Enlaces en las fichas sueltas (`/reglas/:slug`), además del libro.
+
 ### Idea a evaluar — Consultar al oráculo con una foto 💡
 
 Fuera de las olas 13 a 22: no se implementa sin decisión del usuario.

@@ -1,17 +1,51 @@
 /** El texto de una ficha, con su estructura: ver lib/formato.ts. */
-import { Fragment } from 'react';
+import { createContext, Fragment, useContext } from 'react';
+import { enlazar, type Destino, type Patron } from '@dobleuno/shared/enlaces';
 import { Link } from 'react-router-dom';
 
 import { armarBloques, partirEncabezado, partirImportante, type Bloque } from '../../lib/formato.js';
 import { tx } from '../../lib/idioma.js';
 
-export function TextoDeRegla({ texto, formato }: { texto: string; formato?: string[] }) {
+/** Las palabras enlazadas de esta regla y qué hacer al tocar una. Sin esto, texto llano. */
+interface Enlaces {
+  patrones: Patron[];
+  onEnlace: (destinos: Destino[]) => void;
+}
+const ContextoDeEnlaces = createContext<Enlaces | null>(null);
+
+export function TextoDeRegla({ texto, formato, enlaces }: { texto: string; formato?: string[]; enlaces?: Enlaces }) {
   return (
-    <div className="codex-texto">
-      {armarBloques(texto, formato).map((b, i) => (
-        <UnBloque key={i} bloque={b} />
-      ))}
-    </div>
+    <ContextoDeEnlaces.Provider value={enlaces?.patrones.length ? enlaces : null}>
+      <div className="codex-texto">
+        {armarBloques(texto, formato).map((b, i) => (
+          <UnBloque key={i} bloque={b} />
+        ))}
+      </div>
+    </ContextoDeEnlaces.Provider>
+  );
+}
+
+function ConEnlaces({ texto }: { texto: string }) {
+  const enlaces = useContext(ContextoDeEnlaces);
+  if (!enlaces) return <>{texto}</>;
+  return (
+    <>
+      {enlazar(texto, enlaces.patrones).map((t, i) =>
+        typeof t === 'string' ? (
+          <Fragment key={i}>{t}</Fragment>
+        ) : (
+          <button
+            key={i}
+            type="button"
+            className="codex-enlace"
+            aria-haspopup="dialog"
+            onClick={() => enlaces.onEnlace(t.destinos)}
+          >
+            {t.texto}
+          </button>
+        ),
+      )}
+    </>
   );
 }
 
@@ -116,7 +150,13 @@ function Prosa({ texto }: { texto: string }) {
     <>
       {encabezado && <b>{encabezado}</b>}
       {partirImportante(resto).map((t, i) =>
-        i % 2 === 1 ? <strong key={i}>{t}</strong> : <Fragment key={i}>{t}</Fragment>,
+        i % 2 === 1 ? (
+          <strong key={i}>
+            <ConEnlaces texto={t} />
+          </strong>
+        ) : (
+          <ConEnlaces key={i} texto={t} />
+        ),
       )}
     </>
   );

@@ -366,10 +366,28 @@ rulesRouter.get('/book/:chapter', async (req, res) => {
       .from(rulings)
       .where(arrayOverlaps(rulings.refs, filas.map((f) => f.id)))
       .orderBy(asc(rulings.kind), asc(rulings.document), asc(rulings.sortOrder));
+    // Las reglas a las que enlaza cada una, con su nombre: para las palabras enlazadas.
+    const enlazadas = [...new Set(filas.flatMap((f) => f.links))];
+    const destinos = enlazadas.length
+      ? await db
+          .select({
+            slug: specialRules.slug,
+            name: specialRules.name,
+            nameEs: specialRules.nameEs,
+            ruleType: specialRules.ruleType,
+          })
+          .from(specialRules)
+          .where(inArray(specialRules.slug, enlazadas))
+      : [];
+    const destinoPorSlug = new Map(destinos.map((d) => [d.slug, d]));
     res.json({
       chapter: req.params.chapter,
       rules: filas.map((f) => ({
         ...f,
+        enlaces: f.links.flatMap((s) => {
+          const d = destinoPorSlug.get(s);
+          return d && s !== f.slug ? [d] : [];
+        }),
         rulings: aclaraciones.filter((a) => a.refs.includes(f.id)).map(({ refs: _r, ...a }) => a),
       })),
     });

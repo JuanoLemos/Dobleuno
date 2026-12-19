@@ -133,8 +133,8 @@ function Respaldo() {
       const n = resumen(r);
       const ok = window.confirm(
         tx(
-          `El respaldo del ${r.fecha.slice(0, 10)} trae ${n.listas} listas, ${n.batallas} batallas, ${n.cronicas} crónicas y ${n.fotos} fotos. Reemplaza lo que tenés ahora en esas secciones. ¿Seguir?`,
-          `The ${r.fecha.slice(0, 10)} backup has ${n.listas} lists, ${n.batallas} battles, ${n.cronicas} chronicles and ${n.fotos} photos. It replaces what you have now in those sections. Continue?`,
+          `El respaldo del ${r.fecha.slice(0, 10)} trae ${n.listas} listas, ${n.batallas} batallas, ${n.cronicas} crónicas, ${n.fotos} fotos, ${n.consultas} consultas al oráculo y ${n.favoritas} reglas favoritas. Reemplaza lo que tenés ahora en esas secciones. ¿Seguir?`,
+          `The ${r.fecha.slice(0, 10)} backup has ${n.listas} lists, ${n.batallas} battles, ${n.cronicas} chronicles, ${n.fotos} photos, ${n.consultas} oracle questions and ${n.favoritas} favourite rules. It replaces what you have now in those sections. Continue?`,
         ),
       );
       if (!ok) return;
@@ -152,8 +152,8 @@ function Respaldo() {
       <h2 className="mb-2 font-serif text-2xl">{tx('Respaldo', 'Backup')}</h2>
       <p className="codex-muted mb-4 text-sm">
         {tx(
-          'Tus listas, batallas, crónicas y fotos están sólo en este teléfono. Si desinstalás la app se borran: guardá un respaldo fuera del teléfono de vez en cuando.',
-          'Your lists, battles, chronicles and photos live only on this phone. Uninstalling the app deletes them: keep a backup somewhere else now and then.',
+          'Tus listas, batallas, crónicas, fotos, consultas al oráculo y reglas favoritas están sólo en este teléfono. Instalar una versión nueva encima no borra nada; desinstalar, sí: guardá un respaldo fuera del teléfono de vez en cuando (la clave de DeepSeek no va en el respaldo).',
+          'Your lists, battles, chronicles, photos, oracle questions and favourite rules live only on this phone. Installing a new version on top keeps everything; uninstalling deletes it: keep a backup somewhere else now and then (the DeepSeek key is not included).',
         )}
       </p>
       <div className="flex flex-wrap gap-2">

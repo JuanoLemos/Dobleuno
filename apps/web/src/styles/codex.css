@@ -1390,3 +1390,39 @@ html[data-ambientacion='oculta'] .codex-ambientacion {
     animation: none;
   }
 }
+
+/* Palabras enlazadas (el ojo de la barra del reglamento): se leen como texto, subrayadas de puntos. */
+.codex-enlace {
+  display: inline;
+  padding: 0;
+  font: inherit;
+  color: var(--codex-accent);
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.codex-enlace:hover,
+.codex-enlace:focus-visible {
+  text-decoration-style: solid;
+}
+
+/* Oráculo: flecha flotante, abajo al medio, para volver a la caja de preguntar. */
+.codex-ir-abajo {
+  position: fixed;
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  color: var(--codex-bg);
+  background: var(--codex-accent);
+  border: 0;
+  border-radius: 999px;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.35);
+  transform: translateX(-50%);
+  animation: codex-aparecer 0.15s ease-out;
+}

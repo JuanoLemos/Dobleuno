@@ -211,7 +211,14 @@ export async function capitulo(chapter: string) {
         (a.bookOrder ?? Number.POSITIVE_INFINITY) - (b.bookOrder ?? Number.POSITIVE_INFINITY) ||
         comparar(a.name, b.name),
     )
-    .map(({ searchText: _, ...resto }) => ({ ...resto, rulings: aclaracionesDe(rg, resto.id) }));
+    .map(({ searchText: _, ...resto }) => ({
+      ...resto,
+      rulings: aclaracionesDe(rg, resto.id),
+      enlaces: resto.links.flatMap((s) => {
+        const d = rg.reglaPorSlug.get(s);
+        return d && s !== resto.slug ? [{ slug: s, name: d.name, nameEs: d.nameEs, ruleType: d.ruleType }] : [];
+      }),
+    }));
   if (filas.length === 0) throw new NoEncontrado('Chapter not found');
   return { chapter, rules: filas };
 }
