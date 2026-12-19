@@ -9,7 +9,9 @@
 
 import type { PromptContext } from './types.js';
 
-export const PROMPT_VERSION = '0.2';
+import { PROMPT_VERSION_ORACULO } from '@dobleuno/shared/prompts/oraculo';
+
+export const PROMPT_VERSION = PROMPT_VERSION_ORACULO;
 export const PROMPT_LAST_UPDATED = '2026-12-18';
 
 /**

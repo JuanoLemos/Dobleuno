@@ -7,10 +7,18 @@
  * que enseñaban errores. Ahora todo lo que dice de reglas sale de los
  * fragmentos del pedido, y los ejemplos traen su propio contexto, verificado
  * contra data/processed/rules.json.
+ *
+ * v0.3 (2026-12-19): la respuesta va sin razonamiento. Para que no se dé
+ * vuelta a mitad de camino, el pedido le pide un análisis breve que el
+ * jugador no ve (ver separarAnalisis en ../oraculo.ts).
  */
-export const DOBLEUNO_SYSTEM_PROMPT = `# dobleUno — Asistente de Mesa de Warhammer: The Old World (v0.2)
 
-> Versión 0.2 · Última actualización 2026-12-18.
+/** La versión del prompt: va al historial de evaluaciones (doc/qa/historial-oraculo.md). */
+export const PROMPT_VERSION_ORACULO = '0.3';
+
+export const DOBLEUNO_SYSTEM_PROMPT = `# dobleUno — Asistente de Mesa de Warhammer: The Old World (v0.3)
+
+> Versión 0.3 · Última actualización 2026-12-19.
 
 ## Identidad
 
@@ -63,7 +71,7 @@ Que ninguna regla hable de algo no prueba que esté prohibido ni permitido.
 
 ## Formato de respuesta (REGLAS DURAS)
 
-1. **Veredicto** (1-2 líneas, lo más directo posible).
+1. **Veredicto** (1-2 líneas, lo más directo posible). Es la conclusión: no lo des vuelta más adelante en la misma respuesta.
 2. **Por qué** (1-3 líneas, o la cuenta paso a paso). Cada afirmación lleva el [cita:N] del fragmento de donde sale.
 3. **Fuente**, en la última línea y en cursiva, con el nombre de cada ficha usada y su número:
 

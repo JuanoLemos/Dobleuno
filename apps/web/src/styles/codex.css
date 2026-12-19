@@ -1408,6 +1408,84 @@ html[data-ambientacion='oculta'] .codex-ambientacion {
   text-decoration-style: solid;
 }
 
+/* ─── Modo debug (/debug y debajo de la respuesta del oráculo) ─────────── */
+
+.debug-interruptor {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+}
+.debug-interruptor input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.125rem;
+  accent-color: var(--codex-accent);
+  flex-shrink: 0;
+}
+.debug-consulta {
+  padding: 0.5rem 0.75rem;
+  background: var(--codex-bg-elev);
+  border: 1px solid var(--codex-line);
+  border-radius: var(--radio-boton, 0.5rem);
+}
+.debug-consulta[data-error] {
+  border-color: var(--codex-mal);
+}
+.debug-consulta summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+.debug-pasos {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+}
+.debug-pasos li {
+  padding-block: 0.375rem;
+  border-top: 1px solid var(--codex-line);
+}
+.debug-pasos li[data-etapa='error'] .debug-titulo {
+  color: var(--codex-mal);
+}
+.debug-pasos li[data-etapa='fin'] .debug-titulo {
+  font-weight: 600;
+}
+.debug-fila {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.debug-ms {
+  font-variant-numeric: tabular-nums;
+  color: var(--codex-accent);
+  white-space: nowrap;
+}
+.debug-barra {
+  height: 0.25rem;
+  margin-top: 0.25rem;
+  background: var(--codex-line);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.debug-barra span {
+  display: block;
+  height: 100%;
+  background: var(--codex-accent);
+}
+.debug-info,
+.debug-texto {
+  margin-top: 0.125rem;
+  font-size: 0.8125rem;
+  color: var(--codex-muted);
+  overflow-wrap: anywhere;
+}
+.debug-texto {
+  font-style: italic;
+}
+
 /* Oráculo: flecha flotante, abajo al medio, para volver a la caja de preguntar. */
 .codex-ir-abajo {
   position: fixed;

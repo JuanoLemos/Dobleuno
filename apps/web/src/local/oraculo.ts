@@ -15,6 +15,7 @@ import {
   LIMITE_CONTEXTO,
   MAX_REGLAS,
   normalizarNombre,
+  separarAnalisis,
   SIN_CONTEXTO,
   type Fragmento,
 } from '@dobleuno/shared/oraculo';
@@ -24,6 +25,7 @@ import type { Idioma } from '@dobleuno/shared/texto';
 import { lexemas, nombreEnTitulo, puntaje, soloPalabras, vector, type Vector } from './busqueda.js';
 import { leerClave, llamarLLM } from './deepseek.js';
 import { reglamento, type Reglamento } from './reglamento.js';
+import { anunciar, empezarConsulta, medir } from './registro.js';
 
 export type Origen = 'elegidas' | 'seleccion' | 'lexico' | 'none';
 
@@ -34,6 +36,13 @@ export interface Pregunta {
   lang?: Idioma;
   rules?: string[];
   history?: TurnoPrevio[];
+  /**
+   * ¿La respuesta final razona antes de contestar? Por defecto no: medido en
+   * doc/qa/historial-oraculo.md, razonar más que duplica el tiempo (6,2 s
+   * contra 2,7 s, con picos de 18 s) sin mejorar los términos acertados. Se
+   * puede prender desde el modo debug para comparar. El selector nunca razona.
+   */
+  razonar?: boolean;
 }
 
 // ─── Índices ─────────────────────────────────────────────────────────────
@@ -127,10 +136,17 @@ export async function seleccionarReglas(rg: Reglamento, pregunta: string): Promi
       razonar: false,
       timeoutMs: TIMEOUT_SELECTOR_MS,
       maxRetries: 0,
+      paso: 'selector',
     });
-    const ids = leerNombres(respuesta)
+    const nombres = leerNombres(respuesta);
+    const ids = nombres
       .map((n) => idPorNombre.get(normalizarNombre(n)))
       .filter((id): id is string => id !== undefined);
+    anunciar({
+      etapa: 'selector',
+      texto: nombres.join(', ') || '(ninguna)',
+      datos: { pedidas: nombres.length, encontradas: ids.length, descartadas: nombres.filter((n) => !idPorNombre.has(normalizarNombre(n))) },
+    });
     return [...new Set(ids)].slice(0, MAX_REGLAS);
   } catch {
     return [];
@@ -288,25 +304,49 @@ export async function recuperar(
 // ─── La respuesta ────────────────────────────────────────────────────────
 
 export async function preguntar(input: Pregunta) {
-  const rg = await reglamento();
+  const t0 = performance.now();
+  const consulta = empezarConsulta(input.question);
+  try {
+    return await responder(input, t0);
+  } catch (err) {
+    anunciar({ consulta, etapa: 'error', texto: (err as Error).message });
+    throw err;
+  } finally {
+    anunciar({ consulta, etapa: 'fin', ms: Math.round(performance.now() - t0) });
+  }
+}
+
+async function responder(input: Pregunta, t0: number) {
+  const rg = await medir('reglamento', reglamento, (r) => ({ fichas: r.chunks.length }));
   const lang = input.lang ?? 'es';
   const limit = input.limit ?? LIMITE_CONTEXTO;
   const previas = input.history ?? [];
   const buscada = [...previas.map((t) => t.question), input.question].join('\n');
 
-  const recuperado = await recuperar(rg, buscada, {
-    faction: input.faction,
-    limit,
-    lang,
-    reglas: input.rules,
-    seleccionar: true,
-  });
+  const recuperado = await medir(
+    'busqueda',
+    () => recuperar(rg, buscada, { faction: input.faction, limit, lang, reglas: input.rules, seleccionar: true }),
+    (r) => ({ camino: r.via, fichas: r.chunks.length, elegidasPorElJugador: r.elegidas ?? 0 }),
+  );
   const aclaraciones = buscarAclaraciones(rg, buscada, recuperado.chunks, lang);
   const citadas = buscarCitadas(rg, previas);
   const unicos = new Map(
     [...recuperado.chunks, ...citadas, ...aclaraciones].map((c) => [`${c.id}|${c.ref}`, c] as const),
   );
   const chunks = [...unicos.values()].map((c) => enIdioma(c, lang));
+
+  const user = buildUserPrompt(input.question, chunks, lang, recuperado.elegidas, previas);
+  anunciar({
+    etapa: 'contexto',
+    texto: chunks.map((c, i) => `[${i + 1}] ${c.title}`).join(' · '),
+    datos: {
+      fichas: chunks.length,
+      aclaraciones: aclaraciones.length,
+      citadasAntes: citadas.length,
+      caracteres: user.length,
+      msHastaAca: Math.round(performance.now() - t0),
+    },
+  });
 
   if (chunks.length === 0) {
     return { answer: SIN_CONTEXTO[lang], citations: [], chunksUsed: 0, provider: 'local', fallback: recuperado.via };
@@ -315,16 +355,20 @@ export async function preguntar(input: Pregunta) {
   const respuesta = conCorchetes(
     await llamarLLM({
       system: DOBLEUNO_SYSTEM_PROMPT,
-      user: buildUserPrompt(input.question, chunks, lang, recuperado.elegidas, previas),
+      user,
       temperature: 0.3,
       maxTokens: 8000,
       exigirCompleta: true,
       // El servidor tiene 100 s de presupuesto para todo el pedido.
       timeoutMs: 90_000,
       maxRetries: 0,
+      razonar: input.razonar ?? false,
+      paso: 'respuesta',
     }),
   );
-  const answer = citarLasFuentes(respuesta, chunks);
+  const { analisis, respuesta: visible } = separarAnalisis(respuesta);
+  anunciar({ etapa: 'respuesta', texto: analisis || '(sin análisis)', datos: { conAnalisis: Boolean(analisis) } });
+  const answer = citarLasFuentes(visible, chunks);
   return {
     answer,
     citations: extractCitations(answer, chunks),

@@ -10,6 +10,7 @@ import { FormattedMessage } from 'react-intl';
 import { KeyRound, LayoutGrid, MapPin, WifiOff } from 'lucide-react';
 
 import { InfoDelClub } from './InfoDelClub.js';
+import { SaldoDeDeepSeek } from './SaldoDeDeepSeek.js';
 import { BolaDeCristal } from '../BolaDeCristal.js';
 import { SelectorDeIdioma } from '../SelectorDeIdioma.js';
 import { SelectorDeTema } from '../SelectorDeTema.js';
@@ -106,7 +107,10 @@ function MenuPrincipal({ onClose, onClub }: { onClose: () => void; onClub: () =>
           {MODO_LOCAL && (
             <NavLink to="/ajustes" onClick={onClose}>
               <KeyRound size={20} />
-              {tx('Clave de DeepSeek y respaldo', 'DeepSeek key and backup')}
+              <span className="min-w-0">
+                {tx('Clave de DeepSeek y respaldo', 'DeepSeek key and backup')}
+                <SaldoDeDeepSeek />
+              </span>
             </NavLink>
           )}
         </section>

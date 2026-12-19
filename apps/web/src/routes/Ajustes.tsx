@@ -6,8 +6,11 @@
  * sin un respaldo, desinstalar la app los borra.
  */
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 
 import { CodexLayout } from '../components/codex/CodexLayout.js';
+import { InterruptoresDebug } from '../components/debug/InterruptoresDebug.js';
+import { olvidarSaldo } from '../components/shell/SaldoDeDeepSeek.js';
 import { mensajeDeError } from '../lib/errores.js';
 import { tx } from '../lib/idioma.js';
 import { guardarClave, leerClave, probarClave } from '../local/deepseek.js';
@@ -37,6 +40,7 @@ function ClaveDeDeepSeek() {
 
   async function guardar(): Promise<void> {
     await guardarClave(valor);
+    olvidarSaldo();
     setValor('');
     setGuardada(Boolean(valor.trim()));
     setEstado({ tipo: 'ok', texto: tx('Clave guardada.', 'Key saved.') });
@@ -57,6 +61,7 @@ function ClaveDeDeepSeek() {
 
   async function borrar(): Promise<void> {
     await guardarClave(null);
+    olvidarSaldo();
     setGuardada(false);
     setEstado({ tipo: 'ok', texto: tx('Clave borrada.', 'Key deleted.') });
   }
@@ -189,6 +194,19 @@ export function Ajustes() {
         <h1 className="mb-2 font-serif text-4xl leading-tight">{tx('Configuración', 'Settings')}</h1>
         <ClaveDeDeepSeek />
         <Respaldo />
+        <section className="mt-10">
+          <h2 className="mb-2 font-serif text-2xl">{tx('Modo debug', 'Debug mode')}</h2>
+          <p className="codex-muted mb-4 text-sm">
+            {tx(
+              'Para estudiar qué hace el oráculo: cuánto tarda cada paso, qué fichas lee y cuántos tokens gasta.',
+              'To study what the oracle does: how long each step takes, which entries it reads and how many tokens it spends.',
+            )}
+          </p>
+          <InterruptoresDebug />
+          <Link to="/debug" className="codex-boton mt-4">
+            {tx('Ver el registro', 'See the log')}
+          </Link>
+        </section>
       </section>
     </CodexLayout>
   );

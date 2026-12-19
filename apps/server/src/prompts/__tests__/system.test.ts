@@ -81,7 +81,7 @@ const model = process.env.DEEPSEEK_MODEL || DEEPSEEK_DEFAULT_MODEL;
 
 describe('System prompt — estructura estática', () => {
   it('tiene una versión declarada', () => {
-    expect(PROMPT_VERSION).toBe('0.2');
+    expect(PROMPT_VERSION).toBe('0.3');
   });
 
   it('tiene una fecha de última actualización', () => {

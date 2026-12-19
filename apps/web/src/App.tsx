@@ -45,6 +45,7 @@ const Favoritos = lazy(() =>
 );
 const Oraculo = lazy(() => import('./routes/Oraculo.js').then((m) => ({ default: m.Oraculo })));
 const Ajustes = lazy(() => import('./routes/Ajustes.js').then((m) => ({ default: m.Ajustes })));
+const Debug = lazy(() => import('./routes/Debug.js').then((m) => ({ default: m.Debug })));
 const Sobre = lazy(() => import('./routes/Sobre.js').then((m) => ({ default: m.Sobre })));
 const Legal = lazy(() => import('./routes/Legal.js').then((m) => ({ default: m.Legal })));
 const Mesas = lazy(() => import('./routes/Mesas.js').then((m) => ({ default: m.Mesas })));
@@ -95,6 +96,7 @@ export default function App() {
           { path: '/oraculo', element: <Oraculo /> },
           { path: '/sobre', element: <Sobre /> },
           { path: '/ajustes', element: <Ajustes /> },
+          { path: '/debug', element: <Debug /> },
         ].map((r) => (
           <Route
             key={r.path}

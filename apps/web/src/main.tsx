@@ -8,6 +8,7 @@ import App from './App.js';
 import { ProveedorDeIdioma } from './components/ProveedorDeIdioma.js';
 // La preferencia de ambientación se aplica antes de dibujar.
 import './lib/ambientacion.js';
+import './lib/debug.js';
 import { MODO_LOCAL } from './local/modo.js';
 import { prepararNativo } from './local/nativo.js';
 import { terminarArranque } from './lib/arranque.js';

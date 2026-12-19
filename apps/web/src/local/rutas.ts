@@ -3,11 +3,12 @@
  * contesta acá. Las pantallas no se enteran de que no hay servidor.
  */
 import { ApiError, type RequestOptions } from '../lib/api.js';
+import { useDebug } from '../lib/debug.js';
 import * as codex from './codex.js';
 import * as cronicas from './cronicas.js';
 import { SinClave, ErrorDeDeepSeek } from './deepseek.js';
 import { ErrorLocal, type Consulta } from './errores.js';
-import { preguntar } from './oraculo.js';
+import { preguntar, type Pregunta } from './oraculo.js';
 import * as propios from './propios.js';
 
 // El cuerpo lo arma la misma app con los tipos de lib/, igual que lo recibe el server: llega sin tipo.
@@ -36,7 +37,7 @@ const RUTAS: Array<[string, RegExp, Manejador]> = [
   ['GET', /^\/api\/kb\/stats$/, () => codex.estadisticas()],
   ['GET', /^\/api\/buscar$/, ({ query }) => codex.buscarFichas(query)],
 
-  ['POST', /^\/api\/ask$/, ({ body }) => preguntar(body)],
+  ['POST', /^\/api\/ask$/, ({ body }) => preguntar({ ...(body as Pregunta), razonar: useDebug.getState().razonar })],
 
   ['GET', /^\/api\/lists$/, () => propios.verListas()],
   ['POST', /^\/api\/lists$/, ({ body }) => propios.crearLista(body)],

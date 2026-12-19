@@ -11,6 +11,7 @@ import { AskBox } from './AskBox.js';
 import { CitationList } from './CitationList.js';
 import { CitaEnVentana } from './CitaEnVentana.js';
 import { TextoDeRespuesta } from './TextoDeRespuesta.js';
+import { ResumenDebug } from '../debug/ResumenDebug.js';
 import { Card } from '../ui/Card.js';
 import { previasDe, useConsultas, type Consulta, type Turno } from '../../lib/consultas.js';
 import { localeActual, tx } from '../../lib/idioma.js';
@@ -38,6 +39,8 @@ export function OraclePanel({ faction }: { faction?: string }) {
       {consulta?.turnos.map((t, i) => (
         <TurnoDeConsulta key={i} turno={t} />
       ))}
+
+      {consulta && <ResumenDebug />}
 
       <div ref={caja} className="scroll-mb-24">
       <AskBox

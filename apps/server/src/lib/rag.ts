@@ -33,6 +33,7 @@ import {
   extractCitations,
   LIMITE_CONTEXTO,
   MAX_REGLAS,
+  separarAnalisis,
   SIN_CONTEXTO,
 } from '@dobleuno/shared/oraculo';
 import type { Citation } from '@dobleuno/shared';
@@ -150,8 +151,11 @@ export async function ask(input: AskInput): Promise<AskOutput> {
     // Más no: a esta altura el límite pasa a ser el timeout.
     maxTokens: 8000,
     exigirCompleta: true,
+    // Sin razonamiento, como el modo local: 2,7 s contra 6,2 s y los mismos
+    // aciertos (doc/qa/historial-oraculo.md, 2026-12-19).
+    razonar: false,
   }));
-  const llmResponse = citarLasFuentes(respuesta, chunks);
+  const llmResponse = citarLasFuentes(separarAnalisis(respuesta).respuesta, chunks);
 
   // 5. Extraer y validar citations
   const citations = extractCitations(llmResponse, chunks);

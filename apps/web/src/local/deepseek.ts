@@ -11,6 +11,8 @@
 import { Capacitor, CapacitorHttp } from '@capacitor/core';
 import { Preferences } from '@capacitor/preferences';
 
+import { anunciar } from './registro.js';
+
 const CLAVE = 'deepseek-api-key';
 const URL_BASE = 'https://api.deepseek.com';
 export const MODELO = 'deepseek-flash';
@@ -63,10 +65,18 @@ export interface PedidoLLM {
   exigirCompleta?: boolean;
   timeoutMs?: number;
   maxRetries?: number;
+  /** Para el registro de debug: qué paso del oráculo hace este pedido. */
+  paso?: string;
 }
 
 interface Respuesta {
   choices?: Array<{ message?: { content?: string | null }; finish_reason?: string }>;
+  usage?: {
+    prompt_tokens?: number;
+    prompt_cache_hit_tokens?: number;
+    completion_tokens?: number;
+    completion_tokens_details?: { reasoning_tokens?: number };
+  };
   error?: { message?: string };
 }
 
@@ -106,8 +116,28 @@ export async function llamarLLM(p: PedidoLLM): Promise<string> {
   const intentos = (p.maxRetries ?? REINTENTOS) + 1;
   let ultimo: unknown;
   for (let i = 0; i < intentos; i++) {
+    const t0 = performance.now();
     try {
       const { status, data } = await enviar(clave, cuerpo, p.timeoutMs ?? TIMEOUT_MS);
+      const u = data.usage;
+      anunciar({
+        etapa: 'llm',
+        ms: Math.round(performance.now() - t0),
+        texto: p.paso ?? 'pedido',
+        datos: {
+          paso: p.paso ?? 'pedido',
+          intento: i + 1,
+          status,
+          razona: p.razonar !== false,
+          finish: data.choices?.[0]?.finish_reason,
+          tokensEntrada: u?.prompt_tokens,
+          tokensEnCache: u?.prompt_cache_hit_tokens,
+          tokensSalida: u?.completion_tokens,
+          tokensRazonando: u?.completion_tokens_details?.reasoning_tokens ?? 0,
+          caracteresEnviados: p.system.length + p.user.length,
+          nativo: Capacitor.isNativePlatform(),
+        },
+      });
       if (status >= 400) {
         const error = new ErrorDeDeepSeek(status, data.error?.message ?? `HTTP ${status}`);
         // 401: clave mala; 402: sin saldo. Reintentar no cambia nada.
@@ -125,6 +155,12 @@ export async function llamarLLM(p: PedidoLLM): Promise<string> {
       }
       return texto;
     } catch (err) {
+      anunciar({
+        etapa: 'error',
+        ms: Math.round(performance.now() - t0),
+        texto: `${p.paso ?? 'pedido'}: ${(err as Error).message}`,
+        datos: { paso: p.paso ?? 'pedido', intento: i + 1 },
+      });
       if (err instanceof ErrorDeDeepSeek && err.status < 500 && err.status !== 429) throw err;
       ultimo = err;
     }
@@ -132,7 +168,48 @@ export async function llamarLLM(p: PedidoLLM): Promise<string> {
   throw ultimo instanceof Error ? ultimo : new Error('DeepSeek no respondió');
 }
 
+export interface Saldo {
+  /** DeepSeek dice si la cuenta puede seguir haciendo pedidos. */
+  disponible: boolean;
+  total: number;
+  moneda: string;
+}
+
+/**
+ * El saldo de la cuenta de la clave. null sin clave.
+ *
+ * GET /user/balance no gasta saldo. Si la cuenta tiene saldo en más de una
+ * moneda, se muestra el de dólares.
+ */
+export async function leerSaldo(): Promise<Saldo | null> {
+  const clave = await leerClave();
+  if (!clave) return null;
+  const url = `${URL_BASE}/user/balance`;
+  const headers = { Authorization: `Bearer ${clave}` };
+  let status: number;
+  let data: { is_available?: boolean; balance_infos?: Array<{ currency?: string; total_balance?: string }>; error?: { message?: string } };
+  if (Capacitor.isNativePlatform()) {
+    const r = await CapacitorHttp.get({ url, headers, connectTimeout: 10_000, readTimeout: 10_000 });
+    status = r.status;
+    data = (typeof r.data === 'string' ? JSON.parse(r.data || '{}') : r.data) as typeof data;
+  } else {
+    const control = new AbortController();
+    const reloj = setTimeout(() => control.abort(), 10_000);
+    try {
+      const r = await fetch(url, { headers, signal: control.signal });
+      status = r.status;
+      data = (await r.json().catch(() => ({}))) as typeof data;
+    } finally {
+      clearTimeout(reloj);
+    }
+  }
+  if (status >= 400) throw new ErrorDeDeepSeek(status, data.error?.message ?? `HTTP ${status}`);
+  const infos = data.balance_infos ?? [];
+  const info = infos.find((b) => b.currency === 'USD') ?? infos[0];
+  return { disponible: data.is_available ?? false, total: Number(info?.total_balance ?? 0), moneda: info?.currency ?? 'USD' };
+}
+
 /** Para la pantalla de Configuración: una llamada mínima que prueba la clave. */
 export async function probarClave(): Promise<void> {
-  await llamarLLM({ system: 'Respondé sólo "ok".', user: 'ok', maxTokens: 20, razonar: false, maxRetries: 0, timeoutMs: 20_000 });
+  await llamarLLM({ system: 'Respondé sólo "ok".', user: 'ok', maxTokens: 20, razonar: false, maxRetries: 0, timeoutMs: 20_000, paso: 'probar clave' });
 }

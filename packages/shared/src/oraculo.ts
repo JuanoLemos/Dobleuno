@@ -96,7 +96,26 @@ Que ninguna regla del contexto hable de algo no prueba que esté prohibido ni pe
 Los fragmentos de fuente "faq" son erratas y respuestas oficiales, posteriores al reglamento: si uno resuelve la duda, manda sobre el texto de la regla y sobre cualquier deducción; empezá por lo que dice, citalo y decí que es una aclaración oficial. Si no viene al caso, no lo menciones.
 Si lo que cuenta el jugador encaja en más de una regla del contexto y el resultado cambia, no elijas una: decí en una línea qué distingue cada caso y qué pasa en cada uno.
 
+Antes de la respuesta, escribí entre <analisis> y </analisis>, en 2 a 5 líneas cortas: los datos de la situación, qué fichas aplican y en qué orden, y la cuenta si hay números. El jugador no ve el análisis. Después escribí la respuesta, que arranca con el veredicto que sale del análisis y no lo cambia más adelante.
+
 ${IDIOMA_DE_LA_RESPUESTA[lang]}`;
+}
+
+/**
+ * Separa el análisis previo de la respuesta que ve el jugador.
+ *
+ * Sin razonamiento, el modelo escribía el veredicto antes de pensar y se
+ * corregía a mitad de camino ("Sí, lo podés intentar… no, pará"). Ahora piensa
+ * unas líneas entre <analisis> y </analisis> antes de contestar, y eso se
+ * saca acá: cuesta unos 100 tokens contra los ~700 de razonar.
+ *
+ * Si el modelo abre la etiqueta y no la cierra, no hay forma segura de saber
+ * dónde empieza la respuesta: se devuelve todo tal cual, antes que perderla.
+ */
+export function separarAnalisis(texto: string): { analisis: string; respuesta: string } {
+  const m = /<analisis>([\s\S]*?)<\/analisis>/i.exec(texto);
+  if (!m) return { analisis: '', respuesta: texto.replace(/<\/?analisis>/gi, '').trim() };
+  return { analisis: (m[1] ?? '').trim(), respuesta: (texto.slice(0, m.index) + texto.slice(m.index + m[0].length)).trim() };
 }
 
 export /** El modelo a veces cita sin corchetes ("cita:4 — cita:6") o junta dos en uno. */
