@@ -11,7 +11,9 @@
  *   y el color de fondo del ícono adaptable en `values/ic_launcher_background.xml`.
  *   - splash.png de cada carpeta drawable: la pantalla de arranque, el sigilo centrado (30 % del lado corto).
  *
- * El fondo es la tinta nocturna de la marca (doc/marca/brief.md).
+ * El ícono va sobre tinta nocturna, para que se distinga entre los otros del teléfono;
+ * la pantalla de arranque va sobre papel, porque el tema claro es el principal
+ * (doc/marca/brief.md).
  *
  * Uso: npm run icons:generate -w apps/web
  */
@@ -29,6 +31,7 @@ const RES = join(ROOT, 'android', 'app', 'src', 'main', 'res');
 
 const FONDO_HEX = '#151E22';
 const FONDO = { r: 0x15, g: 0x1e, b: 0x22, alpha: 1 };
+const PAPEL = { r: 0xe4, g: 0xe2, b: 0xd5, alpha: 1 };
 const TRANSPARENTE = { r: 0, g: 0, b: 0, alpha: 0 };
 
 /** Densidades de Android: factor sobre 1 dp. */
@@ -94,7 +97,7 @@ async function main() {
       .resize(Math.round(Math.min(width, height) * 0.3))
       .png()
       .toBuffer();
-    const salida = await sharp({ create: { width, height, channels: 4, background: FONDO } })
+    const salida = await sharp({ create: { width, height, channels: 4, background: PAPEL } })
       .composite([{ input: sigilo, gravity: 'center' }])
       .png()
       .toBuffer();

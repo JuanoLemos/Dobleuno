@@ -1,5 +1,5 @@
 /**
- * El tema de la app: oscuro o crema. Queda guardado en el dispositivo.
+ * El tema de la app: crema (el principal) u oscuro. Queda guardado en el dispositivo.
  *
  * Los colores están en styles/tema.css. Al abrir, lo aplica public/tema.js.
  */
@@ -16,7 +16,7 @@ interface EstadoDeTema {
 }
 
 export const useTema = create<EstadoDeTema>()((set) => ({
-  tema: localStorage.getItem(CLAVE) === 'claro' ? 'claro' : 'oscuro',
+  tema: localStorage.getItem(CLAVE) === 'oscuro' ? 'oscuro' : 'claro',
   elegir: (tema) => {
     localStorage.setItem(CLAVE, tema);
     document.documentElement.dataset.tema = tema;

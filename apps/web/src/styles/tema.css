@@ -11,6 +11,8 @@
    forge = tinta (fondos), parchment = papel (texto), bronze = ocre de relieve (la acción),
    blood = carmín de frontera (el rival, errores, borrar). */
 :root {
+  /* Todos los botones van redondeados (decisión del 2026-12-18); el resto, recto. */
+  --radio-boton: 0.75rem;
   color-scheme: dark;
   --c-forge-0: 21 30 34;
   --c-forge-1: 30 43 48;

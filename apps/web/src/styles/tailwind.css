@@ -15,6 +15,17 @@
     overscroll-behavior-y: none;
   }
 
+  /* Todo botón, y lo que se ve como botón, con las esquinas redondeadas. */
+  button,
+  [role='button'],
+  .cta-primary,
+  .cta-ghost,
+  .codex-cta,
+  .codex-cta-ghost,
+  .codex-boton {
+    border-radius: var(--radio-boton);
+  }
+
   ::placeholder {
     @apply text-parchment-500;
   }

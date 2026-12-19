@@ -61,14 +61,14 @@ export function UnitStateCard({ unit, onUpdate, onRemove }: UnitStateCardProps) 
         <button
           onClick={() => changeModels(1)}
           disabled={unit.modelsCurrent >= unit.modelsStart}
-          className="flex-1 touch-target rounded-lg bg-forge-2 py-1.5 text-xs hover:bg-bronze-700/30 disabled:opacity-30"
+          className="flex-1 touch-target rounded-boton bg-forge-2 py-1.5 text-xs hover:bg-bronze-700/30 disabled:opacity-30"
         >
           <Plus size={12} className="inline" /> {tx('Sumar', 'Add')}
         </button>
         <button
           onClick={takeDamage}
           disabled={unit.modelsCurrent === 0}
-          className="flex-1 touch-target rounded-lg bg-forge-2 py-1.5 text-xs hover:bg-blood-500/30 disabled:opacity-30"
+          className="flex-1 touch-target rounded-boton bg-forge-2 py-1.5 text-xs hover:bg-blood-500/30 disabled:opacity-30"
         >
           <Minus size={12} className="inline" /> {tx('Herir', 'Remove')}
         </button>

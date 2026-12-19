@@ -23,7 +23,7 @@ export function PhaseBar({ current, turn, onChange }: PhaseBarProps) {
             key={p}
             onClick={() => onChange(p)}
             className={cn(
-              'flex flex-1 min-w-[60px] flex-col items-center rounded-lg px-2 py-1.5 text-[10px] uppercase tracking-wide transition-colors',
+              'flex flex-1 min-w-[60px] flex-col items-center rounded-boton px-2 py-1.5 text-[10px] uppercase tracking-wide transition-colors',
               active && 'bg-bronze-400 text-forge-0',
               !active && done && 'bg-bronze-700/30 text-bronze-200',
               !active && !done && 'bg-forge-2 text-parchment-300 hover:bg-forge-3',

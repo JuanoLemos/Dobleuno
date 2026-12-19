@@ -1,4 +1,4 @@
-/** Oscuro o crema, como fila del menú. */
+/** Crema (el principal) u oscuro, como fila del menú. */
 import { Moon, Sun } from 'lucide-react';
 
 import { tx } from '../lib/idioma.js';
@@ -17,8 +17,8 @@ export function SelectorDeTema() {
         onChange={(e) => elegir(e.target.value as Tema)}
         className="codex-select ml-auto !w-auto"
       >
-        <option value="oscuro">{tx('Oscuros', 'Dark')}</option>
         <option value="claro">{tx('Crema', 'Cream')}</option>
+        <option value="oscuro">{tx('Oscuros', 'Dark')}</option>
       </select>
     </label>
   );

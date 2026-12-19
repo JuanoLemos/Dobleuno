@@ -41,6 +41,9 @@ pantallas grandes:
 | Ocre de relieve | `#B08A3E` | Acción principal, foco, lo que se puede tocar |
 | Carmín de frontera | `#9B2335` | El rival, errores, borrar, los dos puntos del logo |
 
+**El tema claro (crema) es el principal:** la app arranca en claro y todo se diseña y se
+revisa primero así; el oscuro es la alternativa que se elige en el menú.
+
 Reglas: el ocre es el único color de acción. El carmín nunca es un botón primario.
 Sombras y volumen se dibujan con rayado a 45°, no con `box-shadow` difuso.
 
@@ -56,7 +59,9 @@ Escala (1.25): 13 · 16 · 20 · 25 · 31 · 39 px. Interlineado 1.55 en serif, 
 
 ## Formas
 
-- Esquinas rectas en páginas, tarjetas y barras (se mantiene la regla actual).
+- Esquinas rectas en páginas, tarjetas y barras.
+- **Todo botón va redondeado** (`--radio-boton`: 0.75rem, clase `rounded-boton`): botones,
+  enlaces con forma de botón, botones de ícono y pasos de cantidad.
 - **Excepción: ventanas emergentes** (menú, índice de títulos, fichas en ventana, "Sumar
   unidad", generar crónica). Son flotantes, redondeadas y desenfocan el
   fondo, como una hoja suelta apoyada sobre el mapa:
