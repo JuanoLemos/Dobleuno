@@ -16,6 +16,7 @@ El detalle de cada sesión vive en `doc/arch/walkthrough/`.
 | 2026-12-16 | `/CBP version` | Revisión legal, decisión de uso privado y release | [walkthrough](walkthrough/2026-12-16_2320_CBP_revision-legal.md) | v2.1.0 |
 | 2026-12-17 | `/CBP version` | Unidades en el Codex, filtros para celular y release | [walkthrough](walkthrough/2026-12-17_0055_CBP_codex-celular.md) | v2.2.0 |
 | 2026-12-18 | `/CBP full` | Reglamento navegable, marca nueva y oráculo v0.2 | [walkthrough](walkthrough/2026-12-18_1930_CBP-full_reglamento-marca-oraculo.md) | v2.3.0 |
+| 2026-12-19 | `/CBP full` | Voz, palabras enlazadas, oráculo más rápido y ADR al día | [walkthrough](walkthrough/2026-12-19_0100_CBP-full_voz-enlaces-oraculo-rapido.md) | v2.4.0 |
 
 ---
 

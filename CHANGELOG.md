@@ -25,6 +25,22 @@ Cada versión lista los cambios técnicos. Donde existe, se anida abajo la **bit
   texto en el dispositivo (Android con `@capacitor-community/speech-recognition`, Chrome con la Web Speech
   API), así que a DeepSeek le llega texto y no gasta de más. Avisos si se niega el permiso, si el teléfono
   no tiene reconocimiento o si no se escuchó nada. `lib/voz.ts`, `BotonDeVoz.tsx`.
+- **Viñetas grabadas** arriba de diez reglas frecuentes (piloto): un grabado chico que dice de qué se trata,
+  pintado con el color del texto para servir en los dos temas (206 KB las diez, WebP de un canal).
+- **Transición de carga con el sello:** el anillo da una vuelta, caen los dos puntos y el sello viaja al
+  logo del encabezado; la pantalla nativa de Android se va cuando el sello web ya está en su lugar. La
+  espera de dos puntos carmín reemplaza al «Cargando…» en 15 pantallas.
+- **Oráculo: modo debug y saldo.** Configuración → Modo debug, y `/debug`: cada pregunta como línea de
+  tiempo con tiempos, tokens, fichas y errores, con registro copiable. Saldo de la clave de DeepSeek en el
+  menú, con aviso cuando queda poco.
+- **ADR-013, 014 y 015**: app instalable con modo local, uso privado sin ingreso, lógica compartida entre
+  teléfono y servidor. `ADR_SUMMARY.md` completo (005 a 015).
+
+### Changed
+- **Oráculo más rápido:** respuesta sin razonamiento (3,0 s contra 7,0 s de promedio, mismos aciertos) y
+  prompt v0.3, con un análisis breve oculto para que el veredicto no se dé vuelta a mitad de respuesta.
+  Medido con `scripts/eval-respuestas.ts`; historial en `doc/qa/historial-oraculo.md`.
+- **Tema claro como principal:** la app arranca en crema; todo botón redondeado con `--radio-boton`.
 
 ---
 

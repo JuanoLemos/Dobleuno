@@ -29,7 +29,7 @@ Si `codebase-memory-mcp` está disponible como servidor MCP:
 | Variable | Ruta | Descripción |
 |----------|------|-------------|
 | $RM | `ROADMAP.md` | Roadmap por olas |
-| $ADRS | `doc/arch/` | Architecture Decision Records (ADR-005 … ADR-009) |
+| $ADRS | `doc/arch/` | Architecture Decision Records (ADR-005 … ADR-015) |
 | $CHANGELOG | `CHANGELOG.md` | Historial de versiones + bitácora por ola |
 | $SISTEMA | `doc/arch/SISTEMA.md` | Arquitectura, stack, dependencias |
 | $GUIAS | `doc/guias/` | Setup, deploy, identidad |
@@ -38,7 +38,7 @@ Si `codebase-memory-mcp` está disponible como servidor MCP:
 | $PLAN | `doc/plan/` | PLAN.md y PLAN-OLEADAS.md |
 | $QA | `doc/qa/` | Resultados de evaluaciones de prompts |
 | $LEGAL | `doc/legal/` | Análisis de licencias y compliance |
-| $TESTING | `npm test` | 337 tests (240 server + 97 web) + 11 live skip; `npm run parse:test` corre los de scripts |
+| $TESTING | `npm test` | 358 tests (240 server + 118 web) + 11 live skip; `npm run parse:test` corre los de scripts |
 | $BUGS | `doc/arch/bugs.md` | Bug tracker (P1/P2/P3, severidad, estado) |
 | $INCIDENTS | `doc/arch/incidentes.md` | Incidentes runtime y crashes |
 | $BITACORA | `doc/arch/bitacora.md` | Índice de sesiones (1 línea c/u, append-only) |
@@ -59,6 +59,12 @@ Los 32 comandos de Diligencia están disponibles sin copia local. Referencia:
 - `ui` → Cliente: `apps/web/` (React, Zustand, Tailwind, PWA)
 - `ux` → Contenido y presentación: Codex (`apps/web/src/routes/Codex*`, `components/codex/`), `doc/mecanicas/`, i18n
 - `kb` → Knowledge base: `scripts/` (mirror, parse, translate), `kb_chunks`, embeddings
+- `or` → Oráculo, de punta a punta (cruza `tx`, `kb` y `ui`): `packages/shared/src/oraculo.ts` y
+  `prompts/oraculo.ts` (prompt y armado del pedido), `apps/server/src/lib/rag.ts`, `selector-reglas.ts` y
+  `llm-helper.ts`, el oráculo del teléfono (`apps/web/src/local/oraculo.ts`, `deepseek.ts`, `registro.ts`),
+  el modo debug (`lib/debug.ts`, `routes/Debug.tsx`, `components/debug/`) y las evaluaciones
+  (`apps/web/scripts/eval-respuestas.ts`, `doc/qa/historial-oraculo.md`). Todo cambio de prompt o de
+  parámetros del LLM se mide con el eval y suma una fila al historial.
 
 ## Stack
 

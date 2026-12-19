@@ -59,6 +59,9 @@ vía `diligencia-lock.json`; las de dominio (TOW) son del proyecto.
 | doc/arch/ADR-010-cronicas-data-model.md | — | 2026-09-14 | Crónicas: datos, storage y generación |
 | doc/arch/ADR-011-codex-react-noindex.md | — | 2026-09-14 | Codex en React, `noindex`, portal retirado |
 | doc/arch/ADR-012-topologia-un-contenedor.md | — | 2026-09-14 | Un contenedor, migraciones como servicio, config exigente |
+| doc/arch/ADR-013-app-instalable-modo-local.md | — | 2026-12-17 | .apk con Capacitor y modo local, sin servidor; clave de DeepSeek fuera del .apk |
+| doc/arch/ADR-014-una-sola-persona-sin-ingreso.md | — | 2026-12-16 | Uso privado de una persona: sin publicar y sin ingreso |
+| doc/arch/ADR-015-logica-compartida-cliente-servidor.md | — | 2026-12-18 | Búsqueda y palabras enlazadas en `@dobleuno/shared` |
 | doc/arch/bugs.md | template | 2026-09-14 | Bug tracker (P1/P2/P3) |
 | doc/arch/incidentes.md | template | 2026-09-14 | Incidentes runtime y crashes |
 | doc/arch/backups.md | template | 2026-09-14 | Estado de backups y pruning |

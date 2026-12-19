@@ -1,4 +1,3 @@
-<!-- ADAPTAR: Reemplazar Dobleuno por el nombre real del proyecto. Mantener actualizado con cada ADR nuevo. -->
 # ADR_SUMMARY.md — Resumen de Decisiones Arquitectónicas
 
 **Sistema:** Dobleuno
@@ -19,6 +18,17 @@
 
 | ADR | Decisión | Estado | Fecha | Impacto |
 |---|---|---|---|---|
+| [ADR-005](ADR-005-llm-provider.md) | DeepSeek como LLM; SDK `openai` | Aceptado | 2026-07-08 | Oráculo |
+| [ADR-006](ADR-006-react-single-source.md) | La app React es la única fuente de la lógica | Aceptado | 2026-07-10 | Cliente |
+| [ADR-007](ADR-007-tabs-naming.md) | Módulos con nombre en español | Aceptado | 2026-07-10 | Navegación |
+| [ADR-008](ADR-008-club-info-model.md) | Club en una sola fila, single-tenant | Aceptado | 2026-07-10 | Mesas |
+| [ADR-009](ADR-009-calendar-data-model.md) | Modelo de mesas, sesiones y reservas | Aceptado | 2026-09 | Mesas |
+| [ADR-010](ADR-010-cronicas-data-model.md) | Crónicas: datos, storage y generación | Aceptado | 2026-09 | Crónicas |
+| [ADR-011](ADR-011-codex-react-noindex.md) | Codex en React, sin indexar; fuera Astro | Aceptado | 2026-09-14 | Codex |
+| [ADR-012](ADR-012-topologia-un-contenedor.md) | Un contenedor, un origen (sin despliegue público desde ADR-014) | Aceptado | 2026-09-14 | Deploy |
+| [ADR-013](ADR-013-app-instalable-modo-local.md) | .apk con modo local, sin servidor; clave de DeepSeek fuera del .apk | Aceptado | 2026-12-17 | Cliente, Android |
+| [ADR-014](ADR-014-una-sola-persona-sin-ingreso.md) | Uso privado de una persona, sin ingreso ni publicación | Aceptado | 2026-12-16 | Todo |
+| [ADR-015](ADR-015-logica-compartida-cliente-servidor.md) | Búsqueda y enlaces en `@dobleuno/shared` | Aceptado | 2026-12-18 | Codex, servidor |
 
 ---
 
@@ -26,8 +36,8 @@
 
 | Métrica | Valor |
 |---|---|
-| **Total ADRs** | 0 |
-| **Aceptados** | 0 |
+| **Total ADRs** | 11 (005 a 015) |
+| **Aceptados** | 11 |
 | **Propuestos** | 0 |
 | **Obsoletos** | 0 |
 

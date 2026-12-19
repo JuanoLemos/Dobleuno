@@ -205,6 +205,28 @@ sin gastar saldo de más.
 - [x] Flecha para bajar al final de la consulta en el oráculo.
 - [x] Enlaces también en las fichas sueltas (`/reglas/:slug`), con el ojo junto a la ruta.
 
+### Oráculo — calidad y velocidad ⏳
+
+Área de trabajo continua, foco `or` (ver CLAUDE.md). Cada cambio de prompt o de parámetros se mide con
+`apps/web/scripts/eval-respuestas.ts` y deja una fila en [`doc/qa/historial-oraculo.md`](doc/qa/historial-oraculo.md).
+
+- [x] Prompt v0.2: reglas sólo desde las fichas del contexto, 4 fases, cómo encadenar fichas (2026-12-18).
+- [x] Respuesta sin razonamiento: 3,0 s contra 7,0 s, mismos aciertos (2026-12-19).
+- [x] Prompt v0.3: análisis breve oculto, para que el veredicto no se dé vuelta (2026-12-19).
+- [x] Modo debug en Configuración y `/debug`: tiempos, tokens, fichas y errores; registro copiable.
+- [x] Saldo de la clave de DeepSeek en el menú.
+- [ ] Probar en el teléfono con el modo debug y traer registros reales (el .apk del 2026-12-18 ya lo trae).
+- [ ] Afirmaciones sin respaldo: en 1 de 16 respuestas dio por hecho que el Tanque de Vapor tiene Pesado sin
+  ficha que lo diga. Sumar casos así al eval y ajustar el prompt.
+- [ ] Contexto más chico: entran aclaraciones que no vienen al caso (visto en `/debug`). Subir el umbral o
+  limitarlas a las de fichas elegidas, y medir.
+- [ ] Mostrar la respuesta mientras se escribe (streaming). Probar si DeepSeek lo permite desde el
+  teléfono sin el HTTP nativo de Capacitor.
+- [ ] Calculadoras en código para lo numérico (impactar, herir, salvaciones, disipación, resultado del
+  combate): el código hace la cuenta y el oráculo interpreta.
+- [ ] Los tests en vivo de `apps/server/src/prompts/__tests__/system.test.ts` preguntan sin fichas, como en la
+  v0.1: reescribirlos con contexto o reemplazarlos por el eval.
+
 ### Idea a evaluar — Consultar al oráculo con una foto 💡
 
 Fuera de las olas 13 a 22: no se implementa sin decisión del usuario.
