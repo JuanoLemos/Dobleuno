@@ -25,6 +25,7 @@ import { useUIStore } from '../../lib/store.js';
 import { mensajeDeError } from '../../lib/errores.js';
 import { etiqueta } from '../../lib/etiquetas.js';
 import { localeActual, tx } from '../../lib/idioma.js';
+import { Espera } from '../ui/Espera.js';
 
 interface ArmyEditorProps {
   initialList: List;
@@ -174,7 +175,7 @@ export function ArmyEditor({ initialList, onSaved }: ArmyEditorProps) {
           {tx('No se pudo traer el ejército', 'Could not load the army')}: {error}
         </p>
       )}
-      {!ejercito && !error && <p className="codex-muted mt-4">{tx('Cargando…', 'Loading…')}</p>}
+      {!ejercito && !error && <p className="codex-muted mt-4"><Espera /></p>}
 
       {ejercito &&
         resultado?.categorias.map((c) => (

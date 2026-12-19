@@ -14,6 +14,7 @@ import { useUIStore } from '../lib/store.js';
 import { mensajeDeError } from '../lib/errores.js';
 import { etiqueta } from '../lib/etiquetas.js';
 import { localeActual, tx } from '../lib/idioma.js';
+import { Espera } from '../components/ui/Espera.js';
 
 interface ListRow {
   id: string;
@@ -82,7 +83,7 @@ export function Listas() {
       </header>
 
       {loading ? (
-        <p className="text-sm text-parchment-300">{tx('Cargando…', 'Loading…')}</p>
+        <p className="text-sm text-parchment-300"><Espera /></p>
       ) : lists.length === 0 ? (
         <Card>
           <div className="flex flex-col items-center gap-3 py-8 text-center">

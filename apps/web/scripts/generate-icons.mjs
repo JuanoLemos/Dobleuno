@@ -9,7 +9,8 @@
  *   - ic_launcher.png y ic_launcher_round.png (48 dp)
  *   - ic_launcher_foreground.png (108 dp; el sigilo ocupa los 66 dp seguros)
  *   y el color de fondo del ícono adaptable en `values/ic_launcher_background.xml`.
- *   - splash.png de cada carpeta drawable: la pantalla de arranque, el sigilo centrado (30 % del lado corto).
+ *   - splash.png de cada carpeta drawable: la pantalla de arranque, el sigilo centrado (30 % del lado corto)
+ *     y sin los dos puntos: los pone la animación de index.html (src/lib/arranque.ts).
  *
  * El ícono va sobre tinta nocturna, para que se distinga entre los otros del teléfono;
  * la pantalla de arranque va sobre papel, porque el tema claro es el principal
@@ -89,11 +90,13 @@ async function main() {
   );
   console.log(`✓ ic_launcher_background ${FONDO_HEX}`);
 
+  // El sello sin los puntos carmín: en la pantalla nativa todavía no cayeron.
+  const sinPuntos = Buffer.from(svg.toString().replace(/<circle[^>]*fill="#9B2335"[^>]*\/>/g, ''));
   for (const carpeta of readdirSync(RES).filter((d) => d.startsWith('drawable'))) {
     const archivo = join(RES, carpeta, 'splash.png');
     if (!existsSync(archivo)) continue;
     const { width, height } = await sharp(archivo).metadata();
-    const sigilo = await sharp(svg, { density: 384 })
+    const sigilo = await sharp(sinPuntos, { density: 384 })
       .resize(Math.round(Math.min(width, height) * 0.3))
       .png()
       .toBuffer();

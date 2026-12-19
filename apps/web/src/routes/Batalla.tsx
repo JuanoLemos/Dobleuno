@@ -14,6 +14,7 @@ import { nombreDeEstadoDeBatalla, nombreDeFase } from '../lib/battle-engine.js';
 import { mensajeDeError } from '../lib/errores.js';
 import { type BattleState, type GamePhase } from '@dobleuno/shared';
 import { tx } from '../lib/idioma.js';
+import { Espera } from '../components/ui/Espera.js';
 
 export function Batalla() {
   const [battles, setBattles] = useState<Array<{ id: string; name: string; status: string; turn: number; phase: string }>>([]);
@@ -63,7 +64,7 @@ export function Batalla() {
       </header>
 
       {loading ? (
-        <p className="text-sm text-parchment-300">{tx('Cargando…', 'Loading…')}</p>
+        <p className="text-sm text-parchment-300"><Espera /></p>
       ) : battles.length === 0 ? (
         <Card>
           <div className="flex flex-col items-center gap-3 py-8 text-center">

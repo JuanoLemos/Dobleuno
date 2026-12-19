@@ -12,6 +12,7 @@ import { listarCapitulos, nombreVisible, type Faceta, type MotivoDeCache } from 
 import { etiqueta } from '../lib/etiquetas.js';
 import { tx } from '../lib/idioma.js';
 import { leerMarcador, nombreDeParte } from '../lib/libro.js';
+import { Espera } from '../components/ui/Espera.js';
 
 export function Libro() {
   const [secciones, setSecciones] = useState<Faceta[] | null>(null);
@@ -68,7 +69,7 @@ export function Libro() {
         )}
 
         <AvisoDeCache motivo={motivo} enCache={secciones?.length ?? 0} />
-        {!secciones && <p className="mt-6 codex-muted">{tx('Cargando…', 'Loading…')}</p>}
+        {!secciones && <p className="mt-6 codex-muted"><Espera /></p>}
         {secciones?.length === 0 && (
           <p className="mt-6">
             {tx('El reglamento no está disponible ahora. Probá de nuevo con conexión.', 'The rulebook is not available right now. Try again with a connection.')}

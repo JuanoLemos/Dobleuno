@@ -23,6 +23,7 @@ import {
 } from '../lib/codex-api.js';
 import { etiqueta } from '../lib/etiquetas.js';
 import { tx } from '../lib/idioma.js';
+import { Espera } from '../components/ui/Espera.js';
 
 /** La meta description: una línea, sin saltos, cortada en seco. */
 function resumen(texto: string): string {
@@ -54,7 +55,7 @@ export function CodexRegla() {
   if (cargando) {
     return (
       <CodexLayout titulo={tx('Regla', 'Rule')} descripcion={tx('Una regla especial de Warhammer: The Old World.', 'A special rule from Warhammer: The Old World.')}>
-        <div className="codex-narrow py-12 text-sm codex-muted">{tx('Cargando…', 'Loading…')}</div>
+        <div className="codex-narrow py-12 text-sm codex-muted"><Espera /></div>
       </CodexLayout>
     );
   }

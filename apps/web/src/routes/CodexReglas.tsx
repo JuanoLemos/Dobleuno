@@ -30,6 +30,7 @@ import { mensajeDeError } from '../lib/errores.js';
 import { tx } from '../lib/idioma.js';
 import { useReglasGuardadas } from '../lib/reglas-guardadas.js';
 import { BolaDeCristal } from '../components/BolaDeCristal.js';
+import { Espera } from '../components/ui/Espera.js';
 
 export function CodexReglas() {
   const [params, setParams] = useSearchParams();
@@ -145,7 +146,7 @@ export function CodexReglas() {
         )}
 
         {!error && cargando && reglas.length === 0 && (
-          <p className="text-sm codex-muted">{tx('Cargando…', 'Loading…')}</p>
+          <p className="text-sm codex-muted"><Espera /></p>
         )}
 
         {!error && !cargando && reglas.length === 0 && (

@@ -25,6 +25,7 @@ import {
 import { mensajeDeError } from '../lib/errores.js';
 import { etiqueta } from '../lib/etiquetas.js';
 import { tx } from '../lib/idioma.js';
+import { Espera } from '../components/ui/Espera.js';
 
 export function CodexItems() {
   const [params, setParams] = useSearchParams();
@@ -136,7 +137,7 @@ export function CodexItems() {
           </div>
         )}
 
-        {!error && cargando && items.length === 0 && <p className="text-sm codex-muted">{tx('Cargando…', 'Loading…')}</p>}
+        {!error && cargando && items.length === 0 && <p className="text-sm codex-muted"><Espera /></p>}
 
         {!error && !cargando && items.length === 0 && (
           <div className="codex-block">

@@ -23,6 +23,7 @@ import {
 import { mensajeDeError } from '../lib/errores.js';
 import { etiqueta } from '../lib/etiquetas.js';
 import { tx } from '../lib/idioma.js';
+import { Espera } from '../components/ui/Espera.js';
 
 export function CodexUnidad() {
   const { slug = '' } = useParams();
@@ -54,7 +55,7 @@ export function CodexUnidad() {
     return (
       <CodexLayout titulo={tx('Unidad', 'Unit')} descripcion={tx('Una unidad de Warhammer: The Old World.', 'A unit from Warhammer: The Old World.')}>
         <div className="codex-narrow">
-          <p className="py-6 text-sm codex-muted">{tx('Cargando…', 'Loading…')}</p>
+          <p className="py-6 text-sm codex-muted"><Espera /></p>
         </div>
       </CodexLayout>
     );

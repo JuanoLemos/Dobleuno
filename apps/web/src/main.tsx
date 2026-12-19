@@ -10,6 +10,7 @@ import { ProveedorDeIdioma } from './components/ProveedorDeIdioma.js';
 import './lib/ambientacion.js';
 import { MODO_LOCAL } from './local/modo.js';
 import { prepararNativo } from './local/nativo.js';
+import { terminarArranque } from './lib/arranque.js';
 import './styles/fuentes.js';
 import './styles/tailwind.css';
 
@@ -33,3 +34,6 @@ ReactDOM.createRoot(root).render(
     </HelmetProvider>
   </React.StrictMode>,
 );
+
+// Las pantallas sin encabezado no avisan: a los cuatro segundos el sello se funde igual.
+setTimeout(() => terminarArranque(null), 4000);

@@ -24,6 +24,7 @@ import {
 import { useDebounce } from '../lib/use-debounce.js';
 import { mensajeDeError } from '../lib/errores.js';
 import { tx } from '../lib/idioma.js';
+import { Espera } from '../components/ui/Espera.js';
 
 export function CodexUnidades() {
   const [params, setParams] = useSearchParams();
@@ -125,7 +126,7 @@ export function CodexUnidades() {
         )}
 
         {!error && cargando && unidades.length === 0 && (
-          <p className="text-sm codex-muted">{tx('Cargando…', 'Loading…')}</p>
+          <p className="text-sm codex-muted"><Espera /></p>
         )}
 
         {!error && !cargando && unidades.length === 0 && (

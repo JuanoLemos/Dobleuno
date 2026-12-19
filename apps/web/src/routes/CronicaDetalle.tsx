@@ -19,6 +19,7 @@ import { useUIStore } from '../lib/store.js';
 import type { Cronica, CronicaFoto, TonoCronica } from '@dobleuno/shared';
 import { mensajeDeError } from '../lib/errores.js';
 import { tx } from '../lib/idioma.js';
+import { Espera } from '../components/ui/Espera.js';
 
 export function CronicaDetalle() {
   const { id } = useParams<{ id: string }>();
@@ -94,7 +95,7 @@ export function CronicaDetalle() {
     setCronica((prev) => (prev ? { ...prev, fotos } : prev));
   }
 
-  if (loading) return <p className="text-sm text-parchment-300">{tx('Cargando…', 'Loading…')}</p>;
+  if (loading) return <p className="text-sm text-parchment-300"><Espera /></p>;
 
   if (!cronica) {
     return (

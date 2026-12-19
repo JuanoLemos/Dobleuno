@@ -20,6 +20,7 @@ import { mensajeDeError } from '../lib/errores.js';
 import { localeActual, tx } from '../lib/idioma.js';
 import { etiqueta } from '../lib/etiquetas.js';
 import { unitsApi } from '../lib/units-api.js';
+import { Espera } from '../components/ui/Espera.js';
 
 export function BattleEdit() {
   const { id } = useParams<{ id: string }>();
@@ -112,7 +113,7 @@ export function BattleEdit() {
     };
   }, [battle]);
 
-  if (loading) return <p className="text-sm text-parchment-300">{tx('Cargando…', 'Loading…')}</p>;
+  if (loading) return <p className="text-sm text-parchment-300"><Espera /></p>;
 
   if (showSetup || !battle) {
     return <SetupPanel myLists={myLists} onStart={startBattle} saving={saving} />;

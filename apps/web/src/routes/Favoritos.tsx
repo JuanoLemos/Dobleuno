@@ -8,6 +8,7 @@ import { nombreVisible, traerFavoritas, type CodexRule } from '../lib/codex-api.
 import { etiqueta } from '../lib/etiquetas.js';
 import { localeActual, tx } from '../lib/idioma.js';
 import { useReglasGuardadas } from '../lib/reglas-guardadas.js';
+import { Espera } from '../components/ui/Espera.js';
 
 export function Favoritos() {
   const favoritas = useReglasGuardadas((s) => s.favoritas);
@@ -51,7 +52,7 @@ export function Favoritos() {
             </Link>
           </div>
         ) : reglas === null ? (
-          <p className="mt-4 codex-muted">{tx('Cargando…', 'Loading…')}</p>
+          <p className="mt-4 codex-muted"><Espera /></p>
         ) : (
           [...porCapitulo]
             .sort(([a], [b]) => orden(a, b))

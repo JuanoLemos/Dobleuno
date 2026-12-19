@@ -11,6 +11,7 @@ import { listsApi } from '../lib/lists-api.js';
 import { mensajeDeError } from '../lib/errores.js';
 import { tx } from '../lib/idioma.js';
 import { useUIStore } from '../lib/store.js';
+import { Espera } from '../components/ui/Espera.js';
 
 function newList(): List {
   return {
@@ -58,7 +59,7 @@ export function ListaEdit() {
   }, [id, isNew, navigate, showToast]);
 
   if (loading) {
-    return <p className="text-sm text-parchment-300">{tx('Cargando…', 'Loading…')}</p>;
+    return <p className="text-sm text-parchment-300"><Espera /></p>;
   }
   if (!list) return null;
 

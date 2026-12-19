@@ -1,10 +1,10 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { lazy, Suspense } from 'react';
-import { FormattedMessage } from 'react-intl';
 import { Helmet } from 'react-helmet-async';
 
 import { TabShell } from './components/shell/TabShell.js';
 import { Toast } from './components/ui/Toast.js';
+import { Espera } from './components/ui/Espera.js';
 
 const Home = lazy(() => import('./routes/Home.js').then((m) => ({ default: m.Home })));
 const Listas = lazy(() => import('./routes/Listas.js').then((m) => ({ default: m.Listas })));
@@ -56,9 +56,7 @@ const CronicaDetalle = lazy(() =>
 function Loading() {
   return (
     <div className="flex min-h-[50vh] items-center justify-center">
-      <div className="font-serif text-xl text-parchment-300">
-        <FormattedMessage id="common.loading" defaultMessage="Cargando..." />
-      </div>
+      <Espera />
     </div>
   );
 }

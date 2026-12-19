@@ -17,6 +17,7 @@ import { useUIStore } from '../lib/store.js';
 import type { Cronica } from '@dobleuno/shared';
 import { mensajeDeError } from '../lib/errores.js';
 import { tx } from '../lib/idioma.js';
+import { Espera } from '../components/ui/Espera.js';
 
 type Filtro = 'mias' | 'club';
 
@@ -65,7 +66,7 @@ export function Cronicas() {
 
       {loading ? (
         <div className="flex min-h-[40vh] items-center justify-center">
-          <p className="text-parchment-300">{tx('Cargando…', 'Loading…')}</p>
+          <p className="text-parchment-300"><Espera /></p>
         </div>
       ) : (
         <>
