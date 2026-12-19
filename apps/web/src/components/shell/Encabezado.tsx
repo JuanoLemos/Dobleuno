@@ -6,6 +6,7 @@
  */
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
+import { FormattedMessage } from 'react-intl';
 import { KeyRound, LayoutGrid, MapPin, WifiOff } from 'lucide-react';
 
 import { InfoDelClub } from './InfoDelClub.js';

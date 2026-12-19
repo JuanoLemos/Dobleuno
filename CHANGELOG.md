@@ -8,6 +8,12 @@ Cada versión lista los cambios técnicos. Donde existe, se anida abajo la **bit
 ## [Unreleased]
 
 ### Added
+- **Identidad de cartografía grabada** (`doc/marca/`): paleta de tinta, papel, ocre, carmín y agua en los dos
+  temas, con contraste 4.5:1; tipografías Alegreya empaquetadas (se ven sin red en el .apk); logo nuevo de
+  dos dados con el punto carmín en un sello graduado, en la portada, el ícono de la PWA y el del .apk.
+- **Oráculo, prompt v0.2:** razona sólo con las fichas del contexto, con un método para resolver dudas
+  (armar la situación, encadenar fichas, aplicar en orden general, modificadores y erratas). Saca reglas
+  fijas equivocadas de la v0.1 (las "6 fases" de 8ª edición: TOW tiene 4).
 - **Índice de títulos en el reglamento:** un botón de tres líneas, a la derecha del encabezado, lista los
   capítulos (en `/libro`) o las reglas del capítulo, con filtro y las de cada ejército plegadas. Lleva al
   título elegido aunque esté plegado. Reemplaza el desplegable "En este capítulo".
@@ -82,6 +88,8 @@ Cada versión lista los cambios técnicos. Donde existe, se anida abajo la **bit
 - La búsqueda encuentra en los dos idiomas y sin acentos, también en el oráculo.
 
 ### Changed
+- **La app no pide ingreso:** fuera Login, Register y AuthLayout; el menú, la portada, Batallas y Crónicas
+  se usan sin cuenta.
 - **Se entra sin contraseña** con la cuenta de `USUARIO_UNICO`. No da permisos de administración ni deja borrar
   la cuenta, rechaza pedidos de otros sitios web y en producción no se acepta. Vacío, vuelve a pedirla.
 - El oráculo busca las erratas y preguntas oficiales también en inglés, y las pone por encima del texto de la
@@ -92,6 +100,7 @@ Cada versión lista los cambios técnicos. Donde existe, se anida abajo la **bit
   Se fueron las pestañas, el banner del club y el escudo repetido.
 
 ### Fixed
+- **Typecheck roto en el encabezado:** al sacar el ingreso se perdió el import de `FormattedMessage`.
 - **Reglas y objetos retraducidos** con un glosario común: las 2.547 fichas, ninguna en inglés.
 - El unificador de nombres pisaba traducciones buenas que empezaban igual que otra regla ("Puntos de
   Victoria" pasaba a "Puntos de Referencia"). Ahora sólo reemplaza variantes revisadas.

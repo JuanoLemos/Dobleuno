@@ -185,6 +185,19 @@ Pedida el 2026-12-18.
   capítulos de guía marcados.
 - [x] Erratas y FAQs visibles en cada regla del libro, con lo que cambió respecto del impreso.
 
+### Ola 30 — Consultar al oráculo con la voz ⏳
+
+DeepSeek sólo recibe texto: la voz se pasa a texto en el teléfono y la consulta llega igual que escrita,
+sin gastar saldo de más.
+
+- [ ] Botón de micrófono junto al campo del oráculo: se habla y lo dicho aparece escrito, para revisarlo
+  antes de mandar.
+- [ ] En el .apk, el reconocimiento de voz de Android (`@capacitor-community/speech-recognition`, pedir
+  permiso antes de bajarlo); sin conexión si el teléfono tiene el paquete de español.
+- [ ] En el navegador, el reconocimiento de Chrome (Web Speech API), para probar en la PC.
+- [ ] Permiso del micrófono la primera vez; aviso claro si se niega o si no hay reconocimiento disponible.
+- [ ] Límite a probar: nombres propios del juego mal transcritos ("Hostigadores", "Liche").
+
 ### Idea a evaluar — Consultar al oráculo con una foto 💡
 
 Fuera de las olas 13 a 22: no se implementa sin decisión del usuario.
