@@ -318,6 +318,12 @@ rulesRouter.get('/rules/:slug', async (req, res) => {
     res.json({
       ...regla,
       rulings: await aclaracionesDe(regla.id),
+      // Para las palabras enlazadas: las reglas que enlaza el texto, con su nombre.
+      enlaces: regla.links
+        .filter((s) => s !== regla.slug)
+        .map((s) => fichas.get(s))
+        .filter((f) => f !== undefined)
+        .map(({ slug, name, nameEs, ruleType }) => ({ slug, name, nameEs, ruleType })),
       relatedRules: [
         ...citadas
           .filter((s) => !desarrollan.includes(s))

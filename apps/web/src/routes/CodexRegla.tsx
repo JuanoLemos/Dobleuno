@@ -92,6 +92,7 @@ export function CodexRegla() {
         formato={regla.format}
         original={textoOriginal(regla) ? { nombre: regla.name, texto: regla.description } : null}
         fuente={{ page: regla.sourcePage, url: regla.sourceUrl }}
+        enlaces={regla.enlaces}
       >
         <Figuras figuras={regla.figures} />
         <AccionesDeRegla regla={regla} conTexto />

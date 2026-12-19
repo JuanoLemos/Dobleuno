@@ -5,12 +5,17 @@
  * cuerpo, original en inglés, fuente e impresión. Lo único que cambia es qué
  * tags van arriba, así que eso entra por props en vez de duplicar la página.
  */
-import { type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
+import { patrones, type Destino } from '@dobleuno/shared/enlaces';
 import { Link } from 'react-router-dom';
 import { Printer } from 'lucide-react';
 import { Migas, type Miga } from './Migas.js';
+import { BotonEnlaces } from './BotonEnlaces.js';
 import { TextoDeRegla } from './TextoDeRegla.js';
-import { tx } from '../../lib/idioma.js';
+import { VentanaDeEnlace } from './VentanaDeEnlace.js';
+import type { CodexRule } from '../../lib/codex-api.js';
+import { useEnlacesVisibles } from '../../lib/enlaces-visibles.js';
+import { lang, tx } from '../../lib/idioma.js';
 
 interface FichaCodexProps {
   /** De dónde se llegó, si fue desde otra ficha o un capítulo. */
@@ -25,6 +30,8 @@ interface FichaCodexProps {
   original: { nombre: string; texto: string } | null;
   /** `page` es el número de página del reglamento impreso, no una URL. */
   fuente: { page: string; url: string };
+  /** Las reglas que enlaza el texto: con esto aparece el ojo de las palabras enlazadas. */
+  enlaces?: CodexRule['enlaces'];
   children?: ReactNode;
 }
 
@@ -37,8 +44,19 @@ export function FichaCodex({
   formato,
   original,
   fuente,
+  enlaces,
   children,
 }: FichaCodexProps) {
+  const visibles = useEnlacesVisibles((s) => s.visibles);
+  const [enlace, setEnlace] = useState<Destino[] | null>(null);
+  const es = lang() === 'es';
+  const lista = useMemo(
+    () =>
+      visibles && enlaces
+        ? patrones(enlaces.map((d) => ({ slug: d.slug, nombre: (es && d.nameEs) || d.name, capitulo: d.ruleType })))
+        : [],
+    [visibles, es, enlaces],
+  );
   return (
     <article className="codex-narrow md:py-12">
       {volver && (
@@ -46,7 +64,10 @@ export function FichaCodex({
           ← {volver.label}
         </Link>
       )}
-      <Migas ruta={ruta} actual={nombre} />
+      <div className="codex-ficha-migas">
+        <Migas ruta={ruta} actual={nombre} />
+        {enlaces && enlaces.length > 0 && <BotonEnlaces />}
+      </div>
 
       <header className="mb-6">
         <h1 className="font-serif text-3xl leading-tight md:text-5xl">{nombre}</h1>
@@ -55,10 +76,11 @@ export function FichaCodex({
       </header>
 
       <div className="mb-6">
-        <TextoDeRegla texto={cuerpo} formato={formato} />
+        <TextoDeRegla texto={cuerpo} formato={formato} enlaces={{ patrones: lista, onEnlace: setEnlace }} />
       </div>
 
       {children}
+      {enlace && <VentanaDeEnlace destinos={enlace} onClose={() => setEnlace(null)} />}
 
       {original && (
         <details className="codex-no-print mb-8">

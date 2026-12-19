@@ -1426,3 +1426,14 @@ html[data-ambientacion='oculta'] .codex-ambientacion {
   transform: translateX(-50%);
   animation: codex-aparecer 0.15s ease-out;
 }
+
+/* Ficha suelta: la ruta y, a la derecha, el ojo de las palabras enlazadas. */
+.codex-ficha-migas {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.codex-ficha-migas > :first-child {
+  flex: 1;
+  min-width: 0;
+}

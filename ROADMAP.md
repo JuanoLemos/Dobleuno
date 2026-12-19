@@ -203,7 +203,7 @@ sin gastar saldo de más.
   dobles.
 - [x] Consultas al oráculo y reglas favoritas en el respaldo y recuperadas al reinstalar.
 - [x] Flecha para bajar al final de la consulta en el oráculo.
-- [ ] Enlaces en las fichas sueltas (`/reglas/:slug`), además del libro.
+- [x] Enlaces también en las fichas sueltas (`/reglas/:slug`), con el ojo junto a la ruta.
 
 ### Idea a evaluar — Consultar al oráculo con una foto 💡
 

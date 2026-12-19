@@ -13,7 +13,8 @@ Cada versión lista los cambios técnicos. Donde existe, se anida abajo la **bit
   singulares). Tocar una abre esa regla en una ventana sobre lo que se lee, sin más enlaces adentro (un solo
   nivel); al cerrarla se vuelve al mismo lugar. Si el tramo nombra a dos o más reglas (90 casos, como
   "Mercenarios") se elige cuál; si dos tramos se pisan gana el más largo. `@dobleuno/shared/enlaces`;
-  `GET /api/book/:chapter` trae los destinos de cada regla.
+  `GET /api/book/:chapter` y `GET /api/rules/:slug` traen los destinos; el ojo también está en las fichas
+  sueltas, junto a la ruta.
 - **Consultas y favoritos sobreviven a reinstalar:** se copian a `preferencias.json` en la carpeta de la
   app al pasarla a segundo plano, entran en el respaldo de Ajustes y en la copia de seguridad de Android, y
   se recuperan solos en una instalación nueva. La clave de DeepSeek no se copia.

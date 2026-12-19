@@ -180,6 +180,11 @@ export async function regla(slug: string) {
   return {
     ...r,
     rulings: aclaracionesDe(rg, r.id),
+    enlaces: r.links
+      .filter((s) => s !== r.slug)
+      .map((s) => fichas.get(s))
+      .filter((f) => f !== undefined)
+      .map(({ slug: s, name, nameEs, ruleType }) => ({ slug: s, name, nameEs, ruleType })),
     relatedRules: [
       ...citadas
         .filter((s) => !desarrollan.includes(s))
