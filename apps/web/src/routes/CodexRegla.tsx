@@ -24,6 +24,7 @@ import {
 import { etiqueta } from '../lib/etiquetas.js';
 import { tx } from '../lib/idioma.js';
 import { Espera } from '../components/ui/Espera.js';
+import { vinetaDe } from '../lib/vinetas.js';
 
 /** La meta description: una línea, sin saltos, cortada en seco. */
 function resumen(texto: string): string {
@@ -93,6 +94,7 @@ export function CodexRegla() {
         original={textoOriginal(regla) ? { nombre: regla.name, texto: regla.description } : null}
         fuente={{ page: regla.sourcePage, url: regla.sourceUrl }}
         enlaces={regla.enlaces}
+        vineta={vinetaDe(regla.slug)}
       >
         <Figuras figuras={regla.figures} />
         <AccionesDeRegla regla={regla} conTexto />

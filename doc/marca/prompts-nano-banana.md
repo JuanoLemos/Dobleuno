@@ -85,3 +85,35 @@ casting hatched shadows, inside a graduated map border]. Centered, flat, works a
 - Cualquier cosa que recuerde a un escudo, estandarte o símbolo de facción de Warhammer.
 - Texto inventado por el modelo (sale mal escrito y no se puede traducir).
 - Degradés y brillos: rompen el grabado y pesan mucho en el APK.
+
+## Viñetas de reglas (piloto, 2026-12-18)
+
+Una viñeta grabada arriba de cada regla importante, para entender el «qué» de un vistazo.
+Se procesan a un solo color (la tinta queda, el papel se vuelve transparente), así que sirven
+en los dos temas. Van a `apps/web/public/reglas/<slug>.webp`. Las elegidas son reglas de las
+más frecuentes en las unidades, sin nada propio de un ejército.
+
+### Ancla de las viñetas
+
+```
+Style: a small 18th-century copperplate engraving vignette, like the ornament at the head
+of a chapter in an old military manual. Ink only: fine linework and cross-hatching in a
+single deep blue-grey ink (#1E2B30) on plain flat off-white paper. No colour, no wash, no
+gradients, no grey fills, no background scenery beyond a few ground lines. One clear
+subject, centered, with wide empty paper margins all around. Square 1:1. Must read clearly
+at 160 pixels wide. Original design: no text, no letters, no heraldry, no coats of arms,
+no skulls, nothing from Warhammer or any game, film or brand.
+```
+
+| Archivo | Regla | Prompt |
+|---|---|---|
+| `close-order.webp` | Orden Cerrado | A tight block of infantry seen from a low three-quarter angle: overlapping shields and upright spears in neat ranks, shoulder to shoulder. |
+| `skirmishers.webp` | Hostigadores | Three light archers spread loosely among a few trees and rocks, kneeling and aiming in different directions, with space between them. |
+| `large-target.webp` | Objetivo Grande | A towering winged beast (an original, generic wyvern-like creature) seen side-on, with a tiny foot soldier at its feet for scale. |
+| `terror.webp` | Terror | A huge shadowy silhouette of a horned creature looming over a hill, while small soldiers below drop their spears and flee. |
+| `stubborn.webp` | Tozudo | A lone veteran standard bearer planting a plain, blank banner pole into the ground, braced and immovable, cloak blown by the wind. |
+| `first-charge.webp` | Primera Carga | A knight in full plate on an armoured horse charging at full gallop, lance lowered; a plain round cup engraved on his shield, no heraldic devices. |
+| `furious-charge.webp` | Carga Furiosa | A bearded warrior with a raised axe leaping forward mid-charge, mouth open in a roar, motion lines behind him. |
+| `poisoned-attacks.webp` | Ataques Envenenados | A curved dagger with three drops falling from the blade, a thin serpent coiled around the hilt. |
+| `flammable.webp` | Inflamable | A burning torch whose flames catch the edge of a ragged creature's arm; flames drawn as engraved tongues of line. |
+| `hand-weapon.webp` | Arma de mano | A plain arming sword and a simple hand axe crossed, lying flat, drawn like an armoury catalogue plate. |

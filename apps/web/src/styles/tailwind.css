@@ -55,6 +55,27 @@
 }
 
 @layer components {
+  /* Viñeta de regla: el grabado se pinta con el color del texto (lib/vinetas.ts).
+     El lugar está reservado de antemano, así el título no salta cuando llega. */
+  .codex-vineta {
+    width: 9rem;
+    height: 9rem;
+    margin: 0 auto 1rem;
+    background-color: rgb(var(--c-parchment-50));
+    mask-size: contain;
+    mask-repeat: no-repeat;
+    mask-position: center;
+    -webkit-mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+  }
+  @media (min-width: 768px) {
+    .codex-vineta { width: 11rem; height: 11rem; }
+  }
+  @media print {
+    .codex-vineta { background-color: #000; }
+  }
+
   /* Espera: los dos puntos del doble uno, uno después del otro. */
   .espera-puntos {
     display: inline-flex;

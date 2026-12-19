@@ -32,6 +32,8 @@ interface FichaCodexProps {
   fuente: { page: string; url: string };
   /** Las reglas que enlaza el texto: con esto aparece el ojo de las palabras enlazadas. */
   enlaces?: CodexRule['enlaces'];
+  /** El grabado de la regla (lib/vinetas.ts), si tiene. */
+  vineta?: string | null;
   children?: ReactNode;
 }
 
@@ -45,6 +47,7 @@ export function FichaCodex({
   original,
   fuente,
   enlaces,
+  vineta,
   children,
 }: FichaCodexProps) {
   const visibles = useEnlacesVisibles((s) => s.visibles);
@@ -70,6 +73,13 @@ export function FichaCodex({
       </div>
 
       <header className="mb-6">
+        {vineta && (
+          <div
+            className="codex-vineta"
+            aria-hidden="true"
+            style={{ maskImage: `url(${vineta})`, WebkitMaskImage: `url(${vineta})` }}
+          />
+        )}
         <h1 className="font-serif text-3xl leading-tight md:text-5xl">{nombre}</h1>
         {tags && <p className="mt-2 flex flex-wrap items-center gap-3">{tags}</p>}
         <hr className="codex-divider-accent mt-4" />
