@@ -7,6 +7,12 @@ Cada versión lista los cambios técnicos. Donde existe, se anida abajo la **bit
 
 ## [Unreleased]
 
+_Nada sin versionar todavía._
+
+---
+
+## [2.3.0] — 2026-12-18
+
 ### Added
 - **Identidad de cartografía grabada** (`doc/marca/`): paleta de tinta, papel, ocre, carmín y agua en los dos
   temas, con contraste 4.5:1; tipografías Alegreya empaquetadas (se ven sin red en el .apk); logo nuevo de
@@ -120,7 +126,6 @@ Cada versión lista los cambios técnicos. Donde existe, se anida abajo la **bit
 - El oráculo no reconocía por su nombre a las reglas con parámetro, como "Impactos por Carga (X)".
 - Los errores del server se mostraban con el código interno en inglés.
 
----
 
 ## [2.2.0] — 2026-12-17
 
