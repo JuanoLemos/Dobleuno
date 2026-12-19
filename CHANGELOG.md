@@ -7,6 +7,12 @@ Cada versión lista los cambios técnicos. Donde existe, se anida abajo la **bit
 
 ## [Unreleased]
 
+_Nada sin versionar todavía._
+
+---
+
+## [2.4.0] — 2026-12-18
+
 ### Added
 - **Palabras enlazadas en el reglamento** (el ojo de la barra): marca en el texto los nombres de las reglas
   a las que enlaza el reglamento original (72 % de los 3.312 enlaces, en los dos idiomas, con plurales y
@@ -42,7 +48,6 @@ Cada versión lista los cambios técnicos. Donde existe, se anida abajo la **bit
   Medido con `scripts/eval-respuestas.ts`; historial en `doc/qa/historial-oraculo.md`.
 - **Tema claro como principal:** la app arranca en crema; todo botón redondeado con `--radio-boton`.
 
----
 
 ## [2.3.0] — 2026-12-18
 
