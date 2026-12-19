@@ -2,7 +2,7 @@
  * Cliente: AskBox — input + submit para el oracle RAG.
  * Ola 5.
  */
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Loader2, X } from 'lucide-react';
 import { LARGO_DE_PREGUNTA, type TurnoPrevio } from '@dobleuno/shared';
 import { Card } from '../ui/Card.js';
@@ -13,6 +13,7 @@ import { nombreVisible } from '../../lib/codex-api.js';
 import { tx } from '../../lib/idioma.js';
 import { useReglasGuardadas } from '../../lib/reglas-guardadas.js';
 import { BolaDeCristal } from '../BolaDeCristal.js';
+import { BotonDeVoz } from './BotonDeVoz.js';
 
 interface AskBoxProps {
   faction?: string;
@@ -40,6 +41,13 @@ export function AskBox({ faction, placeholder, previas = [], onResult }: AskBoxP
   const [question, setQuestion] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Lo que ya estaba escrito al empezar a dictar: lo dicho se suma después.
+  const antesDeDictar = useRef<string | null>(null);
+
+  function oir(texto: string): void {
+    const base = antesDeDictar.current ?? '';
+    setQuestion(`${base}${base ? ' ' : ''}${texto}`.slice(0, LARGO_DE_PREGUNTA));
+  }
 
   async function submit(e: React.FormEvent): Promise<void> {
     e.preventDefault();
@@ -119,10 +127,16 @@ export function AskBox({ faction, placeholder, previas = [], onResult }: AskBoxP
             ))}
           </div>
         )}
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-[10px] text-parchment-300/70">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="basis-full text-[10px] text-parchment-300/70">
             {tx('Las respuestas citan las fichas del Codex.', 'Answers cite the Codex entries.')}
           </p>
+          <span className="ml-auto flex flex-wrap items-center justify-end gap-1">
+          <BotonDeVoz
+            alOir={oir}
+            alEmpezar={() => (antesDeDictar.current = question.trim())}
+            desactivado={loading}
+          />
           <Button
             type="submit"
             size="sm"
@@ -133,6 +147,7 @@ export function AskBox({ faction, placeholder, previas = [], onResult }: AskBoxP
             {loading ? <Loader2 size={14} className="animate-spin" /> : <BolaDeCristal size={18} />}
             {tx('Preguntar', 'Ask')}
           </Button>
+          </span>
         </div>
         {error && <p className="text-xs text-blood-400">Error: {error}</p>}
       </form>

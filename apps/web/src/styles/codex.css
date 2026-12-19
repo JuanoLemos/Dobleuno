@@ -1374,3 +1374,19 @@ html[data-ambientacion='oculta'] .codex-ambientacion {
   color: var(--codex-accent);
   box-shadow: inset 3px 0 0 var(--codex-accent);
 }
+
+/* Micrófono del oráculo: mientras escucha, late en el acento. */
+.codex-voz-activa {
+  color: var(--codex-accent);
+  animation: codex-latir 1.2s ease-in-out infinite;
+}
+@keyframes codex-latir {
+  50% {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .codex-voz-activa {
+    animation: none;
+  }
+}

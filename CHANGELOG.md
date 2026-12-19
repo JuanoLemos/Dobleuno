@@ -7,7 +7,12 @@ Cada versión lista los cambios técnicos. Donde existe, se anida abajo la **bit
 
 ## [Unreleased]
 
-_Nada sin versionar todavía._
+### Added
+- **Consultar al oráculo con la voz** (ola 30): un micrófono junto a "Preguntar". Lo dicho aparece escrito
+  mientras se habla, para revisarlo antes de mandar; se suma a lo que ya estaba escrito. La voz se pasa a
+  texto en el dispositivo (Android con `@capacitor-community/speech-recognition`, Chrome con la Web Speech
+  API), así que a DeepSeek le llega texto y no gasta de más. Avisos si se niega el permiso, si el teléfono
+  no tiene reconocimiento o si no se escuchó nada. `lib/voz.ts`, `BotonDeVoz.tsx`.
 
 ---
 
